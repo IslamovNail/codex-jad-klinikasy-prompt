@@ -3,6 +3,9 @@ import { normalize, phraseHit, stem } from '../lib/check.ts';
 import type { Library, ModelInfo, PartInfo } from './script.ts';
 
 const STOP = new Set('мен бен пен және не неге қалай қандай қайда деген мынау бұл осы маған бізге туралы көрсет көрсетші түсіндір түсіндірші айт айтшы что как это почему при про зачем покажи объясни the what how why is of'.split(' '));
+/** Мәні жоқ сұрау сөздері: мәтіннен іздегенде есепке алынбайды. */
+const WEAK = 'қалай жұмыс істейді істейсің деген дегеніміз тұрады тұратын болады бола болып керек пайда қажет айырмашылығы айырмасы түрлері түрі қызметі қызметтері белгілері айырма сипаттама сипатта атқарады қайдан алынады қанша кезде неден сәлем рахмет жасалады әсер етеді ету береді үшін туралы бойынша жіктемесі жіктелуі классификация'.split(' ').map(stem);
+export const keyWords = (q: string) => [...new Set(words(q).filter((w) => w.length > 2).map(stem))].filter((w) => !WEAK.includes(w));
 const words = (q: string) => normalize(q).split(' ').filter((w) => w.length > 1 && !STOP.has(w));
 /** Сөз тіркесі сұрақта бар ма: 2, қысқа сөз болса дәл келуі керек. */
 function hit(name: string, tokens: string[]) { if (!name) return 0; const n = normalize(name); if (!n) return 0; return phraseHit(n, tokens) ? 1 + n.split(' ').length * .5 : 0; }

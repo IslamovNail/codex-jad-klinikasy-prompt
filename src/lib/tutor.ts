@@ -1,5 +1,5 @@
 /** Ұстаздың мінезі: жауапқа реакция, сөздері, дауысы мен дыбысы. */
-import { clipOf } from './voice.ts';
+import { clipOf, clipSrc, packed } from './voice.ts';
 export type Mood = 'hi' | 'ok' | 'streak' | 'slow' | 'err1' | 'err2' | 'err3' | 'soften' | 'again' | 'apart' | 'idle' | 'end';
 export interface Run { good: number; bad: number; right: number; total: number }
 export const newRun = (): Run => ({ good: 0, bad: 0, right: 0, total: 0 });
@@ -56,8 +56,8 @@ export function talk(parts: string[], onPart: (p: Part) => void, onEnd: () => vo
   const list = parts.map(clipOf); if (!sound.on || list.some((c) => !c) || typeof Audio === 'undefined') return false; const a = el ??= new Audio(), n = ++turn; a.preload = 'auto'; a.muted = false;
   const fail = () => { if (n !== turn) return; turn++; playing = false; onFail(); };
   const play = (i: number) => {
-    const c = list[i]!; a.onended = () => { if (n !== turn) return; if (i + 1 < list.length) play(i + 1); else { playing = false; onEnd(); } }; a.onerror = fail; a.src = c.url; playing = true;
-    a.play().then(() => { if (n === turn) onPart({ text: parts[i], seconds: c.ms / 1000, level: c.level, time: () => a.currentTime }); }).catch(fail); const nx = list[i + 1]; if (nx) void fetch(nx.url).catch(() => { });
+    const c = list[i]!; a.onended = () => { if (n !== turn) return; if (i + 1 < list.length) play(i + 1); else { playing = false; onEnd(); } }; a.onerror = fail; playing = true;
+    const start = (src: string) => { if (n !== turn) return; a.src = src; a.play().then(() => { if (n === turn) onPart({ text: parts[i], seconds: c.ms / 1000, level: c.level, time: () => a.currentTime }); }).catch(fail); }; if (packed) clipSrc(c.url).then(start, fail); else start(c.url); const nx = list[i + 1]; if (nx) void (packed ? clipSrc(nx.url) : fetch(nx.url)).catch(() => { });
   }; play(0); return true;
 }
 export function hush() { turn++; playing = false; el?.pause(); }

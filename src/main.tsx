@@ -2,7 +2,9 @@ import '@fontsource-variable/onest/index.css';
 import { Component, Suspense, useEffect, type ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { index, need } from './lib/content.ts';
-import { go, useRoute } from './lib/router.ts';
+import { claude } from './lib/host.ts';
+import { startCloud } from './lib/cloud.ts';
+import { go, useNonce, useRoute } from './lib/router.ts';
 import { useStore } from './lib/store.ts';
 import { Memorize } from './screens/Memorize.tsx';
 import { Oral } from './screens/Oral.tsx';
@@ -20,11 +22,11 @@ const NAV: [string, string, string][] = [
 const PARENT: Record<string, string> = { memo: 'atlas', written: 'oral' };
 function Ready({ children }: { children: ReactNode }) { need(useStore().subject); return children; }
 function App() {
-  const [tab = 'today', ...rest] = useRoute(), { subject, theme } = useStore();
-  useEffect(() => { document.documentElement.dataset.subject = subject; if (theme === 'auto') delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = theme; }, [subject, theme]);
+  const [tab = 'today', ...rest] = useRoute(), nonce = useNonce(), { subject, theme } = useStore();
+  useEffect(() => { document.documentElement.dataset.subject = subject; if (theme === 'auto') { if (!claude()) delete document.documentElement.dataset.theme; } else document.documentElement.dataset.theme = theme; }, [subject, theme]);
   if (!index.find((s) => s.id === subject)!.topics.length) return <main><h1>Мазмұн енгізілмеген</h1></main>;
   return <>
-    <Suspense fallback={<main aria-busy="true"><p>Жүктеліп жатыр…</p></main>}><Ready>{tab === 'tutor' ? <Tutor path={rest} /> : tab === 'atlas' ? <Atlas path={rest} /> : tab === 'memo' ? <Memorize path={rest} /> : tab === 'test' ? <Test /> : tab === 'oral' ? <Oral /> : tab === 'written' ? <Written /> : <Today />}</Ready></Suspense>
+    <Suspense fallback={<main aria-busy="true"><p>Жүктеліп жатыр…</p></main>}><Ready key={nonce}>{tab === 'tutor' ? <Tutor path={rest} /> : tab === 'atlas' ? <Atlas path={rest} /> : tab === 'memo' ? <Memorize path={rest} /> : tab === 'test' ? <Test key={rest[0] ?? ''} path={rest} /> : tab === 'oral' ? <Oral /> : tab === 'written' ? <Written /> : <Today />}</Ready></Suspense>
     <nav aria-label="Негізгі мәзір">{NAV.map(([id, t, d]) => <button key={id} aria-current={(PARENT[tab] ?? tab) === id ? 'page' : undefined} onClick={() => go(id)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>{t}</button>)}</nav>
   </>;
 }
@@ -33,4 +35,5 @@ class Guard extends Component<{ children: ReactNode }, { err: boolean }> {
   static getDerivedStateFromError() { return { err: true }; }
   render() { return this.state.err ? <main><h1>Бұл бет ашылмады</h1><p>Нәтижеңіз сақтаулы.</p><button className="primary" onClick={() => { go('today'); location.reload(); }}>Басты бетке қайту</button></main> : this.props.children; }
 }
+void startCloud().catch(() => { });
 createRoot(document.getElementById('root')!).render(<Guard><App /></Guard>);

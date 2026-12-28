@@ -1,10 +1,12 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { go } from '../lib/router.ts';
 import type { CaseT, KeyT, TermT, WrittenT } from '../../scripts/schema.ts';
 import { autoCheck, Keys } from '../components/Keys.tsx';
-import { Ticket, type TicketQ } from '../components/Ticket.tsx';
-import { AnswerBox, Head, Sources, SubjectPicker, Tabs, TopicSelect } from '../components/ui.tsx';
-import { index, topic } from '../lib/content.ts';
+import { Ticket, type TicketAt, type TicketQ } from '../components/Ticket.tsx';
+import { Again, AnswerBox, Head, Sources, SubjectPicker, Tabs, TopicSelect } from '../components/ui.tsx';
+import { clock } from '../lib/hooks.ts';
+import { drop, peek, rest, take, useKeep } from '../lib/resume.ts';
+import { hasTopic, index, topic } from '../lib/content.ts';
 import { checkTerm, type Verdict } from '../lib/check.ts';
 import { shuffle } from '../lib/srs.ts';
 import { getState, grade, setDraft, useStore, type SubjectId } from '../lib/store.ts';
@@ -18,13 +20,25 @@ function drawTicket(s: SubjectId, t: string): TicketQ[] {
 }
 const byId = (id: string): TicketQ | null => { const t = topic(id.split('-').slice(0, 2).join('-')); const x = t.written.find((w) => w.id === id) ?? t.oral.find((o) => o.id === id); return x ? { ...x, followups: undefined, label: 'Жазбаша сұрақ' } : null; };
 
+type Run = { k: 'ticket'; qs: TicketQ[]; at?: TicketAt; mins?: number } | { k: 'terms'; list: TermT[]; i?: number } | { k: 'fill'; list: WrittenT[]; i?: number } | { k: 'case'; list: CaseT[]; i?: number };
+type Saved = { k: 'ticket'; ids: string[]; mins: number; at: TicketAt } | { k: 'terms' | 'fill' | 'case'; ids: string[]; i: number };
+const NAME = { ticket: 'Жазбаша билет', terms: 'Термин диктанты', fill: 'Кесте толтыру', case: 'Жағдаяттық есеп' };
+/** Сақталған id бойынша тапсырманы қайта жинау. Мазмұн өзгеріп кетсе, null. */
+function open(s: Saved | null): Run | null {
+  if (!s) return null; const home = (id: string) => topicOf(id), all = <T,>(f: (id: string) => T | undefined): T[] | null => { const l = s.ids.map((id) => (home(id) ? f(id) : undefined)).filter((x) => x !== undefined); return l.length === s.ids.length && l.length ? l : null; };
+  if (s.k === 'ticket') { const qs = all((id) => byId(id) ?? undefined); return qs && { k: 'ticket', qs, at: s.at, mins: s.mins }; }
+  const i = s.i; if (i >= s.ids.length) return null;
+  if (s.k === 'terms') { const list = all((id) => home(id)!.terms.find((x) => x.id === id)); return list && { k: 'terms', list, i }; } if (s.k === 'fill') { const list = all((id) => home(id)!.written.find((x) => x.id === id)); return list && { k: 'fill', list, i }; }
+  const list = all((id) => home(id)!.cases.find((x) => x.id === id)); return list && { k: 'case', list, i };
+}
+const topicOf = (id: string) => { const t = id.split('-').slice(0, 2).join('-'); return hasTopic(t) ? topic(t) : null; };
 type Mode = 'ticket' | 'terms' | 'fill' | 'case';
 export function Written() {
   const { subject, drafts } = useStore(), [mode, setMode] = useState<Mode>('ticket'), [t, setT] = useState(''), [mins, setMins] = useState('30');
-  const [run, setRun] = useState<{ k: 'ticket'; qs: TicketQ[] } | { k: 'terms'; list: TermT[] } | { k: 'fill'; list: WrittenT[] } | { k: 'case'; list: CaseT[] } | null>(null);
-  const tid = t.startsWith(subject) ? t : '', end = () => setRun(null);
-  if (run?.k === 'ticket') return <Ticket spoken={false} qs={run.qs} minutes={+mins} onEnd={() => { setDraft(`ticket:${subject}`, ''); end(); }} />;
-  if (run) return <main className="session"><Runner run={run} onEnd={end} /></main>;
+  const slot = `written:${subject}`, [run, setRun] = useState<Run | null>(() => open(take<Saved>(slot))), kept = peek<Saved>(slot), old = run ? null : open(kept);
+  const tid = t.startsWith(subject) ? t : '', end = (keep: boolean) => { if (keep) rest(slot); else drop(slot); setRun(null); };
+  if (run?.k === 'ticket') return <Ticket spoken={false} qs={run.qs} slot={slot} title={NAME.ticket} ids={run.qs.map((q) => q.id)} from={run.at} minutes={run.mins ?? +mins} onEnd={(keep) => { if (!keep) setDraft(`ticket:${subject}`, ''); end(keep); }} />;
+  if (run) return <main className="session"><Runner run={run} slot={slot} onEnd={end} /></main>;
   const saved = (drafts[`ticket:${subject}`] ?? '').split(',').filter(Boolean).map(byId).filter((x) => x !== null);
   const all = topicsOf(subject, tid);
   const begin = () => {
@@ -37,19 +51,23 @@ export function Written() {
   return (
     <main>
       <Head title="Жазбаша" /><Tabs label="Түрі" value="written" onChange={(v) => go(v)} options={[['oral', 'Ауызша'], ['written', 'Жазбаша']]} /><SubjectPicker />
+      {old && <Again title={`${NAME[old.k]} аяқталмаған`} note={old.k === 'ticket' ? `${old.at ? clock(old.at.left) : ''} уақыт қалды, жазған мәтініңіз орнында` : `${old.i ?? 0}/${old.list.length} өтілді`} onGo={() => setRun(old)} />}
       <Tabs label="Түрі" value={mode} onChange={setMode} options={[['ticket', 'Билет'], ['terms', 'Термин'], ['fill', 'Кесте'], ['case', 'Есеп']]} />
       <TopicSelect subject={subject} value={tid} onChange={setT} />
       {mode === 'ticket' && <label className="field"><span>Уақыты (шартты)</span><select value={mins} onChange={(e) => setMins(e.target.value)}>{['15', '30', '45', '60'].map((m) => <option key={m} value={m}>{m} минут</option>)}</select></label>}
       <p className="note">{{ ticket: 'Үш сұраққа толық жауап жазасыз. Мәтін өзі сақталып тұрады.', terms: 'Анықтаманы оқып, терминді тересіз. Бір-екі әріп қатесі кешіріледі.', fill: 'Кестедегі немесе тізбектегі бос орынды толтырасыз.', case: 'Жағдайды оқып, сұрақтарға жауап жазасыз, сосын үлгі жауаппен салыстырасыз.' }[mode]}</p>
-      {mode === 'ticket' && saved.length > 0 && <button className="ghost wide" onClick={() => setRun({ k: 'ticket', qs: saved })}>Басталған билетті жалғастыру</button>}
+      {mode === 'ticket' && saved.length > 0 && old?.k !== 'ticket' && <button className="ghost wide" onClick={() => setRun({ k: 'ticket', qs: saved })}>Басталған билетті жалғастыру</button>}
       {count ? <button className="primary huge" onClick={begin}>{mode === 'ticket' ? 'Билет тарту' : 'Бастау'}</button> : <p className="panel">Бұл тақырыпта мұндай тапсырма жоқ. Басқа тақырыпты таңдаңыз.</p>}
     </main>
   );
 }
-function Runner({ run, onEnd }: { run: { k: 'terms'; list: TermT[] } | { k: 'fill'; list: WrittenT[] } | { k: 'case'; list: CaseT[] }; onEnd: () => void }) {
-  const [i, setI] = useState(0), next = () => { setI(i + 1); window.scrollTo(0, 0); };
-  if (i >= run.list.length) return <div className="panel"><p className="big">Бітті</p><p>Өтілгені: {run.list.length}.</p><button className="primary wide" onClick={onEnd}>Жазбашаға қайту</button></div>;
-  return <><div className="bar"><button className="ghost" onClick={onEnd}>Шығу</button><progress value={i} max={run.list.length} aria-label="Барысы" /><span>{i + 1}/{run.list.length}</span></div>
+function Runner({ run, slot, onEnd }: { run: Exclude<Run, { k: 'ticket' }>; slot: string; onEnd: (keep: boolean) => void }) {
+  const [i, setI] = useState(run.i ?? 0), n = run.list.length;
+  useKeep(slot, () => (i && i < n ? { title: NAME[run.k], note: `${i}/${n} өтілді`, path: 'written', data: { k: run.k, ids: run.list.map((x) => x.id), i } satisfies Saved } : null), [i]);
+  useEffect(() => { if (i >= n) drop(slot); }, [i, n, slot]);
+  const next = () => { setI(i + 1); window.scrollTo(0, 0); };
+  if (i >= run.list.length) return <div className="panel"><p className="big">Бітті</p><p>Өтілгені: {run.list.length}.</p><button className="primary wide" onClick={() => onEnd(false)}>Жазбашаға қайту</button></div>;
+  return <><div className="bar"><button className="ghost" onClick={() => onEnd(true)}>Шығу</button><progress value={i} max={run.list.length} aria-label="Барысы" /><span>{i + 1}/{run.list.length}</span></div>
     {run.k === 'terms' ? <Dictation key={i} t={run.list[i]} onNext={next} /> : run.k === 'fill' ? <Fill key={i} w={run.list[i]} onNext={next} /> : <CaseTask key={i} c={run.list[i]} onNext={next} />}</>;
 }
 function Dictation({ t, onNext }: { t: TermT; onNext: () => void }) {

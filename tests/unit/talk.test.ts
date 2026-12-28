@@ -6,7 +6,7 @@ import { join, resolve } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { makeApp } from '../../server/app.ts';
 import { Brain, type AskEvent } from '../../server/brain.ts';
-import { loadLibrary, loadMaterials, searchMaterials } from '../../server/catalog.ts';
+import { loadMaterials, searchMaterials } from '../../server/catalog.ts';
 import { readConfig, type Config } from '../../server/config.ts';
 import { costOf, Limits } from '../../server/limits.ts';
 import { ssml } from '../../server/speech.ts';
@@ -25,7 +25,7 @@ const good = { title: 'Тіс', sure: 'high', shots: [shot('Бір {"} сөйл�
 describe('сахна сценарийі', () => {
   it('ағынды кез келген жерден бөлсе де, кадрлар толық шығады', () => { const all = JSON.stringify(good); for (const n of [1, 3, 17, 400]) { const r = new ShotReader(), out: string[] = []; for (let i = 0; i < all.length; i += n) out.push(...r.push(all.slice(i, i + n))); expect(out.map((x) => JSON.parse(x) as Shot)).toEqual(good.shots); expect(r.head('title')).toBe('Тіс'); expect(r.head('sure')).toBe('high'); } });
   it('каталогта жоқ модель, бөлік, анимация ұсталады', () => { expect(checkShot(shot('а'), library, null).errors[0]).toMatch(/scene/); expect(checkShot(shot('а', { scene: { model: 'zzz' } }), library, null).errors).toHaveLength(1); const e = checkShot(shot('а', { show: ['wing'], action: { clip: 'fly' }, camera: { target: 'whole', view: 'front', move: 'cut' } }), library, 'tooth_section').errors; expect(e).toHaveLength(2); expect(e[0]).toContain('pulp'); });
-  it('Claude-қа берілетін схемада қолдау таппайтын кілт сөз жоқ', () => { const s = JSON.stringify(answerSchema(library)); expect(s).not.toMatch(/maxItems|minimum|maximum|oneOf|\$ref/); });
+  it('Claude-қа берілетін схемада қолдау таппайтын кілт сөз жоқ', () => { const s = JSON.stringify(answerSchema()); expect(s).not.toMatch(/maxItems|minimum|maximum|oneOf|\$ref/); });
   it('үлгі жауап ережеге сай: 5–9 кадр, 60 секундтан аспайды, латынсыз айтылады', () => { for (const s of samples) { expect(AnswerZ.safeParse(s.answer).success).toBe(true); expect(checkAnswer(s.answer, library)).toEqual([]); expect(s.answer.shots.length).toBeGreaterThanOrEqual(5); expect(s.answer.shots.length).toBeLessThanOrEqual(9); const ms = s.answer.shots.reduce((n, x) => n + clipOf(x.say)!.ms, 0); expect(ms).toBeLessThan(65_000); for (const x of s.answer.shots) { expect(x.say).not.toMatch(/[A-Za-z0-9()]/); for (const h of x.highlight ?? []) expect([h.label, cueAt(x.say, h.label) !== null || ['pathway', 'postcentral'].includes(h.part) || h.label === 'Қысым']).toEqual([h.label, true]); } } });
   it('дайын сөйлемдердің бәрінің қазақша дауысы бар', () => { for (const l of readyLines()) expect([l, !!clipOf(l)]).toEqual([l, true]); expect(new Set(FILLERS).size).toBe(FILLERS.length); });
   it('әр бөліктің жеке түсінігі тексеруден өтеді', () => { for (const m of library.models) for (const p of m.parts) expect(checkAnswer(partAnswer(m, p), library)).toEqual([]); });
@@ -55,7 +55,7 @@ beforeAll(async () => {
 });
 afterAll(() => { api.close(); });
 const cfg = (x: Partial<Config> = {}): Config => ({ ...readConfig({}, resolve('.')), claudeKey: 'test', claudeUrl: url, dataDir: mkdtempSync(join(tmpdir(), 'jad-')), ...x });
-const lib = loadLibrary(resolve('.')), brain = (c = cfg()) => new Brain(c, lib, [], 'Сен ұстазсың.');
+const lib = library, brain = (c = cfg()) => new Brain(c, lib, [], 'Сен ұстазсың.');
 const Q = { question: 'Тіс неге ауырады?', deep: false, turns: [], student: { weak: ['Пульпит'], mistakes: [] } };
 const run = async (p: Reply[]) => { plan = p; seen = []; const ev: AskEvent[] = []; const r = await brain().ask(Q, (e) => ev.push(e), new AbortController().signal); return { r, ev, shots: ev.filter((e) => e.type === 'shot').map((e) => (e as { shot: Shot }).shot.say) }; };
 

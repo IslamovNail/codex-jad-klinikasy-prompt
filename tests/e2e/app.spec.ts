@@ -135,7 +135,8 @@ test('жазбаша билет: мәтін бетті қайта ашқанда
   await page.getByRole('button', { name: 'Билет тарту' }).click();
   await page.getByLabel('1-сұраққа жауап').fill('Сақталуы тиіс жауап');
   await page.reload();
-  await page.getByRole('button', { name: 'Басталған билетті жалғастыру' }).click();
+  await expect(page.getByLabel('1-сұраққа жауап')).toHaveValue('Сақталуы тиіс жауап'); // бет сол билеттің өзіне қайтады
+  await page.getByRole('button', { name: 'Шығу' }).click(); await page.locator('.again-card').click();
   await expect(page.getByLabel('1-сұраққа жауап')).toHaveValue('Сақталуы тиіс жауап');
   await page.getByRole('button', { name: 'Тексеру', exact: true }).click();
   await expect(page.locator('.rubric')).toBeVisible(); await width(page);
@@ -160,8 +161,7 @@ test('нәтиже файлға сақталып, тазаланған соң қ
   const [d] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Файлға сақтау' }).click()]);
   const path = await d.path(), before = await read(page);
   expect(JSON.parse(readFileSync(path, 'utf8')).exams.anat).toBe(day(20));
-  page.once('dialog', (x) => x.accept());
-  await page.getByRole('button', { name: 'Барлық нәтижені өшіру' }).click();
+  await page.getByRole('button', { name: 'Барлық нәтижені өшіру' }).click(); await page.getByRole('button', { name: 'Иә, бәрін өшір' }).click();
   await expect(page.locator('.subjects [data-subject=anat] input[type=date]')).toHaveValue('');
   await page.locator('input[type=file]').setInputFiles({ name: 'x.json', mimeType: 'application/json', buffer: Buffer.from('{"a":1}') });
   await expect(page.getByText('Бұл файл осы қолданбаның нәтижесі емес.')).toBeVisible();

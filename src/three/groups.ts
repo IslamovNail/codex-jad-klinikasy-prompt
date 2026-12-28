@@ -1,0 +1,9 @@
+/** Атомдарды химиялық топқа бөлу: әр атом бір ғана топқа кіреді. */
+const HAL = new Set(['F', 'Cl', 'Br', 'I']), NON = new Set(['H', 'B', 'C', 'N', 'O', 'P', 'S', 'Si', 'Se', ...HAL]);
+export function groupsOf(el: string[], bonds: { a: number; b: number; order: number }[], ring: boolean[]): string[] {
+  const near: { to: number; order: number }[][] = el.map(() => []), g: string[] = el.map(() => ''); for (const b of bonds) { near[b.a].push({ to: b.b, order: b.order }); near[b.b].push({ to: b.a, order: b.order }); } const set = (i: number, k: string) => { if (!g[i]) g[i] = k; }, heavy = (i: number) => near[i].filter((x) => el[x.to] !== 'H');
+  el.forEach((e, i) => { if (e === 'P') { set(i, 'phosphate'); near[i].forEach((x) => el[x.to] === 'O' && set(x.to, 'phosphate')); } if (e === 'S') { set(i, 'sulfur'); near[i].forEach((x) => el[x.to] === 'O' && set(x.to, 'sulfur')); } if (HAL.has(e)) set(i, 'halogen'); if (!NON.has(e)) set(i, 'metal'); });
+  el.forEach((e, i) => { if (e !== 'C' || ring[i]) return; const o2 = near[i].find((x) => el[x.to] === 'O' && x.order === 2 && !g[x.to]); if (!o2) return; const o1 = near[i].find((x) => el[x.to] === 'O' && x.order === 1), n = near[i].find((x) => el[x.to] === 'N'); const k = o1 ? (heavy(o1.to).length > 1 ? 'ester' : 'carboxyl') : n && !ring[n.to] ? 'amide' : 'carbonyl'; set(i, k); set(o2.to, k); if (o1) set(o1.to, k); if (k === 'amide' && n) set(n.to, k); });
+  for (const b of bonds) if (b.order >= 2 && el[b.a] === 'C' && el[b.b] === 'C' && !ring[b.a] && !ring[b.b]) { set(b.a, 'vinyl'); set(b.b, 'vinyl'); }
+  el.forEach((e, i) => { if (ring[i]) set(i, 'ring'); else if (e === 'N') set(i, 'amine'); else if (e === 'O') set(i, near[i].some((x) => x.order === 2) ? 'carbonyl' : near[i].some((x) => el[x.to] === 'H') ? 'hydroxyl' : 'chain'); else if (e !== 'H') set(i, 'chain'); }); el.forEach((e, i) => { if (e === 'H') g[i] = near[i].length ? g[near[i][0].to] || 'chain' : 'chain'; }); return g;
+}

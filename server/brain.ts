@@ -1,9 +1,11 @@
 /** Мұғалімнің миы: Claude-қа сұрақ жібереді, кадрларды ағынмен қабылдап, әрқайсысын тексеріп береді. */
 import Anthropic from '@anthropic-ai/sdk';
 import { z } from 'zod';
-import { answerSchema, checkShot, CheckZ, ShotReader, ShotZ, SURE, type Library, type Shot } from '../src/talk/script.ts';
+import { answerSchema, checkShot, CheckZ, ShotReader, ShotZ, SURE, type Library, type Make, type Shot } from '../src/talk/script.ts';
 import { findModels } from '../src/talk/find.ts';
-import { catalogText, searchMaterials, type Passage } from './catalog.ts';
+import { addMade } from '../src/talk/library.ts';
+import { checkMake } from '../src/talk/mend.ts';
+import { castText, catalogText, searchMaterials, type Passage } from './catalog.ts';
 import type { Config } from './config.ts';
 import { costOf, type Usage } from './limits.ts';
 
@@ -13,7 +15,7 @@ export class BrainError extends Error { code: Fail; constructor(code: Fail, mess
 export interface Turn { q: string; a: string }
 export interface Student { weak: string[]; mistakes: string[] }
 export interface AskInput { question: string; deep: boolean; turns: Turn[]; student: Student; seeing?: { model: string; part?: string } }
-export type AskEvent = { type: 'title'; title: string } | { type: 'sure'; sure: z.infer<typeof SURE> } | { type: 'shot'; shot: Shot; n: number } | { type: 'check'; check: z.infer<typeof CheckZ> };
+export type AskEvent = { type: 'title'; title: string } | { type: 'sure'; sure: z.infer<typeof SURE> } | { type: 'make'; make: Make[] } | { type: 'shot'; shot: Shot; n: number } | { type: 'check'; check: z.infer<typeof CheckZ> };
 export interface AskResult { shots: number; usage: Usage; usd: number; model: string; calls: number; firstShotMs: number; ms: number }
 
 const TOOLS: Anthropic.Beta.BetaTool[] = [
@@ -27,31 +29,32 @@ export class Brain {
   private client: Anthropic; private cfg: Config; private lib: Library; private materials: Passage[]; private system: string; private schema: Record<string, unknown>;
   constructor(cfg: Config, lib: Library, materials: Passage[], prompt: string) {
     this.cfg = cfg; this.lib = lib; this.materials = materials; this.client = new Anthropic({ apiKey: cfg.claudeKey, authToken: null, baseURL: cfg.claudeUrl, maxRetries: 1, timeout: 60_000 });
-    this.system = `${prompt.trim()}\n\n# 3D каталог\n\n${catalogText(lib)}`; this.schema = answerSchema(lib);
+    this.system = `${prompt.trim()}\n\n${catalogText(lib)}\n${castText()}`; this.schema = answerSchema();
   }
   private tool(name: string, input: unknown, a: AskInput): { text: string; bad?: boolean } {
     if (name === 'get_student_state') return { text: JSON.stringify(a.student) };
     const q = Query.safeParse(input); if (!q.success) return { text: 'query өрісі керек: бос емес мәтін.', bad: true };
-    if (name === 'find_model') { const r = findModels(q.data.query, this.lib); return { text: r.length ? JSON.stringify(r.map(({ model: m }) => ({ id: m.id, name: m.names.kk, parts: m.parts.map((p) => `${p.id}: ${p.name}`), clips: m.clips.map((c) => `${c.id}: ${c.name}`), accuracy: m.accuracy }))) : 'Мұндай модель жоқ. Каталогтағы ең жақынын көрсетіп, «бұл дәл өзі емес, ұқсас үлгісі» деп айт.' }; }
+    if (name === 'find_model') { const r = findModels(q.data.query, this.lib); return { text: r.length ? JSON.stringify(r.map(({ model: m }) => ({ id: m.id, name: m.names.kk, parts: m.parts.map((p) => `${p.id}: ${p.name}`), clips: m.clips.map((c) => `${c.id}: ${c.name}`), accuracy: m.accuracy }))) : 'Мұндай дайын модель жоқ. make арқылы сахна не молекула құр.' }; }
     if (name === 'search_materials') { const r = searchMaterials(q.data.query, this.materials); return { text: r.length ? JSON.stringify(r) : 'Кафедра материалында табылмады.' }; }
     return { text: `«${name}» деген құрал жоқ.`, bad: true };
   }
 
   async ask(a: AskInput, emit: (e: AskEvent) => void, signal: AbortSignal): Promise<AskResult> {
-    const t0 = Date.now(), model = a.deep ? this.cfg.deep : this.cfg.model, usage: Usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }; let usd = 0, calls = 0, sent = 0, cur: string | null = null, first = 0, title = false, sure = false, fixes = 0, retries = 0;
+    const t0 = Date.now(), model = a.deep ? this.cfg.deep : this.cfg.model, usage: Usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }; let usd = 0, calls = 0, sent = 0, cur: string | null = null, first = 0, title = false, sure = false, ids = new Map<string, string>(), fixes = 0, retries = 0;
     // Өткен алмасулар мәтін күйінде беріледі: ойлану блоктары қайталанбайды, сондықтан тізімді қысқартуға болады.
     const messages: Msg[] = a.turns.slice(-10).flatMap((t): Msg[] => [{ role: 'user', content: t.q }, { role: 'assistant', content: t.a }]);
     const seen = a.seeing && this.lib.models.find((m) => m.id === a.seeing!.model), part = seen?.parts.find((p) => p.id === a.seeing!.part); messages.push({ role: 'user', content: `${a.question}${seen ? `\n\n[Экранда қазір: ${seen.id}${part ? `, оқушы «${part.name}» (${part.id}) бөлігін басты` : ''}]` : ''}${a.deep ? '\n\n[Оқушы терең түсіндіруді сұрады: 8–12 кадр, себеп-салдарымен]' : ''}` });
 
     for (;;) {
-      if (++calls > 6) throw new BrainError('cut'); const reader = new ShotReader(); let wrong = '', from = sent;
+      if (++calls > 6) throw new BrainError('cut'); const reader = new ShotReader(); let wrong = '', from = sent, made = false;
       const stream = this.client.beta.messages.stream({
         model, max_tokens: this.cfg.maxTokens, betas: ['server-side-fallback-2026-07-01'], fallbacks: 'default', tools: TOOLS, messages,
         system: [{ type: 'text', text: this.system, cache_control: { type: 'ephemeral' } }], output_config: { effort: a.deep ? this.cfg.effortDeep : this.cfg.effort, format: { type: 'json_schema', schema: this.schema } },
       }, { signal });
       const take = (list: string[]) => {
+        if (list.length && !made) { made = true; const raw = reader.before()?.make; if (Array.isArray(raw) && raw.length) { const c = checkMake(raw); if (c.errors.length) { wrong = c.errors.join('; '); return; } const r = addMade(c.make); ids = new Map([...ids, ...r.ids]); emit({ type: 'make', make: r.make }); } }
         for (const raw of list) {
-          if (wrong) return; const n = sent - from + 1; let shot: Shot; try { const r = ShotZ.safeParse(JSON.parse(raw)); if (!r.success) { wrong = `${n}-кадр: ${r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`; return; } shot = r.data; } catch { wrong = `${n}-кадр: JSON бұзылған`; return; }
+          if (wrong) return; const n = sent - from + 1; let shot: Shot; try { const r = ShotZ.safeParse(JSON.parse(raw)); if (!r.success) { wrong = `${n}-кадр: ${r.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('; ')}`; return; } shot = r.data; const id = shot.scene && ids.get(shot.scene.model); if (id) shot = { ...shot, scene: { ...shot.scene!, model: id } }; } catch { wrong = `${n}-кадр: JSON бұзылған`; return; }
           const c = checkShot(shot, this.lib, cur); if (c.errors.length) { wrong = `${n}-кадр: ${c.errors.join('; ')}`; return; } cur = c.model; if (!first) first = Date.now() - t0; emit({ type: 'shot', shot, n: sent++ });
         }
       };
@@ -74,7 +77,7 @@ export class Brain {
       }
       if (wrong || !sent) { // қате кадр сахнаға шықпайды: Claude-қа қатесі айтылып, қалғаны қайта жазылады
         if (fixes++ >= 2) { if (sent) break; throw new BrainError('bad', wrong); } messages.push({ role: 'assistant', content: final.content as Anthropic.Beta.BetaContentBlockParam[] });
-        messages.push({ role: 'user', content: `[Жүйе] Сахна тексеруі: ${wrong || 'бірде-бір кадр келмеді'}. Алғашқы ${sent - from} кадр көрсетіліп қойды, оларды қайталама. Қате кадрдан бастап қалған кадрларды ғана түзетіп қайта жаз.` }); from = sent; continue;
+        messages.push({ role: 'user', content: `[Жүйе] Сахна тексеруі: ${wrong || 'бірде-бір кадр келмеді'}. Алғашқы ${sent - from} кадр көрсетіліп қойды, оларды қайталама. Қате кадрдан бастап қалған кадрларды ғана түзетіп қайта жаз. Құрылған сахна керек болса, make тізімін қайта бер.` }); from = sent; continue;
       }
       try { const all = JSON.parse(reader.raw) as { check?: unknown }, c = CheckZ.safeParse(all.check); if (c.success) { if (c.data.part && !this.lib.models.some((m) => m.id === cur && m.parts.some((p) => p.id === c.data.part))) delete c.data.part; emit({ type: 'check', check: c.data }); } } catch { /* тексеру сұрағы міндетті емес */ }
       break;

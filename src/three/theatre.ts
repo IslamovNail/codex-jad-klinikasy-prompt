@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { calm } from '../lib/device.ts';
 import { Azu, type Action, type Impact } from './azu.ts';
-import { SETS, SectionSet, type Look, type Scenery } from './sets.ts';
+import { build } from './build.ts';
+import { SectionSet, type Look, type Scenery } from './sets.ts';
 import type { Viewer } from './viewer.ts';
 import { WHOLE, type Shot } from '../talk/script.ts';
 
@@ -43,11 +44,11 @@ export class Theatre {
   private lit(s: Scenery) { s.scene.environment = this.env; s.scene.environmentIntensity = s.ambient; }
   /** Келесі кадрдың моделін алдын ала жүктеу. */
   preload(id: string, progress: (p: number) => void = () => { }): Promise<Scenery> {
-    let p = this.sets.get(id); if (!p) { const C = SETS[id]; if (!C) return Promise.reject(new Error(`модель жоқ: ${id}`)); const s = new C(this.quality === 'high'); p = s.load(progress).then(async () => { if (this.dead) { s.dispose(); throw new Error('dead'); } this.lit(s); try { await this.renderer.compileAsync(s.scene, this.camera); } catch { /* шейдер бірінші кадрда жиналады */ } return s; }); this.sets.set(id, p); p.catch(() => this.sets.delete(id)); } return p;
+    let p = this.sets.get(id); if (!p) { const s = build(id, this.quality === 'high'); if (!s) return Promise.reject(new Error(`модель жоқ: ${id}`)); p = s.load(progress).then(async () => { if (this.dead) { s.dispose(); throw new Error('dead'); } this.lit(s); try { await this.renderer.compileAsync(s.scene, this.camera); } catch { /* шейдер бірінші кадрда жиналады */ } return s; }); this.sets.set(id, p); p.catch(() => this.sets.delete(id)); } return p;
   }
   private refit() { const s = this.set; if (!s || !this.to) return; const f = this.goal(this.focus ?? WHOLE, null); this.to.d = f.d; if (this.ft >= 1) this.rig.d = f.d; }
   private goal(target: string, view: string | null): Rig {
-    const s = this.set!, p = target === WHOLE ? null : s.parts.get(target), c = p ? p.c : s.center, r = p ? p.r : s.radius, dir = view ? DIRS[view] : null; const a = this.w / this.h, vf = Math.tan(FOV * DEG / 2), eff = Math.min(vf * .88 * (1 - this.pad / this.h), vf * a * (a > 1.15 ? .74 : .93)); const k = view === 'inside' ? .8 : view === 'close' ? .72 : 1; const d = Math.max(s.near, (r * k) / Math.sin(Math.atan(eff)));
+    const s = this.set!, p = target === WHOLE ? null : s.parts.get(target), c = p ? s.anchor(target) : s.center, r = p ? p.r : s.radius, dir = view ? DIRS[view] : null; const a = this.w / this.h, vf = Math.tan(FOV * DEG / 2), eff = Math.min(vf * .88 * (1 - this.pad / this.h), vf * a * (a > 1.15 ? .74 : .93)); const k = view === 'inside' ? .8 : view === 'close' ? .72 : 1; const d = Math.max(s.near, (r * k) / Math.sin(Math.atan(eff)));
     return { t: c.clone(), q: dir ? aim(view === 'front' && !p ? s.home : [dir[0] * s.hand, dir[1] + (view === 'bottom' ? 0 : s.lift), dir[2]]) : this.rig.q.clone(), d };
   }
   private fly(g: Rig, move: 'cut' | 'fly' | 'orbit', dur?: number) {
@@ -58,7 +59,7 @@ export class Theatre {
   /** Кадрды сахнаға шығару. Анимация мен белгі режиссёр айтқан сәтте қосылады. */
   async stageShot(shot: Shot): Promise<void> {
     const id = shot.scene?.model ?? this.model; if (!id) return; const enter = shot.scene?.enter ?? 'fade'; if (id !== this.model) { const next = await this.preload(id); if (this.dead) return; if (this.set && enter === 'zoom_into' && !calm()) await this.dive(); if (this.dead) return; this.swap(id, next, enter); }
-    const s = this.set!; this.free = false; const ghost = new Set(shot.ghost); if (shot.show || shot.hide || shot.ghost) for (const [k] of s.parts) { const l: Look | null = shot.hide?.includes(k) ? 'hide' : ghost.has(k) ? 'ghost' : shot.show?.includes(k) ? 'show' : null; if (l) s.setLook(k, l); }
+    const s = this.set!; this.free = false; s.expect(shot.action?.clip); const ghost = new Set(shot.ghost); if (shot.show || shot.hide || shot.ghost) for (const [k] of s.parts) { const l: Look | null = shot.hide?.includes(k) ? 'hide' : ghost.has(k) ? 'ghost' : shot.show?.includes(k) ? 'show' : null; if (l) s.setLook(k, l); }
     if (s instanceof SectionSet && !s.isOpen && shot.action?.clip !== 'open') { const inner = ['pulp', 'nerve', 'artery', 'vein', 'dentin', 'caries']; if ([shot.camera?.target, ...(shot.highlight?.map((h) => h.part) ?? [])].some((x) => x && inner.includes(x)) || shot.action) s.reveal(); }
     s.cutTo = 1e6; if (shot.cut) { const b = new THREE.Box3().setFromObject(s.root), ax = shot.cut.axis; s.plane.normal.set(ax === 'x' ? -1 : 0, ax === 'y' ? -1 : 0, ax === 'z' ? -1 : 0); s.cutTo = b.min[ax] + (b.max[ax] - b.min[ax]) * (1 - shot.cut.at); if (s.plane.constant > 1e5) s.plane.constant = b.max[ax]; }
     this.mark([]); const cam = shot.camera; if (cam) { this.focus = cam.target; this.fly(this.goal(cam.target, cam.view), cam.move); } else if (shot.scene) { this.focus = WHOLE; this.fly(this.goal(WHOLE, 'front'), 'fly'); } this.sizeTo = shot.teacher.pose === 'hold_model' ? 1.25 : 1;
@@ -70,7 +71,7 @@ export class Theatre {
   /** Соңғы кадрды суретке алу: жаңа сахна соның астынан шығады. */
   private capture() { const size = this.renderer.getDrawingBufferSize(new THREE.Vector2()); if (!this.snap) { this.snap = new THREE.FramebufferTexture(size.x, size.y); this.snap.minFilter = this.snap.magFilter = THREE.LinearFilter; } this.draw(false); this.renderer.copyFramebufferToTexture(this.snap); (this.veil.material as THREE.ShaderMaterial).uniforms.map.value = this.snap; }
 
-  mark(list: { part: string; label: string }[]) { this.tags = list; for (const k of [...this.pins.keys()]) if (!list.some((x) => x.part === k)) this.pins.delete(k); const s = this.set; if (!s) return; for (const p of s.parts.values()) p.glowTo = list.some((x) => x.part === p.id) ? 1 : 0; if (!list.length) this.onTags?.([]); }
+  mark(all: { part: string; label: string }[]) { const list = all.filter((x) => !this.set || this.set.parts.has(x.part)); this.tags = list; for (const k of [...this.pins.keys()]) if (!list.some((x) => x.part === k)) this.pins.delete(k); const s = this.set; if (!s) return; for (const p of s.parts.values()) p.glowTo = list.some((x) => x.part === p.id) ? 1 : 0; if (!list.length) this.onTags?.([]); }
   act(a: Shot['action']) { if (a) this.set?.play(a.clip, a.speed, a.loop); }
   pose(a: Action, then: Action = 'idle') { this.azu.play(a, then); }
   /** Қозғалысты режиссёрге қайтару. */

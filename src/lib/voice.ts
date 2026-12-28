@@ -22,3 +22,12 @@ export function allLines(lessons: Lesson[], say: Record<Mood, string[]>): string
   return [...new Set(out)];
 }
 export const clipOf = (t: string) => { const k = voiceKey(t), c = clips[k]; return c ? { url: `${import.meta.env.BASE_URL}voice/${k}.mp3`, ms: c[0], level: c[1] } : null; };
+/** Claude нұсқасында mp3 файлдар топтап беріледі: онда жүздеген ұсақ файл орнына 24 топ жатады. */
+export const PACKS = 24, packOf = (key: string) => [...key].reduce((n, c) => (n * 31 + c.charCodeAt(0)) % 9973, 7) % PACKS;
+export const packed = import.meta.env?.VITE_PACK === '1';
+const packs = new Map<number, Promise<Record<string, string>>>(), blobs = new Map<string, string>();
+export async function clipSrc(url: string): Promise<string> {
+  if (!packed) return url; const k = url.slice(url.lastIndexOf('/') + 1, -4), had = blobs.get(k); if (had) return had; const n = packOf(k); let p = packs.get(n);
+  if (!p) { p = fetch(`${import.meta.env.BASE_URL}voice-pack/${n}.json`).then((r) => { if (!r.ok) throw new Error('voice'); return r.json() as Promise<Record<string, string>>; }); packs.set(n, p); p.catch(() => packs.delete(n)); }
+  const b = Uint8Array.from(atob((await p)[k]), (c) => c.charCodeAt(0)), u = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' })); blobs.set(k, u); return u;
+}

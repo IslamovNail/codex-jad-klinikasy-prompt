@@ -6,12 +6,12 @@ import { getConnInfo } from '@hono/node-server/conninfo';
 import { WebSocketServer } from 'ws';
 import { makeApp } from './app.ts';
 import { Brain } from './brain.ts';
-import { loadLibrary, loadMaterials } from './catalog.ts';
+import { library, loadMaterials } from './catalog.ts';
 import { loadEnv, readConfig } from './config.ts';
 import { Limits } from './limits.ts';
 import { azure } from './speech.ts';
 
-loadEnv(); const cfg = readConfig(), limits = new Limits(cfg), brain = cfg.claudeKey ? new Brain(cfg, loadLibrary(cfg.root), loadMaterials(cfg.root), readFileSync(join(cfg.root, 'server/teacher-prompt.md'), 'utf8')) : null, voice = cfg.azureKey && cfg.azureRegion ? azure(cfg) : null;
+loadEnv(); const cfg = readConfig(), limits = new Limits(cfg), brain = cfg.claudeKey ? new Brain(cfg, library, loadMaterials(cfg.root), readFileSync(join(cfg.root, 'server/teacher-prompt.md'), 'utf8')) : null, voice = cfg.azureKey && cfg.azureRegion ? azure(cfg) : null;
 if (brain) brain.onUsage = (m, u) => { limits.spend(m, u); };
 const app = makeApp({ cfg, limits, brain, voice, upgrade: upgradeWebSocket, who: (c) => getConnInfo(c).remote.address ?? 'local', log: (l) => console.log(new Date().toLocaleTimeString('kk-KZ'), l) });
 serve({ fetch: app.fetch, port: cfg.port, hostname: cfg.host, websocket: { server: new WebSocketServer({ noServer: true, maxPayload: 64 * 1024 }) } }, (i) => {

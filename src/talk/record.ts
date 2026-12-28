@@ -19,4 +19,3 @@ g.strokeStyle = g.fillStyle = '#ffd27a'; g.lineWidth = 1.5 * u; for (const a of 
   }
   stop(): Promise<Blob> { return new Promise((ok) => { this.rec.onstop = () => { this.off(); ok(new Blob(this.parts, { type: this.type.split(';')[0] })); }; if (this.rec.state === 'inactive') { this.off(); ok(new Blob(this.parts)); } else this.rec.stop(); }); }
 }
-export const save = (b: Blob, name: string) => { const a = document.createElement('a'), u = URL.createObjectURL(b); a.href = u; a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(u), 30_000); };

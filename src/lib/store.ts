@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react';
+import { readBox, writeBox } from './box.ts';
 import { review, type Grade, type Rec } from './srs.ts';
 
 export type SubjectId = 'biomat' | 'anat' | 'biochem' | 'immuno' | 'odonto';
@@ -33,10 +34,16 @@ function load(): State {
 }
 let state = load();
 export let saveFailed = false;
+/** Баптау мен жоба мәтінінің соңғы өзгерген уақыты: екі құрылғыны біріктіргенде жаңасы қалады. */
+export interface Marks { prefs: number; drafts: number; reset: number }
+const AKEY = 'jad-marks'; let marks: Marks = { prefs: 0, drafts: 0, reset: 0, ...(readBox(AKEY) as Partial<Marks> | null) };
+export const getMarks = () => marks;
+const mark = (m: Partial<Marks>) => { marks = { ...marks, ...m }; writeBox(AKEY, marks); };
 const subs = new Set<() => void>();
+export const onStore = (f: () => void) => { subs.add(f); return () => { subs.delete(f); }; };
 export const getState = () => state;
-export function setState(patch: Partial<State> | ((s: State) => Partial<State>)) {
-  state = { ...state, ...(typeof patch === 'function' ? patch(state) : patch) };
+export function setState(patch: Partial<State> | ((s: State) => Partial<State>), quiet = false) {
+  const p = typeof patch === 'function' ? patch(state) : patch; state = { ...state, ...p }; if (!quiet) { const now = Date.now(); if ('subject' in p || 'exams' in p || 'exam' in p || 'theme' in p) mark({ prefs: now }); if ('drafts' in p) mark({ drafts: now }); }
   try { localStorage.setItem(KEY, JSON.stringify(state)); saveFailed = false; } catch { saveFailed = true; }
   subs.forEach((f) => f());
 }
@@ -54,4 +61,12 @@ export const exportJson = () => JSON.stringify(state, null, 1);
 export function importJson(text: string): boolean {
   try { const s = parseState(JSON.parse(text)); if (!s) return false; setState(s); return true; } catch { return false; }
 }
-export const resetAll = () => setState(fresh());
+export const resetAll = () => { mark({ reset: Date.now() }); setState(fresh()); };
+/** Басқа құрылғыдан келген деректі біріктіру: әр сұрақтың ең соңғы жауабы қалады. */
+export function mergeState(x: { prefs?: { at: number; reset: number; subject: unknown; exams: unknown; exam: unknown; theme: unknown }; drafts?: { at: number; map: unknown }; recs?: Record<string, unknown> }): void {
+  const patch: Partial<State> = {}; if (x.prefs && x.prefs.reset > marks.reset) { mark({ reset: x.prefs.reset }); patch.recs = Object.fromEntries(Object.entries(state.recs).filter(([, r]) => r.at > x.prefs!.reset)); }
+  if (x.prefs && x.prefs.at > marks.prefs) { const p = parseState({ v: 1, recs: {}, ...x.prefs }); if (p) { mark({ prefs: x.prefs.at }); patch.subject = p.subject; patch.exams = p.exams; patch.exam = p.exam; patch.theme = p.theme; } }
+  if (x.drafts && x.drafts.at > marks.drafts) { const p = parseState({ v: 1, recs: {}, drafts: x.drafts.map }); if (p) { mark({ drafts: x.drafts.at }); patch.drafts = p.drafts; } }
+  if (x.recs) { const p = parseState({ v: 1, recs: x.recs }), cur = patch.recs ?? state.recs; if (p) { const add = Object.entries(p.recs).filter(([id, r]) => r.at > marks.reset && r.at > (cur[id]?.at ?? 0)); if (add.length) patch.recs = { ...cur, ...Object.fromEntries(add) }; } }
+  if (Object.keys(patch).length) setState(patch, true);
+}

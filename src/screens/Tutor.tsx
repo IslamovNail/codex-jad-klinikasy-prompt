@@ -6,6 +6,7 @@ import { freshFirst, markSeen } from '../lib/fresh.ts';
 import { lessons, type Ask, type Lesson, type Scene, type Ticket } from '../lib/lesson.ts';
 import { shuffle } from '../lib/srs.ts';
 import { TICKET, voiceKey } from '../lib/voice.ts';
+import { drop, peek, useKeep } from '../lib/resume.ts';
 import { go } from '../lib/router.ts';
 import { chime, hush, knock, newRun, phrase, react, SILENCE, sound, talk, unlock, type Run } from '../lib/tutor.ts';
 import type { Action } from '../three/azu.ts';
@@ -30,11 +31,16 @@ interface Dealt { a: Ask; order: number[] }
 const askId = (x: { q: string }) => `t-${voiceKey(x.q)}`;
 const dealAsk = (list: Ask[]): Dealt => { const a = freshFirst(list, askId)[0]; return { a, order: a.kind === 'choice' ? shuffle(a.options.map((_, i) => i)) : a.kind === 'tap' ? [] : shuffle(rings.map((_, i) => i)) }; };
 const deal = (l: Lesson): { asks: Dealt[]; ticket: Ticket } => ({ asks: l.steps.map((s) => dealAsk(s.asks)), ticket: freshFirst(l.tickets, askId)[0] });
+interface Kept { i: number; run: Run; missed: number[]; round: ReturnType<typeof deal>; ticket: boolean }
 function LessonView({ l }: { l: Lesson }) {
-  const [round, setRound] = useState(() => deal(l)), ticket = round.ticket;
+  const slot = `lesson:${l.id}`, [kept] = useState(() => { const k = peek<Kept>(slot); return k && k.i < l.steps.length && k.round?.asks?.length === l.steps.length ? k : null; });
+  const [round, setRound] = useState(() => kept?.round ?? deal(l)), ticket = round.ticket;
   const cv = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), box = useRef<HTMLDivElement>(null);
   const [pct, setPct] = useState(0), [ready, setReady] = useState<'load' | 'ok' | 'flat'>(() => (canWebGL() ? 'load' : 'flat')), [phase, setPhase] = useState<Phase>('intro'), [i, setI] = useState(0), [line, setLine] = useState(0), [bubble, setBubble] = useState(''), [stuck, setStuck] = useState(0), [run, setRun] = useState<Run>(newRun), [pick, setPick] = useState<number | null>(null), [okd, setOkd] = useState<boolean | null>(null), [easy, setEasy] = useState(false), [snd, setSnd] = useState(sound.on), [marks, setMarks] = useState<boolean[]>(() => ticket.keys.map(() => false)), [openKeys, setOpenKeys] = useState(false), [missed, setMissed] = useState<number[]>([]), [seq6, setSeq6] = useState<string[]>([]), [info, setInfo] = useState('');
   const step = l.steps[i], { a, order } = round.asks[i], t0 = useRef(0), timer = useRef(0), idle = useRef(0), woke = useRef(false), seq = useRef(0), last = useRef<{ list: string[]; done?: () => void }>({ list: [] }), phaseRef = useRef(phase); phaseRef.current = phase;
+
+  useKeep(slot, () => (phase === 'intro' || phase === 'score' ? null : { title: l.title, note: phase === 'ticket' ? 'Сабақ, ауызша билет' : `Сабақ, ${i + 1}/${l.steps.length} қадам`, path: `tutor/${l.id}`, data: { i, run, missed, round, ticket: phase === 'ticket' } satisfies Kept }), [phase, i, run, missed, round]);
+  useEffect(() => { if (phase === 'score') drop(slot); }, [phase, slot]);
 
   /** Сөйлеу: дауыс болса дауыспен, болмаса мәтін мен ерін қимылы. */
   const say = useCallback((parts: string | string[], act?: Action, then: Action = 'idle', done?: () => void) => {
@@ -80,7 +86,8 @@ function LessonView({ l }: { l: Lesson }) {
     if (a.kind !== 'order' || seq6.includes(id)) return; const want = a.label === 'down' ? rings : [...rings].reverse(), n = seq6.length;
     if (want[n].id !== id) { setSeq6([]); judge(false, a.no); return; } setSeq6([...seq6, id]); if (n + 1 === rings.length) judge(true, a.ok);
   };
-  const next = () => { if (i + 1 < l.steps.length) teach(i + 1); else { setPhase('ticket'); phaseRef.current = 'ticket'; show({ cam: [.35, .8, -.8], state: 'prep' }); markSeen([askId(ticket)]); say([TICKET, ticket.q], 'explain2', 'listen'); } };
+  const exam = () => { setPhase('ticket'); phaseRef.current = 'ticket'; show({ cam: [.35, .8, -.8], state: 'prep' }); markSeen([askId(ticket)]); say([TICKET, ticket.q], 'explain2', 'listen'); }, next = () => { if (i + 1 < l.steps.length) teach(i + 1); else exam(); };
+  const goOn = () => { if (!kept) return; unlock(); setRun(kept.run); setMissed(kept.missed); setI(kept.i); if (kept.ticket) exam(); else teach(kept.i); };
   const finish = () => { setPhase('score'); phaseRef.current = 'score'; const k = marks.filter(Boolean).length / marks.length; say(phrase('end'), k > .6 ? 'praise' : 'bye', 'bye'); };
   const shown = rings.find((r) => r.id === info);
   const kk = marks.filter(Boolean).length, score = Math.round((run.total ? run.right / run.total : 0) * 60 + (kk / marks.length) * 40);
@@ -95,7 +102,8 @@ function LessonView({ l }: { l: Lesson }) {
         {ready === 'load' && <div className="v3-load" role="status"><b>{pct}%</b><progress max={100} value={pct} /><span>Ұстаз кабинетке келе жатыр</span></div>}
       </div>
       <div className={phase === 'ask' && bubble === a.q ? 'bubble sr' : 'bubble'} aria-live="polite">{bubble || 'Дайын болсаңыз, бастаймыз.'}</div>
-      {phase === 'intro' && <button className="primary wide" disabled={ready === 'load'} onClick={() => { unlock(); teach(0); }}>Бастау</button>}
+      {phase === 'intro' && kept && <button className="primary wide" disabled={ready === 'load'} onClick={goOn}>{kept.ticket ? 'Жалғастыру: ауызша билет' : `Жалғастыру: ${kept.i + 1}-қадам, ${l.steps[kept.i].title}`}</button>}
+      {phase === 'intro' && <button className={kept ? 'ghost wide' : 'primary wide'} disabled={ready === 'load'} onClick={() => { unlock(); if (kept) setRound(deal(l)); teach(0); }}>{kept ? 'Басынан бастау' : 'Бастау'}</button>}
       {l.steps[0].rack && (phase === 'intro' || phase === 'score') && <RingTable />}
       {phase === 'teach' && <div className="row"><button className="ghost" onClick={confused}>Түсінбедім</button><button className="primary" onClick={ask}>Түсіндім, сұра</button></div>}
       {phase === 'ask' && <>

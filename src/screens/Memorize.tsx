@@ -4,6 +4,7 @@ import { Grades, LocusCard, roomNo } from '../components/Locus.tsx';
 import { PEGS, Room } from '../components/Room.tsx';
 import { Head, Table, Tabs, Sources } from '../components/ui.tsx';
 import { atlasFor, hasTopic, topic } from '../lib/content.ts';
+import { drop, take, useKeep } from '../lib/resume.ts';
 import { go } from '../lib/router.ts';
 import { grade, useStore } from '../lib/store.ts';
 
@@ -23,10 +24,12 @@ function TopicPage({ id, tab }: { id: string; tab: string }) {
     </main>
   );
 }
+interface At { mode: 'walk' | 'hide'; i: number }
 function Palace({ id }: { id: string }) {
   const t = topic(id), { recs } = useStore();
-  const [mode, setMode] = useState<'walk' | 'hide'>('walk'), [i, setI] = useState<number | null>(null), [open, setOpen] = useState(false);
-  const move = (n: number | null) => { setI(n); setOpen(false); };
+  const slot = `memo:${id}`, [was] = useState(() => take<At>(slot) ?? null), [mode, setMode] = useState<'walk' | 'hide'>(was?.mode ?? 'walk'), [i, setI] = useState<number | null>(was?.i ?? null), [open, setOpen] = useState(false);
+  useKeep(slot, () => (i === null ? null : { title: t.title, note: `Жад бөлмесі, ${i + 1}/10 орын`, path: `memo/${id}/room`, data: { mode, i } satisfies At }), [mode, i]);
+  const move = (n: number | null) => { if (n === null) drop(slot); setI(n); setOpen(false); };
   const next = () => move(i === null || i === 9 ? null : i + 1);
   return (
     <>

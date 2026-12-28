@@ -1,5 +1,5 @@
 /** Режиссёр: кадр кезегін ойнатады. Дауыс, камера, белгі, анимация және ұстаз қимылы бір уақытқа байланған. */
-import { stem } from '../lib/check.ts';
+import { cueAt } from './cue.ts';
 import type { Action } from '../three/azu.ts';
 import type { Theatre } from '../three/theatre.ts';
 import type { Shot } from './script.ts';
@@ -8,10 +8,7 @@ import type { Track, Voice } from './voice.ts';
 export type Phase = 'idle' | 'wait' | 'play' | 'pause' | 'done';
 export interface View { phase: Phase; i: number; n: number; text: string; board: string[]; whole: boolean }
 const TALK: Action[] = ['explain1', 'explain2', 'explain3', 'explain4'];
-/** Белгі қай сәтте жанады: атауы айтылған сөздің орны, әріппен. Табылмаса, null. */
-export function cueAt(say: string, label: string): number | null {
-  const want = label.toLowerCase().match(/[\p{L}]{3,}/gu)?.map(stem) ?? []; for (const m of say.toLowerCase().matchAll(/[\p{L}]{3,}/gu)) if (want.includes(stem(m[0]))) return m.index; return null;
-}
+export { cueAt };
 /** Субтитр: ұзын сөйлемді оқуға ыңғайлы бөлікке бөледі, қазір айтылып жатқанын қайтарады. */
 export function caption(say: string, at: number, max = 92): string {
   const parts: [number, string][] = []; let from = 0; const s = say; while (from < s.length) { let end = Math.min(s.length, from + max); const dot = /[.!?…]\s/g; dot.lastIndex = from; const m = dot.exec(s); if (m && m.index + 1 <= from + max) end = m.index + 1; else if (end < s.length) { const cut = Math.max(s.lastIndexOf(', ', end), s.lastIndexOf(' ', end)); if (cut > from + 20) end = cut + 1; } parts.push([from, s.slice(from, end).trim()]); from = end; while (s[from] === ' ') from++; }

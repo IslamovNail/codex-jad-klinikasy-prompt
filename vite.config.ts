@@ -35,4 +35,6 @@ function content(): Plugin {
     },
   };
 }
-export default defineConfig({ plugins: [react(), content()], base: './', build: { chunkSizeWarningLimit: 2500 } });
+// Claude нұсқасында файл аттары тұрақты: жаңартқанда тек өзгергені жіберіледі.
+const PLAIN = process.env.VITE_PACK === '1', NAMES = { entryFileNames: 'assets/[name].js', chunkFileNames: 'assets/[name].js', assetFileNames: 'assets/[name][extname]' };
+export default defineConfig({ plugins: [react(), content()], base: './', build: { chunkSizeWarningLimit: 2500, ...(PLAIN ? { rolldownOptions: { output: NAMES } } : {}) }, worker: { format: 'es', ...(PLAIN ? { rolldownOptions: { output: NAMES } } : {}) } });

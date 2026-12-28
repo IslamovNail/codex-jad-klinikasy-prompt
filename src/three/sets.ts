@@ -5,14 +5,14 @@ import { Viewer } from './viewer.ts';
 
 export type Look = 'show' | 'ghost' | 'hide';
 type U<T> = { value: T };
-interface Uni { uGhost: U<number>; uGlow: U<number>; uTime: U<number>; uGlowC: U<THREE.Color>; [k: string]: U<unknown> }
+export interface Uni { uGhost: U<number>; uGlow: U<number>; uTime: U<number>; uGlowC: U<THREE.Color>; [k: string]: U<unknown> }
 export interface Part { id: string; objs: THREE.Object3D[]; uni: Uni; look: Look; ghost: number; vis: number; glow: number; glowTo: number; c: THREE.Vector3; r: number; order: number }
 export interface Clip { t: number; speed: number; loop: boolean; on: boolean }
-const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), ease = (t: number) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }, step = (a: number, b: number, x: number) => ease((x - a) / (b - a));
-const rng = (s: number) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-const NOISE = /* glsl */`float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
+export const V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z), ease = (t: number) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }; const step = (a: number, b: number, x: number) => ease((x - a) / (b - a));
+export const rng = (s: number) => () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
+export const NOISE = /* glsl */`float h31(vec3 p){p=fract(p*.1031);p+=dot(p,p.zyx+31.32);return fract((p.x+p.y)*p.z);}
 float vn(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(h31(i),h31(i+vec3(1,0,0)),f.x),mix(h31(i+vec3(0,1,0)),h31(i+vec3(1,1,0)),f.x),f.y),mix(mix(h31(i+vec3(0,0,1)),h31(i+vec3(1,0,1)),f.x),mix(h31(i+vec3(0,1,1)),h31(i+vec3(1,1,1)),f.x),f.y),f.z);}`;
-interface Hook { head?: string; vert?: string; frag?: string; emit?: string; key?: string; uni?: Record<string, U<unknown>> }
+export interface Hook { head?: string; vert?: string; frag?: string; emit?: string; key?: string; uni?: Record<string, U<unknown>> }
 
 /** Материалға ортақ мүмкіндік: мөлдірлену (шеті жарық), жарқырау және бөліктің өз қозғалысы. */
 export function dress(mat: THREE.MeshPhysicalMaterial, uni: Uni, h: Hook = {}) {
@@ -26,7 +26,7 @@ export function dress(mat: THREE.MeshPhysicalMaterial, uni: Uni, h: Hook = {}) {
   };
   mat.customProgramCacheKey = () => `dress-${h.key ?? ''}`;
 }
-const newUni = (glow = 0xffd27a): Uni => ({ uGhost: { value: 0 }, uGlow: { value: 0 }, uTime: { value: 0 }, uGlowC: { value: new THREE.Color(glow) } });
+export const newUni = (glow = 0xffd27a): Uni => ({ uGhost: { value: 0 }, uGlow: { value: 0 }, uTime: { value: 0 }, uGlowC: { value: new THREE.Color(glow) } });
 
 export abstract class Scenery {
   scene = new THREE.Scene(); root = new THREE.Group(); parts = new Map<string, Part>(); clips = new Map<string, Clip>(); time = 0; hi: boolean; dead = false;
@@ -61,6 +61,8 @@ export abstract class Scenery {
     this.time += dt; for (const c of this.clips.values()) if (c.on) c.t += dt * c.speed; this.animate(dt);
     for (const p of this.parts.values()) { const k = 1 - Math.exp(-dt * 5), g = p.look === 'ghost' ? 1 : 0, v = p.look === 'hide' ? 0 : 1; if (Math.abs(p.ghost - g) + Math.abs(p.vis - v) > .002) { p.ghost += (g - p.ghost) * k; p.vis += (v - p.vis) * k; if (Math.abs(p.ghost - g) < .006) p.ghost = g; if (Math.abs(p.vis - v) < .006) p.vis = v; this.paint(p); } p.glow += (p.glowTo - p.glow) * k; p.uni.uGlow.value = p.glow; p.uni.uTime.value = this.time; }
   }
+  /** Кадр алдында: сол анимациядан кейінгі орындар керек болса, есептеледі. */
+  expect(clip: string | undefined) { void clip; }
   /** Белгі нүктесі: бөліктің ортасы (сахна осінде). */
   anchor(id: string) { return this.parts.get(id)?.c ?? this.center; }
   dispose() { this.dead = true; for (const b of this.bin) b.dispose(); this.scene.traverse((o) => { const m = o as THREE.Mesh; if (!m.isMesh && !(o as THREE.Points).isPoints) return; m.geometry.dispose(); for (const t of [m.material].flat()) { for (const v of Object.values(t)) if (v instanceof THREE.Texture) v.dispose(); t.dispose(); } if ((o as THREE.InstancedMesh).isInstancedMesh) (o as THREE.InstancedMesh).dispose(); }); }
