@@ -5,7 +5,7 @@ import type { Library, ModelInfo, PartInfo } from './script.ts';
 const STOP = new Set('мен бен пен және не неге қалай қандай қайда деген мынау бұл осы маған бізге туралы көрсет көрсетші түсіндір түсіндірші айт айтшы что как это почему при про зачем покажи объясни the what how why is of'.split(' '));
 /** Мәні жоқ сұрау сөздері: мәтіннен іздегенде есепке алынбайды. */
 const WEAK = 'қалай жұмыс істейді істейсің деген дегеніміз тұрады тұратын болады бола болып керек пайда қажет айырмашылығы айырмасы түрлері түрі қызметі қызметтері белгілері айырма сипаттама сипатта атқарады қайдан алынады қанша кезде неден сәлем рахмет жасалады әсер етеді ету береді үшін туралы бойынша жіктемесі жіктелуі классификация'.split(' ').map(stem);
-export const keyWords = (q: string) => [...new Set(words(q).filter((w) => w.length > 2).map(stem))].filter((w) => !WEAK.includes(w));
+export const keyWords = (q: string) => [...new Set(words(q).filter((w) => w.length > 2 || w === 'ми').map(stem))].filter((w) => !WEAK.includes(w));
 const words = (q: string) => normalize(q).split(' ').filter((w) => w.length > 1 && !STOP.has(w));
 /** Сөз тіркесі сұрақта бар ма: 2, қысқа сөз болса дәл келуі керек. */
 function hit(name: string, tokens: string[]) { if (!name) return 0; const n = normalize(name); if (!n) return 0; return phraseHit(n, tokens) ? 1 + n.split(' ').length * .5 : 0; }
@@ -13,7 +13,7 @@ function hit(name: string, tokens: string[]) { if (!name) return 0; const n = no
 export function findModels(query: string, lib: Library, max = 5): { model: ModelInfo; score: number }[] {
   const t = words(query); if (!t.length) return [];
   return lib.models.map((model) => {
-    let score = 0; for (const n of Object.values(model.names)) score += 2 * hit(n, t); for (const n of model.synonyms) score += 1.5 * hit(n, t);
+    let score = Object.values(model.names).some((n) => t.includes(normalize(n))) ? 1.5 : 0; /* аты дәл өзі */ for (const n of Object.values(model.names)) score += 2 * hit(n, t); for (const n of model.synonyms) score += 1.5 * hit(n, t);
     for (const p of model.parts) score += 1.2 * Math.max(hit(p.name, t), hit(p.latin, t)); const about = normalize(model.about).split(' ').map(stem); for (const w of t) if (about.includes(stem(w))) score += .4; return { model, score };
   }).filter((x) => x.score > 0).sort((a, b) => b.score - a.score).slice(0, max);
 }
