@@ -3,7 +3,7 @@ dist
 test-results
 playwright-report
 3d/build
-3d/__pycache__
+__pycache__
 # Силлабустарда оқытушылардың байланыс дерегі бар: ашық репозиторийге салынбайды
 docs
 .env
