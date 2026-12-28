@@ -16,7 +16,8 @@
     "e2e": "playwright test --trace off",
     "check": "npm run topics && npm run typecheck && npm run lint && npm run test && npm run validate && npm run build && npm run e2e",
     "3d:opt": "node 3d/opt.mjs molar handpiece azu props",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "site": "bash scripts/site.sh"
   },
   "dependencies": {
     "@fontsource-variable/onest": "^6.0.1",

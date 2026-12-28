@@ -18,7 +18,11 @@ npm run preview
 
 Телефон мен компьютер бір Wi-Fi желісінде болсын. `npm run preview -- --host` деп іске қосып, «Network» жолындағы мекенжайды телефон браузеріне жазыңыз.
 
-## Тегін хостинг
+## Сайт (GitHub Pages)
+
+`npm run site` қолданбаны жинап, `gh-pages` тармағына салады. Бір рет қана: репозиторийде Settings → Pages → Branch: `gh-pages`, `/ (root)` → Save. Мекенжайы: https://islamovnail.github.io/codex-jad-klinikasy-prompt/
+
+## Басқа тегін хостинг
 
 `npm run build` кейін **тек `dist` қалтасын** салыңыз:
 
