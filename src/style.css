@@ -78,3 +78,5 @@ textarea{resize:vertical;line-height:1.5}.answer small{display:block;margin-top:
 dd,dt,li,p,td{overflow-wrap:anywhere}dd{min-width:0}td{overflow-wrap:break-word}
 .v3-stage.steel,:root[data-theme=dark] .v3-stage.steel,:root:not([data-theme=light]) .v3-stage.steel{background:radial-gradient(120% 90% at 50% 34%,#6d7a80,#3c464b 60%,#262d31)}
 .bubble.sr{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%)}
+
+.again{display:block;margin:10px auto 0;min-height:44px;padding:4px 14px;border:0;background:none;color:var(--ac);font:inherit;font-size:15px;text-decoration:underline;text-underline-offset:3px}

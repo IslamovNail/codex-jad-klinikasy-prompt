@@ -1,4 +1,5 @@
 /** Ұстаздың мінезі: жауапқа реакция, сөздері, дауысы мен дыбысы. */
+import { clipOf } from './voice.ts';
 export type Mood = 'hi' | 'ok' | 'streak' | 'slow' | 'err1' | 'err2' | 'err3' | 'soften' | 'again' | 'apart' | 'idle' | 'end';
 export interface Run { good: number; bad: number; right: number; total: number }
 export const newRun = (): Run => ({ good: 0, bad: 0, right: 0, total: 0 });
@@ -31,9 +32,8 @@ export function phrase(m: Mood, rnd: () => number = Math.random): string {
 
 let ac: AudioContext | null = null;
 const KEY = 'azu-sound';
-export const sound = { on: (() => { try { return localStorage.getItem(KEY) !== '0'; } catch { return true; } })(), set(v: boolean) { sound.on = v; try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* жеке терезе */ } if (!v) hush(); } };
+export const sound = { on: (() => { try { return localStorage.getItem(KEY) !== '0'; } catch { return true; } })(), set(v: boolean) { sound.on = v; try { localStorage.setItem(KEY, v ? '1' : '0'); } catch { /* жеке терезе */ } if (el) el.muted = !v; /* сөйлем үнсіз аяқталады, сабақ тоқтамайды */ } };
 const ctx = () => { try { ac ??= new AudioContext(); if (ac.state === 'suspended') void ac.resume(); return ac; } catch { return null; } };
-export const unlock = () => { ctx(); };
 /** Ағаштың, шынының, алақанның соғылуы: сүзгіден өткен шу мен қысқа тон. */
 export function knock(kind: 'table' | 'glass' | 'tap' | 'clap' | 'land') {
   const a = sound.on ? ctx() : null; if (!a) return; const t = a.currentTime, P = { table: [900, .16, .9, 170], glass: [3200, .10, .5, 1450], tap: [1700, .05, .25, 420], clap: [1300, .06, .35, 0], land: [320, .12, .4, 80] }[kind], [f, len, vol, tone] = P;
@@ -42,9 +42,22 @@ export function knock(kind: 'table' | 'glass' | 'tap' | 'clap' | 'land') {
   if (tone) { const o = a.createOscillator(), og = a.createGain(); o.frequency.setValueAtTime(tone, t); o.frequency.exponentialRampToValueAtTime(tone * .6, t + len); og.gain.setValueAtTime(vol * .4, t); og.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(og).connect(a.destination); o.start(); o.stop(t + len); }
 }
 export function chime() { const a = sound.on ? ctx() : null; if (!a) return; [660, 880, 1320].forEach((f, i) => { const o = a.createOscillator(), g = a.createGain(), t = a.currentTime + i * .08; o.type = 'triangle'; o.frequency.value = f; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .01); g.gain.exponentialRampToValueAtTime(.001, t + .35); o.connect(g).connect(a.destination); o.start(t); o.stop(t + .36); }); }
-/** Тек қазақ дауысы. Орысша не ағылшынша дауыс қазақ мәтініне қолданылмайды. */
-export const kazakhVoice = (): SpeechSynthesisVoice | null => { try { return speechSynthesis.getVoices().find((v) => /^kk\b/i.test(v.lang)) ?? null; } catch { return null; } };
-export function talk(text: string, onEnd: () => void): boolean {
-  const v = sound.on ? kazakhVoice() : null; if (!v) return false; const u = new SpeechSynthesisUtterance(text); u.voice = v; u.lang = v.lang; u.rate = 1.02; u.pitch = .95; u.onend = u.onerror = () => onEnd(); speechSynthesis.cancel(); speechSynthesis.speak(u); return true;
+let el: HTMLAudioElement | null = null, turn = 0, playing = false;
+const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
+/** Бірінші түртуде шақырылады: браузер дыбысты содан кейін ғана ойнатады. iPhone дыбыссыз режимде де естілсін. */
+export const unlock = () => {
+  try { const n = navigator as unknown as { audioSession?: { type: string } }; if (n.audioSession) n.audioSession.type = 'playback'; } catch { /* ескі браузер */ }
+  ctx(); if (el || typeof Audio === 'undefined') return; el = new Audio(SILENT); el.preload = 'auto'; el.play().catch(() => { });
+  document.addEventListener('visibilitychange', () => { if (!el || !playing) return; if (document.hidden) el.pause(); else el.play().catch(() => { }); });
+};
+export interface Part { text: string; seconds: number; level: string; time: () => number }
+/** Сөйлемдерді ретімен ойнатады. Файлы жоқ не дыбыс өшік болса, false: онда мәтін ғана шығады. */
+export function talk(parts: string[], onPart: (p: Part) => void, onEnd: () => void, onFail: () => void): boolean {
+  const list = parts.map(clipOf); if (!sound.on || list.some((c) => !c) || typeof Audio === 'undefined') return false; const a = el ??= new Audio(), n = ++turn; a.preload = 'auto'; a.muted = false;
+  const fail = () => { if (n !== turn) return; turn++; playing = false; onFail(); };
+  const play = (i: number) => {
+    const c = list[i]!; a.onended = () => { if (n !== turn) return; if (i + 1 < list.length) play(i + 1); else { playing = false; onEnd(); } }; a.onerror = fail; a.src = c.url; playing = true;
+    a.play().then(() => { if (n === turn) onPart({ text: parts[i], seconds: c.ms / 1000, level: c.level, time: () => a.currentTime }); }).catch(fail); const nx = list[i + 1]; if (nx) void fetch(nx.url).catch(() => { });
+  }; play(0); return true;
 }
-export function hush() { try { speechSynthesis.cancel(); } catch { /* дауыс қызметі жоқ */ } }
+export function hush() { turn++; playing = false; el?.pause(); }

@@ -197,7 +197,7 @@ export class Viewer {
   }
   pick(x: number, y: number): THREE.Intersection | null {
     const b = this.canvas.getBoundingClientRect(); this.ray.setFromCamera(new THREE.Vector2(((x - b.left) / b.width) * 2 - 1, -((y - b.top) / b.height) * 2 + 1), this.camera); let best: THREE.Intersection | null = null;
-    for (const m of this.models) if (m.group.parent) {
+    for (const m of this.models) if (m.group.parent && m.group.visible) {
       const capHit = m.clipOn ? this.ray.ray.intersectPlane(m.clip, new THREE.Vector3()) : null;
       let h = this.cast(m)[0]; if (capHit) { // қима бетін басу: сол нүктені қамтитын ең ішкі бөлік
         const d = capHit.distanceTo(this.ray.ray.origin); if (!h || d < h.distance - 1e-4) { const id = this.inside(m, capHit); if (id) h = { distance: d, point: capHit, object: m.parts.get(id)!.mesh } as THREE.Intersection; }

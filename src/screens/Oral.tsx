@@ -7,27 +7,28 @@ import { Followups, Ticket, type TicketQ } from '../components/Ticket.tsx';
 import { AnswerBox, Head, Sources, SubjectPicker, Tabs, TopicSelect } from '../components/ui.tsx';
 import { index, topic } from '../lib/content.ts';
 import { clock, useCountdown } from '../lib/hooks.ts';
+import { drawOne, freshFirst, markSeen } from '../lib/fresh.ts';
 import { shuffle, type Grade } from '../lib/srs.ts';
 import { grade, useStore, type SubjectId } from '../lib/store.ts';
 
 const KIND = { theory: 'Теория', compare: 'Салыстыру немесе механизм', practice: 'Практика немесе клиника' } as const;
 const topicsOf = (s: SubjectId, t: string) => (t ? [t] : index.find((x) => x.id === s)!.topics.map((x) => x.id));
-/** Әр түрден бір сұрақ; тақырыптан тақырыпқа ауысып алынады. */
+/** Әр түрден бір сұрақ, мүмкін болса әр тақырыптан. Бұрын түскені ең соңында қайталанады. */
 function draw(s: SubjectId, t: string): TicketQ[] {
-  const ids = shuffle(topicsOf(s, t)), used = new Set<string>();
-  return (['theory', 'compare', 'practice'] as const).map((k, n) => {
-    const order = [...ids.slice(n), ...ids.slice(0, n)];
-    for (const want of [k, null]) for (const id of order) { const o = shuffle(topic(id).oral).find((x) => (!want || x.kind === want) && !used.has(x.id)); if (o) { used.add(o.id); return { ...o, label: KIND[o.kind] }; } }
-    return null;
-  }).filter((x) => x !== null);
+  const all = freshFirst(topicsOf(s, t).flatMap((id) => topic(id).oral), (x) => x.id), out: TicketQ[] = [];
+  for (const k of ['theory', 'compare', 'practice'] as const) {
+    const free = all.filter((o) => !out.some((x) => x.id === o.id)), top = (id: string) => id.slice(0, id.lastIndexOf('-')), far = (o: OralT) => !out.some((x) => top(x.id) === top(o.id));
+    const o = free.find((x) => x.kind === k && far(x)) ?? free.find((x) => x.kind === k) ?? free[0]; if (o) out.push({ ...o, label: KIND[o.kind] });
+  }
+  markSeen(out.map((x) => x.id)); return out;
 }
 export function Oral() {
   const { subject } = useStore(), [mode, setMode] = useState<'ticket' | 'minute' | 'algo'>('ticket'), [t, setT] = useState(''), [mins, setMins] = useState('10');
   const [ticket, setTicket] = useState<TicketQ[] | null>(null), [one, setOne] = useState<OralT | null>(null), [algo, setAlgo] = useState<AlgoT | null>(null);
   const tid = t.startsWith(subject) ? t : '';
   if (ticket) return <Ticket spoken qs={ticket} minutes={+mins} onEnd={() => setTicket(null)} />;
-  const pick = () => shuffle(topicsOf(subject, tid).flatMap((id) => topic(id).oral))[0];
-  if (one) return <main className="session"><Head title="60 секунд"><button className="ghost" onClick={() => setOne(null)}>Шығу</button></Head><Minute key={one.id} o={one} onNext={() => { let n = pick(); for (let i = 0; i < 9 && n.id === one.id; i++) n = pick(); setOne(n); }} /></main>;
+  const pick = () => drawOne(topicsOf(subject, tid).flatMap((id) => topic(id).oral), (x) => x.id);
+  if (one) return <main className="session"><Head title="60 секунд"><button className="ghost" onClick={() => setOne(null)}>Шығу</button></Head><Minute key={one.id} o={one} onNext={() => setOne(pick())} /></main>;
   if (algo) return <AlgoRun a={algo} onEnd={() => setAlgo(null)} />;
   const algos = mode === 'algo' ? topicsOf(subject, tid).flatMap((id) => topic(id).algos) : [];
   return (

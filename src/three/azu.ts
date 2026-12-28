@@ -1,5 +1,7 @@
 /** Азу ұстаз: сүйек пен морфты қозғалтатын басқару. Қимыл – кілт кадрлар, қолдың орнын IK табады. */
 import * as THREE from 'three';
+import type { Part as Spoken } from '../lib/tutor.ts';
+import { FRAME } from '../lib/voice.ts';
 import { calm } from '../lib/device.ts';
 import { disposeTree, glassy, Turnable, Viewer } from './viewer.ts';
 
@@ -72,7 +74,7 @@ export class Azu {
   turn = new Turnable('azu'); rig = new THREE.Group(); action: Action = 'idle'; look: THREE.Vector3 | null = null; pointAt: (() => THREE.Vector3 | null) | null = null; onImpact: (k: Impact) => void = () => { }; props: THREE.Object3D | null = null; ready = false; mood: Record<string, number> = {};
   private bones = new Map<string, THREE.Bone>(); private rest = new Map<string, { p: THREE.Vector3; q: THREE.Quaternion; l: THREE.Quaternion; pos: THREE.Vector3 }>(); private morph: { mesh: THREE.Mesh; d: Record<string, number> }[] = [];
   private t = 0; private cur: Pose = full({}); private from: Pose = full({}); private fade = 1; private fired = 0; private next: Action = 'idle'; private done: (() => void) | null = null;
-  private blinkT = 2; private blinkV = 0; private text = ''; private say0 = -1; private rate = 13; private vis: Record<string, number> = {}; private bend = { x: 0, v: 0 }; private tas = { x: 0, vx: 0, z: 0, vz: 0, lx: 0, lz: 0 }; private quake = 0; private gaze = new THREE.Vector2(); private saccade = new THREE.Vector2(); private sacT = 1; private clock = 0; private seg = { ru: 1.22, fo: 1.12 }; private home: { o: THREE.Object3D; p: THREE.Vector3; r: THREE.Euler; k: number }[] = [];
+  private blinkT = 2; private blinkV = 0; private text = ''; private say0 = -1; private rate = 13; private sync: Spoken | null = null; private vis: Record<string, number> = {}; private bend = { x: 0, v: 0 }; private tas = { x: 0, vx: 0, z: 0, vz: 0, lx: 0, lz: 0 }; private quake = 0; private gaze = new THREE.Vector2(); private saccade = new THREE.Vector2(); private sacT = 1; private clock = 0; private seg = { ru: 1.22, fo: 1.12 }; private home: { o: THREE.Object3D; p: THREE.Vector3; r: THREE.Euler; k: number }[] = [];
 
   viewer: Viewer;
   constructor(viewer: Viewer) { this.viewer = viewer; }
@@ -97,7 +99,9 @@ export class Azu {
     if (calm() && !clips[a].loop) { this.fireAll(a); } this.from = this.cur; this.fade = 0; this.action = a; this.t = 0; this.fired = 0; this.next = then; this.done = done ?? null; this.viewer.invalidate();
   }
   private fireAll(a: Action) { const e = clips[a].ev?.[0]; if (e) this.onImpact(e[1]); }
-  speak(text: string, seconds?: number) { this.text = text.toLowerCase(); this.say0 = this.clock; this.rate = seconds ? text.length / seconds : 13; }
+  speak(text: string, seconds?: number) { this.text = text.toLowerCase(); this.say0 = this.clock; this.rate = seconds ? text.length / seconds : 13; this.sync = null; }
+  /** Дауыс файлымен бірге: ауыз ашылуы дыбыс деңгейіне сай. */
+  voice(p: Spoken) { this.speak(p.text, p.seconds); this.sync = p; }
   hush() { this.say0 = -1; }
   get speaking() { return this.say0 >= 0; }
 
@@ -142,7 +146,7 @@ export class Azu {
   private face(p: Pose, dt: number, bodyW: THREE.Quaternion, at: (n: string) => THREE.Vector3) {
     const quiet = calm(), w: Record<string, number> = { ...p.m }; this.blinkT -= dt; if (this.blinkT < 0 && !quiet) { this.blinkV = 1; this.blinkT = 1.8 + Math.random() * 3.4; if (Math.random() < .18) this.blinkT = .28; } this.blinkV = Math.max(0, this.blinkV - dt / .17); const bl = Math.sin(Math.PI * Math.min(1, this.blinkV)) ** .7;
     for (const k of ['happyEyes', 'angryEyes', 'wideEyes', 'mehEyes', 'sadEyes']) if (w[k]) w[k] *= 1 - bl; w.blink = Math.max(w.blink ?? 0, bl * (1 - (w.happyEyes ?? 0) * .8));
-    const tgt: Record<string, number> = {}; if (this.say0 >= 0) { const i = Math.floor((this.clock - this.say0) * this.rate); if (i >= this.text.length) this.say0 = -1; else { const ch = this.text[i], v = VIS[ch]; if (v) tgt[v] = v === 'M' ? 1 : .8; else if (/[а-яәғқңһ]/.test(ch)) tgt.E = .35; } }
+    const tgt: Record<string, number> = {}; if (this.say0 >= 0) { const sy = this.sync, at = sy ? sy.time() : this.clock - this.say0, i = Math.floor(at * this.rate), loud = sy ? Math.min(1, +(sy.level[Math.floor(at * 1000 / FRAME)] ?? 0) / 5) : 1; if (i >= this.text.length) this.say0 = -1; else { const ch = this.text[i], v = VIS[ch]; if (v) tgt[v] = v === 'M' ? 1 : .8; else if (/[а-яәғқңһ]/.test(ch)) tgt.E = .35; if (loud < 1) for (const k in tgt) tgt[k] *= k === 'M' ? 1 : loud; } }
     let talk = 0; for (const v of ['A', 'O', 'U', 'E', 'M', 'F']) { this.vis[v] = lerp(this.vis[v] ?? 0, quiet ? 0 : tgt[v] ?? 0, 1 - Math.exp(-dt * 24)); talk += this.vis[v]; } talk = Math.min(1, talk); for (const k of ['smile', 'laugh', 'frown', 'angry', 'wow']) if (w[k]) w[k] *= 1 - talk * .7; Object.assign(w, Object.fromEntries(Object.entries(this.vis).map(([k, v]) => [k, Math.max(v, w[k] ?? 0)])));
     for (const { mesh, d } of this.morph) for (const k in d) mesh.morphTargetInfluences![d[k]] = w[k] ?? 0;
     const open = (w.laugh ?? 0) * .30 + (w.A ?? 0) * .28 + (w.wow ?? 0) * .2 + (w.O ?? 0) * .15 + (w.angry ?? 0) * .1, jaw = this.bones.get('jaw')!; jaw.position.copy(this.rest.get('jaw')!.pos); jaw.position.add(new THREE.Vector3(0, .22 - open * .75, 0).applyQuaternion(this.rest.get('body')!.q.clone().invert()));

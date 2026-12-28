@@ -41,3 +41,15 @@ npm run preview
 - `npm run 3d:opt` – `3d/build` ішіндегі модельдерді қысып, `public/models` қалтасына салады.
 - Модель скриптері `3d/` ішінде, Blender-дің `bpy` модулі керек: `python 3d/molar_build.py 3d/build/molar.glb .065`.
 - Модельдердің авторы мен лицензиясы: `ASSETS.md`.
+
+## Ұстаздың дауысы
+
+Дауыс алдын ала жазылып, `public/voice` ішінде тұр, кілт пен интернет қызметі керек емес. Сабақ мәтінін не ұстаз сөзін өзгертсеңіз, дауысын қайта жасаңыз:
+
+```
+pip install piper-tts numpy
+node scripts/voice/lines.ts > lines.json
+python scripts/voice/make.py lines.json kk_KZ-issai-high.onnx
+```
+
+Тек жаңа сөйлемдер жасалады. Сан мен шет сөздің айтылуы: `scripts/voice/spoken.ts`.
