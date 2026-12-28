@@ -1,6 +1,7 @@
 /** Ортақ 3D көрініс: бір WebGL контексті, шексіз айналдыру, қабат, қима, жарылған көрініс, белгі. */
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { asset } from '../lib/asset.ts';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { acceleratedRaycast, MeshBVH } from 'three-mesh-bvh';
@@ -71,7 +72,7 @@ export class Viewer {
   }
   private envs = new Map<string, Promise<THREE.Texture | null>>();
   private env(name: string) {
-    let e = this.envs.get(name); if (!e) { e = new HDRLoader().loadAsync(`${BASE}models/${name}.hdr`).then((hdr) => { if (this.dead) { hdr.dispose(); return null; } const p = new THREE.PMREMGenerator(this.renderer), rt = p.fromEquirectangular(hdr); hdr.dispose(); p.dispose(); this.off.push(() => rt.dispose()); return rt.texture; }); this.envs.set(name, e); }
+    let e = this.envs.get(name); if (!e) { e = Viewer.hdr(name).then((hdr) => { if (this.dead) { hdr.dispose(); return null; } const p = new THREE.PMREMGenerator(this.renderer), rt = p.fromEquirectangular(hdr); hdr.dispose(); p.dispose(); this.off.push(() => rt.dispose()); return rt.texture; }); this.envs.set(name, e); }
     return e;
   }
   async environment(name = 'studio') { this.scene.environment = await this.env(name); this.scene.environmentIntensity = .85; this.invalidate(); }
@@ -84,9 +85,10 @@ export class Viewer {
   }
   onResize: (() => void) | null = null;
 
-  static gltf(url: string, progress: (p: number) => void, size = 0): Promise<GLTF> {
-    const l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder);
-    return new Promise((ok, no) => l.load(BASE + url, ok, (e) => progress(Math.min(1, e.loaded / (e.total || size || 5e6))), no));
+  static async hdr(name: string) { const f = await asset(`${BASE}models/${name}.hdr`); return new HDRLoader().loadAsync(f.url).finally(f.free); }
+  static async gltf(url: string, progress: (p: number) => void, size = 0): Promise<GLTF> {
+    const f = await asset(BASE + url), l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder);
+    return new Promise<GLTF>((ok, no) => l.load(f.url, ok, (e) => progress(Math.min(1, e.loaded / (e.total || size || 5e6))), no)).finally(f.free);
   }
   async load(def: ModelDef, host: Turnable, progress: (p: number) => void = () => { }): Promise<Model> {
     const g = await Viewer.gltf(def.url, progress, def.bytes), m = new Model(def, g); if (this.dead) { disposeTree(g.scene); throw new Error('dead'); }

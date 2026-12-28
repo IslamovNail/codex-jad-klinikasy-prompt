@@ -1,11 +1,10 @@
 /** Мұғалімнің 3D сахнасы: камера ұшуы, сахнаға кіру, мөлдірлену, қолмен айналдыру, бұрыштағы ұстаз. Бір WebGL контексі. */
 import * as THREE from 'three';
-import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
 import { calm } from '../lib/device.ts';
 import { Azu, type Action, type Impact } from './azu.ts';
 import { build } from './build.ts';
 import { SectionSet, type Look, type Scenery } from './sets.ts';
-import type { Viewer } from './viewer.ts';
+import { Viewer } from './viewer.ts';
 import { WHOLE, type Shot } from '../talk/script.ts';
 
 const DEG = Math.PI / 180, FOV = 30, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
@@ -38,7 +37,7 @@ export class Theatre {
 
   /** Ұстаз бен жарықтандыру. Ұстаз жүктелмесе де, модель көрсетіле береді. */
   async start(progress: (p: number) => void) {
-    const env = new HDRLoader().loadAsync(`${import.meta.env.BASE_URL}models/studio.hdr`).then((hdr) => { if (this.dead) { hdr.dispose(); return; } const p = new THREE.PMREMGenerator(this.renderer), rt = p.fromEquirectangular(hdr); hdr.dispose(); p.dispose(); this.env = rt.texture; this.off.push(() => rt.dispose()); this.stage.environment = this.env; this.stage.environmentIntensity = .85; if (this.set) this.lit(this.set); }).catch(() => { });
+    const env = Viewer.hdr('studio').then((hdr) => { if (this.dead) { hdr.dispose(); return; } const p = new THREE.PMREMGenerator(this.renderer), rt = p.fromEquirectangular(hdr); hdr.dispose(); p.dispose(); this.env = rt.texture; this.off.push(() => rt.dispose()); this.stage.environment = this.env; this.stage.environmentIntensity = .85; if (this.set) this.lit(this.set); }).catch(() => { });
     await Promise.all([env, this.azu.load(progress)]);
   }
   private lit(s: Scenery) { s.scene.environment = this.env; s.scene.environmentIntensity = s.ambient; }

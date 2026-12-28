@@ -12,6 +12,7 @@ import { fromNotes, tour } from '../../src/talk/notes.ts';
 import { processes } from '../../src/talk/processes.ts';
 import { AnswerZ, checkAnswer, type Make, type Shot } from '../../src/talk/script.ts';
 import { loadMaterials } from '../../server/catalog.ts';
+import { decode, encode } from '../../src/lib/asset.ts';
 import { merge, snapshot } from '../../src/lib/cloud.ts';
 import { drop, firstPath, peek, put, slots } from '../../src/lib/resume.ts';
 import { getState, grade, resetAll, setState } from '../../src/lib/store.ts';
@@ -62,4 +63,7 @@ describe('сақтау мен жалғастыру', () => {
     expect(getState().recs[id]).toEqual(want); expect(getState().recs[id2].ok).toBe(true); expect(getState().theme).toBe('auto'); expect(slots()['test:anat'].data).toEqual({ i: 5 }); expect(readHistory().map((h) => h.id)).toContain('h1');
     resetAll(); merge(cloud); expect(Object.keys(getState().recs)).toHaveLength(0); vi.useRealTimers();
   });
+});
+describe('claude.ai нұсқасының файлдары', () => {
+  it('модель JSON-ға салынып, қайтадан бір байты өзгермей шығады', () => { const b = readFileSync('public/models/eye.glb'); expect(Buffer.concat(decode(encode(b))).equals(b)).toBe(true); expect(decode(encode(new Uint8Array()))).toEqual([]); });
 });

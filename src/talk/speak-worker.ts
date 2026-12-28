@@ -3,12 +3,15 @@ import * as ort from 'onnxruntime-web/wasm';
 import mjs from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.mjs?url';
 import wasm from '../../node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.wasm?url';
 
+import { decode, encoded, VOICE_PARTS } from '../lib/asset.ts';
+
 const post = (m: unknown, t: Transferable[] = []) => (self as unknown as { postMessage(m: unknown, t: Transferable[]): void }).postMessage(m, t), RATE = 16000;
 let run: Promise<ort.InferenceSession> | null = null;
 /** Файлды жүктеу: қанша бөлігі келгені хабарланады, екінші рет құрылғы жадынан алынады. */
 async function grab(url: string, part: number): Promise<ArrayBuffer> {
   const box = await caches.open('jad-voice-1').catch(() => null), old = await box?.match(url).catch(() => undefined); if (old) { const b = await old.arrayBuffer(); post({ type: 'load', part, p: 1 }); return b; }
-  const r = await fetch(url); if (!r.ok || !r.body) throw new Error(`жүктелмеді: ${r.status}`); const guess = part ? 14_850_000 : 28_130_000, rd = r.body.getReader(), list: Uint8Array[] = []; let n = 0; for (;;) { const { done, value } = await rd.read(); if (done) break; list.push(value); n += value.length; post({ type: 'load', part, p: Math.min(.99, n / guess) }); }
+  const list: Uint8Array[] = []; let n = 0; if (encoded && !part) for (let i = 0; i < VOICE_PARTS; i++) { const r = await fetch(`${url}.${i}.json`); if (!r.ok) throw new Error(`жүктелмеді: ${r.status}`); for (const x of decode(await r.text())) { list.push(x); n += x.length; } post({ type: 'load', part, p: Math.min(.99, (i + 1) / VOICE_PARTS) }); }
+  else { const r = await fetch(url); if (!r.ok || !r.body) throw new Error(`жүктелмеді: ${r.status}`); const guess = part ? 14_850_000 : 28_130_000, rd = r.body.getReader(); for (;;) { const { done, value } = await rd.read(); if (done) break; list.push(value); n += value.length; post({ type: 'load', part, p: Math.min(.99, n / guess) }); } }
   const all = new Uint8Array(n); let o = 0; for (const x of list) { all.set(x, o); o += x.length; } await box?.put(url, new Response(all.slice().buffer)).catch(() => { }); post({ type: 'load', part, p: 1 }); return all.buffer;
 }
 async function start(model: string) { ort.env.wasm.numThreads = 1; ort.env.wasm.proxy = false; const [m, w] = await Promise.all([grab(model, 0), grab(new URL(wasm, self.location.href).href, 1)]); ort.env.wasm.wasmBinary = w; ort.env.wasm.wasmPaths = { mjs: new URL(mjs, self.location.href).href }; const s = await ort.InferenceSession.create(m, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' }); post({ type: 'ready' }); return s; }
