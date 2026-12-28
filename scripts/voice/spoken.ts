@@ -8,6 +8,6 @@ const ONE = ['', 'бір', 'екі', 'үш', 'төрт', 'бес', 'алты', '
 /** 1-ден 999-ға дейінгі санды сөзбен. */
 export const words = (n: number): string => [n > 199 ? ONE[Math.floor(n / 100)] : '', n > 99 ? 'жүз' : '', TEN[Math.floor(n / 10) % 10], ONE[n % 10]].filter(Boolean).join(' ');
 export function spoken(t: string): string {
-  const s = W.reduce((x, [a, b]) => x.replace(a, b), t).replace(/ISO/g, 'исо').replace(/ мкм/g, ' микрометр').replace(/(\d+)-қабатта/g, (_, n: string) => `${words(+n)}інші қабатта`).replace(/(\d{1,3})-?/g, (_, n: string) => words(+n));
+  const s = W.reduce((x, [a, b]) => x.replace(a, b), t).replace(/ISO/g, 'исо').replace(/Claude/g, 'Клод').replace(/ мкм/g, ' микрометр').replace(/(\d+)-қабатта/g, (_, n: string) => `${words(+n)}інші қабатта`).replace(/(\d{1,3})-?/g, (_, n: string) => words(+n));
   if (/[0-9A-Za-z°]/.test(s)) throw new Error(`Айтылуы жазылмаған таңба: ${s}`); return s;
 }

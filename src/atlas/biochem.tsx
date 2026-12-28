@@ -8,11 +8,11 @@ const gly: [string, string][] = [['glc', 'Глюкоза'], ['g6p', 'Глюко�
 
 export const biochem: Scheme[] = [
   {
-    kind: 'flow', id: 'biochem-krebs', subject: 'biochem', topics: ['biochem-10'], title: 'Кребс циклі', sources: [], w: 360, h: 360, note: 'Бір айналымда: 3 НАДН, 1 ФАДН₂, 1 ГТФ, 2 СО₂.',
+    kind: 'flow', id: 'biochem-krebs', subject: 'biochem', topics: ['biochem-10'], title: 'Кребс циклі', sources: [], w: 360, h: 368, note: 'Бір айналымда: 3 НАДН, 1 ФАДН₂, 1 ГТФ, 2 СО₂.',
     nodes: kr.map(([id, t, x, y]) => ({ id, t, x, y, w: 108 })),
     edges: [
-      { from: 'oa', to: 'cit', t: 'цитратсинтаза', id: 'e1', lx: 262, ly: 52 }, { from: 'cit', to: 'iso', t: 'аконитаза', id: 'e2', lx: 242, ly: 132 }, { from: 'iso', to: 'akg', t: 'изоцитрат-ДГ', id: 'e3', lx: 240, ly: 212 }, { from: 'akg', to: 'suc-coa', t: 'α-КГ-ДГ кешені', id: 'e4', lx: 286, ly: 304 },
-      { from: 'suc-coa', to: 'suc', t: 'сукцинил-КоА-синтетаза', id: 'e5', lx: 78, ly: 304 }, { from: 'suc', to: 'fum', t: 'сукцинат-ДГ', id: 'e6', lx: 120, ly: 228 }, { from: 'fum', to: 'mal', t: 'фумараза', id: 'e7', lx: 112, ly: 132 }, { from: 'mal', to: 'oa', t: 'малат-ДГ', id: 'e8', lx: 102, ly: 52 },
+      { from: 'oa', to: 'cit', t: 'цитратсинтаза', id: 'e1', lx: 306, ly: 40, bend: 14 }, { from: 'cit', to: 'iso', t: 'аконитаза', id: 'e2', lx: 242, ly: 132, bend: 14 }, { from: 'iso', to: 'akg', t: 'изоцитрат-ДГ', id: 'e3', lx: 240, ly: 212, bend: 14 }, { from: 'akg', to: 'suc-coa', t: 'α-КГ-ДГ кешені', id: 'e4', lx: 298, ly: 326, bend: 14 },
+      { from: 'suc-coa', to: 'suc', t: 'сукцинил-КоА-синтетаза', id: 'e5', lx: 80, ly: 355, bend: 14 }, { from: 'suc', to: 'fum', t: 'сукцинат-ДГ', id: 'e6', lx: 120, ly: 228, bend: 14 }, { from: 'fum', to: 'mal', t: 'фумараза', id: 'e7', lx: 112, ly: 132, bend: 14 }, { from: 'mal', to: 'oa', t: 'малат-ДГ', id: 'e8', lx: 66, ly: 42, bend: 14 },
     ],
   },
   {
@@ -33,7 +33,7 @@ export const biochem: Scheme[] = [
   {
     kind: 'flow', id: 'biochem-urea', subject: 'biochem', topics: ['biochem-20'], title: 'Мочевина (несепнәр) циклі', sources: [], w: 360, h: 370, note: 'Митохондрияда: карбамоилфосфат пен цитруллин. Қалғаны цитозольде.',
     nodes: [{ id: 'nh3', t: 'NH₃ + СО₂', x: 70, y: 30, w: 100, tone: 2 }, { id: 'cp', t: 'Карбамоилфосфат', x: 258, y: 30, w: 150, tone: 1 }, { id: 'citr', t: 'Цитруллин', x: 270, y: 130, w: 110 }, { id: 'as', t: 'Аргининсукцинат', x: 270, y: 230, w: 140 }, { id: 'arg', t: 'Аргинин', x: 160, y: 310, w: 100 }, { id: 'orn', t: 'Орнитин', x: 78, y: 170, w: 100 }, { id: 'urea', t: 'Мочевина', x: 56, y: 344, w: 96, tone: 2 }, { id: 'fum', t: 'Фумарат', x: 304, y: 344, w: 90, tone: 2 }],
-    edges: [{ from: 'nh3', to: 'cp', t: 'КФС-I', id: 'e1', lx: 152, ly: 14 }, { from: 'cp', to: 'citr', t: 'орнитинкарбамоилтрансфераза', id: 'e2', lx: 176, ly: 82 }, { from: 'orn', to: 'citr' }, { from: 'citr', to: 'as', t: 'аргининсукцинатсинтетаза', id: 'e3', lx: 226, ly: 180 }, { from: 'as', to: 'arg', t: 'аргининсукцинатлиаза', id: 'e4', lx: 172, ly: 262 }, { from: 'arg', to: 'orn', t: 'аргиназа', id: 'e5', lx: 64, ly: 236 }, { from: 'arg', to: 'urea' }, { from: 'as', to: 'fum' }],
+    edges: [{ from: 'nh3', to: 'cp', t: 'КФС-I', id: 'e1', lx: 152, ly: 14 }, { from: 'cp', to: 'citr', t: 'орнитинкарбамоилтрансфераза', id: 'e2', lx: 134, ly: 82 }, { from: 'orn', to: 'citr' }, { from: 'citr', to: 'as', t: 'аргининсукцинатсинтетаза', id: 'e3', lx: 226, ly: 180 }, { from: 'as', to: 'arg', t: 'аргининсукцинатлиаза', id: 'e4', lx: 172, ly: 262 }, { from: 'arg', to: 'orn', t: 'аргиназа', id: 'e5', lx: 64, ly: 236 }, { from: 'arg', to: 'urea' }, { from: 'as', to: 'fum' }],
   },
   {
     kind: 'flow', id: 'biochem-heme', subject: 'biochem', topics: ['biochem-22'], title: 'Гемнің ыдырауы', sources: [], w: 360, h: 460,

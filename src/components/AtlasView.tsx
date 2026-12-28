@@ -4,6 +4,11 @@ import { images } from '../lib/content.ts';
 import { shuffle } from '../lib/srs.ts';
 import { Sources, Tabs, useShuffled } from './ui.tsx';
 
+const Art = ({ s }: { s: PinScheme }) => <>{s.image && <image href={images[s.image]} width={s.w} height={s.h} />}{s.art}</>;
+/** Тізімдегі шағын көрініс: сол суреттің өзі, белгісіз. */
+export function Thumb({ s }: { s: Scheme }) {
+  return <span className="thumb" aria-hidden>{s.kind === 'steps' ? <img src={images[s.frames[0].image]} alt="" loading="lazy" /> : s.kind === 'flow' ? <FlowCanvas s={s} /> : <svg viewBox={`0 0 ${s.w} ${s.h}`}><Art s={s} /></svg>}</span>;
+}
 /** Суретті басқанда ең жақын белгіні табады: ұсақ нысанаға дәл тигізудің қажеті жоқ. */
 export function PinCanvas({ s, hide, picked, answer, onPick, active, asking }: { s: PinScheme; hide: boolean; picked?: string; answer?: string; onPick: (id: string) => void; active?: string; asking?: boolean }) {
   const k = s.w / 360;
@@ -15,7 +20,7 @@ export function PinCanvas({ s, hide, picked, answer, onPick, active, asking }: {
         for (const l of s.labels) { const q = Math.min((l.x - p.x) ** 2 + (l.y - p.y) ** 2, (l.x + (l.dx ?? 0) - p.x) ** 2 + (l.y + (l.dy ?? 0) - p.y) ** 2); if (q < d) { d = q; best = l.id; } }
         if (best) onPick(best);
       }}>
-      {s.image ? <image href={images[s.image]} width={s.w} height={s.h} /> : s.art}
+      <Art s={s} />
       {hide && s.covers?.map(([x, y, w, h, a], i) => <rect key={i} x={x - w / 2} y={y - h / 2} width={w} height={h} transform={`rotate(${a} ${x} ${y})`} className="a-cover" />)}
       {s.labels.map((l, i) => {
         const st = answer ? (l.id === answer ? ' ok' : l.id === picked ? ' bad' : '') : active === l.id ? ' on' : '';
@@ -38,12 +43,12 @@ export function FlowCanvas({ s, mask, onPick }: { s: FlowScheme; mask?: string; 
   return (
     <svg className="atlas flow" viewBox={`0 0 ${s.w} ${s.h}`} role="img" aria-label={s.title}>
       <defs><marker id={`ar-${s.id}`} viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 8 4 0 8Z" className="f-head" /></marker></defs>
-      {s.edges.map((e, i) => { const [x1, y1] = edgePoint(e.from, e.to), [x2, y2] = edgePoint(e.to, e.from); return <path key={i} d={`M${x1} ${y1}L${x2} ${y2}`} className={`f-edge${e.dash ? ' f-dash' : ''}`} markerEnd={`url(#ar-${s.id})`} />; })}
-      {s.nodes.map((n) => { const { w, h } = size(n.id), ls = wrap(n.t, w); return <g key={n.id}><rect x={n.x - w / 2} y={n.y - h / 2} width={w} height={h} rx="5" className={`f-node f-t${n.tone ?? 0}`} />{ls.map((l, i) => <text key={i} x={n.x} y={n.y - ((ls.length - 1) * LINE) / 2 + i * LINE + 4.5} textAnchor="middle" className="f-text">{l}</text>)}</g>; })}
+      {s.edges.map((e, i) => { const [x1, y1] = edgePoint(e.from, e.to), [x2, y2] = edgePoint(e.to, e.from); const b = e.bend ?? 0, l = Math.hypot(x2 - x1, y2 - y1) || 1, mx = (x1 + x2) / 2 + ((y2 - y1) / l) * b, my = (y1 + y2) / 2 - ((x2 - x1) / l) * b; return <path key={i} d={`M${x1} ${y1}Q${mx} ${my} ${x2} ${y2}`} className={`f-edge${e.dash ? ' f-dash' : ''}`} markerEnd={`url(#ar-${s.id})`} />; })}
+      {s.nodes.map((n) => { const { w, h } = size(n.id), ls = wrap(n.t, w); return <g key={n.id}><rect x={n.x - w / 2} y={n.y - h / 2} width={w} height={h} rx="9" className={`f-node f-t${n.tone ?? 0}`} />{ls.map((l, i) => <text key={i} x={n.x} y={n.y - ((ls.length - 1) * LINE) / 2 + i * LINE + 4.5} textAnchor="middle" className="f-text">{l}</text>)}</g>; })}
       {s.edges.filter((e) => e.t).map((e, i) => {
         const a = at[e.from], b = at[e.to], hid = mask !== undefined && mask === e.id, t = hid ? '?' : e.t!;
         const ls = wrap(t, 152), w = hid ? 40 : Math.max(...ls.map((l) => l.length)) * 6.4 + 8, h = ls.length * 13 + 4, x = e.lx ?? (a.x + b.x) / 2, y = e.ly ?? (a.y + b.y) / 2;
-        return <g key={i} className={hid ? 'f-mask' : 'f-enz'} onClick={() => e.id && onPick?.(e.id)}><rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx="3" />{ls.map((l, j) => <text key={j} x={x} y={y - ((ls.length - 1) * 13) / 2 + j * 13 + 4} textAnchor="middle">{l}</text>)}</g>;
+        return <g key={i} className={hid ? 'f-mask' : 'f-enz'} onClick={() => e.id && onPick?.(e.id)}><rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx="6" />{ls.map((l, j) => <text key={j} x={x} y={y - ((ls.length - 1) * 13) / 2 + j * 13 + 4} textAnchor="middle">{l}</text>)}</g>;
       })}
     </svg>
   );
@@ -54,7 +59,7 @@ function Steps({ s }: { s: StepScheme }) {
   const [i, set] = useState(0), f = s.frames[i];
   return (
     <div>
-      <svg key={i} className="atlas step-in" viewBox={`0 0 ${s.w} ${s.h}`} role="img" aria-label={f.t}>{f.art}</svg>
+      <img key={i} className="atlas step-in" src={images[f.image]} width={s.w} height={s.h} alt={f.t} />{s.frames[i + 1] && <img hidden src={images[s.frames[i + 1].image]} alt="" />}
       <div className="step-cap" aria-live="polite"><b>{i + 1}. {f.t}</b><p>{f.d}</p></div>
       <input type="range" min={0} max={s.frames.length - 1} value={i} onChange={(e) => set(+e.target.value)} aria-label="Қадам" />
       <div className="row"><button className="ghost" disabled={!i} onClick={() => set(i - 1)}>Алдыңғы</button><button className="primary" disabled={i === s.frames.length - 1} onClick={() => set(i + 1)}>Келесі қадам</button></div>

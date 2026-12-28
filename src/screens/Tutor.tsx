@@ -10,13 +10,15 @@ import { go } from '../lib/router.ts';
 import { chime, hush, knock, newRun, phrase, react, SILENCE, sound, talk, unlock, type Run } from '../lib/tutor.ts';
 import type { Action } from '../three/azu.ts';
 import type { Stage } from '../three/stage.ts';
+import { Teacher } from './Teacher.tsx';
 import { calm, canWebGL } from '../lib/device.ts';
 
 export function Tutor({ path }: { path: string[] }) {
   const l = lessons.find((x) => x.id === path[0]); if (l) return <LessonView key={l.id} l={l} />;
   return (
-    <main><Head title="Мұғалім" />
-      {lessons.map((l) => <button key={l.id} className="tutor-card" onClick={() => { unlock(); go(`tutor/${l.id}`); }}><img src={`${import.meta.env.BASE_URL}models/azu.webp`} alt="Азу ұстаз" width={640} height={480} /><b>{l.title}</b><small>{l.steps.length} қадам, соңында ауызша билет. Шамамен 10 минут. Сұрақтар әр жолы басқа.</small><span className="primary">Сабақты бастау</span></button>)}
+    <main className="teacher"><h1 className="sr-only">Мұғалім</h1><Teacher />
+      <h2>Дайын сабақтар</h2>
+      <div className="lessons">{lessons.map((l) => <button key={l.id} className="tutor-card" onClick={() => { unlock(); go(`tutor/${l.id}`); }}><b>{l.title}</b><small>{l.steps.length} қадам, соңында ауызша билет. Шамамен 10 минут. Сұрақтар әр жолы басқа.</small><span className="primary">Сабақты бастау</span></button>)}</div>
       <p className="note">Әзірге екі толық сабақ дайын. Қалған тақырыптарды тест пен ауызша бөлімнен қайталаңыз.</p>
     </main>
   );

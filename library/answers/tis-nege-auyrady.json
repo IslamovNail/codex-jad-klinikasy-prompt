@@ -1,0 +1,25 @@
+{
+  "id": "tis-nege-auyrady",
+  "question": "Тіс неге ауырады?",
+  "ask": ["тіс неге ауырады", "тісім неге ауырады", "тіс ауруы неден", "почему болит зуб", "зуб неге ауырады"],
+  "sources": [
+    { "title": "OpenStax. Anatomy and Physiology, 23.3: The Mouth, Pharynx, and Esophagus", "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/23-3-the-mouth-pharynx-and-esophagus" },
+    { "title": "Pulpitis. Wikipedia", "url": "https://en.wikipedia.org/wiki/Pulpitis" },
+    { "title": "Tooth decay. Wikipedia", "url": "https://en.wikipedia.org/wiki/Tooth_decay" },
+    { "title": "Trigeminal nerve. Wikipedia", "url": "https://en.wikipedia.org/wiki/Trigeminal_nerve" }
+  ],
+  "answer": {
+    "title": "Тіс неге ауырады?",
+    "sure": "high",
+    "shots": [
+      { "say": "Тіс көбіне ішіндегі жүйке қысылып, тітіркенгендіктен ауырады. Қазір ішіне кіріп көрейік.", "board": ["Себебі – ішкі жүйке"], "scene": { "model": "tooth_section", "enter": "fade" }, "camera": { "target": "whole", "view": "front", "move": "fly" }, "action": { "clip": "open" }, "highlight": [{ "part": "nerve", "label": "Жүйке" }], "teacher": { "pose": "talk", "face": "happy" } },
+      { "say": "Мына қара жер – тісжегі. Сырты қатты эмаль еді, бірақ осы тұста ол еріп, қуыс пайда болған.", "board": ["Тісжегі – caries", "Эмаль – enamelum"], "camera": { "target": "caries", "view": "close", "move": "fly" }, "highlight": [{ "part": "caries", "label": "Тісжегі" }, { "part": "enamel", "label": "Эмаль" }], "teacher": { "pose": "point", "face": "calm" } },
+      { "say": "Енді бетін мыңдаған есе үлкейтейік. Бактериялар қантты жеп, қышқыл бөледі. Қышқыл эмальдың минералын ерітіп, шұңқыр қалдырады.", "board": ["Қант → қышқыл", "Қышқыл → минерал кетеді"], "scene": { "model": "enamel_prisms", "enter": "zoom_into" }, "camera": { "target": "prisms", "view": "close", "move": "fly" }, "action": { "clip": "acid" }, "highlight": [{ "part": "bacteria", "label": "Бактериялар" }, { "part": "acid", "label": "Қышқыл" }], "teacher": { "pose": "talk", "face": "surprised" } },
+      { "say": "Эмальдың астында дентин бар. Оның жіңішке түтікшелерімен бактериялар ішке қарай, ұлпаға жақындайды.", "board": ["Дентин түтікшелері", "Жолы: эмаль → дентин → ұлпа"], "scene": { "model": "dentin_tubules", "enter": "zoom_into" }, "camera": { "target": "tubules", "view": "front", "move": "fly" }, "action": { "clip": "invade" }, "highlight": [{ "part": "tubules", "label": "Түтікшелер" }, { "part": "bacteria", "label": "Бактериялар" }], "teacher": { "pose": "talk", "face": "calm" } },
+      { "say": "Ұлпа қабынып, қызарып, ісінеді. Бірақ айналасы қатты қабырға, ісінген ұлпаға кеңейетін орын жоқ. Сондықтан ішінде қысым көтеріледі.", "board": ["Ұлпа – pulpa", "Қабыну → ісіну → қысым"], "scene": { "model": "tooth_section", "enter": "fade" }, "camera": { "target": "pulp", "view": "close", "move": "fly" }, "action": { "clip": "inflame" }, "highlight": [{ "part": "pulp", "label": "Ұлпа" }], "teacher": { "pose": "point", "face": "calm" } },
+      { "say": "Қысым мен қабыну заттары жүйкені тітіркендіреді. Сигнал жақ ішіндегі жүйкемен миға жетеді, сонда ғана біз ауырғанды сеземіз.", "board": ["Жүйке – nervus trigeminus", "Тіс → жүйке → ми"], "scene": { "model": "head_nerve", "enter": "fade" }, "camera": { "target": "whole", "view": "front", "move": "fly" }, "action": { "clip": "signal" }, "highlight": [{ "part": "pathway", "label": "Жүйке жолы" }, { "part": "postcentral", "label": "Ауырғанды сезетін жер" }], "teacher": { "pose": "talk", "face": "calm" } },
+      { "say": "Ісінген аяқты тар бәтеңкеге тыққандай ғой: орын жоқ, сондықтан қатты қысады. Тіс ауырса, шыдама, дәрігерге бар.", "board": ["Қысым = ауырсыну", "Дәрігерге ерте бар"], "scene": { "model": "tooth_section", "enter": "fade" }, "camera": { "target": "pulp", "view": "inside", "move": "orbit" }, "action": { "clip": "inflame", "speed": 1.6 }, "highlight": [{ "part": "pulp", "label": "Қысым" }], "teacher": { "pose": "praise", "face": "happy" } }
+    ],
+    "check": { "question": "Ал енді сен айт: ісінген ұлпада қысым неге көтеріледі?", "answer": "Айналасында қатты дентин бар, ұлпаға кеңейетін орын жоқ.", "part": "pulp" }
+  }
+}

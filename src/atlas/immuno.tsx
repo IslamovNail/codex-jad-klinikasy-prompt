@@ -1,31 +1,45 @@
 import type { Scheme } from './types.ts';
 
+const TONE = { heavy: ['#a9c6f2', '#4a78c0', '#27477f'], light: ['#c4e8ee', '#4fa3b5', '#23606d'], vh: ['#ffc0b0', '#dc5f4b', '#85291c'], vl: ['#ffdcb8', '#e2914a', '#8a4d17'] } as const;
+type Tone = keyof typeof TONE;
+const Defs = () => <defs>{Object.entries(TONE).map(([k, [a, b, c]]) => <radialGradient key={k} id={`dm-${k}`} cx=".36" cy=".28" r=".85"><stop offset="0" stopColor={a} /><stop offset=".55" stopColor={b} /><stop offset="1" stopColor={c} /></radialGradient>)}</defs>;
+/** Иммуноглобулин домені: көлемді шумақ, ішінде екі β-қабаттың сұлбасы. */
+const Domain = ({ x, y, t, a = 0, rx = 19, ry = 27 }: { x: number; y: number; t: Tone; a?: number; rx?: number; ry?: number }) => (
+  <g transform={`translate(${x} ${y}) rotate(${a})`}><rect x={-rx} y={-ry} width={rx * 2} height={ry * 2} rx={rx * 0.86} fill={`url(#dm-${t})`} stroke={TONE[t][2]} strokeWidth="1" />
+    {[-0.42, 0, 0.42].map((k) => <path key={k} d={`M${k * rx - 2} ${ry * 0.52}q5 ${-ry * 0.5} 0 ${-ry * 1.04}`} fill="none" stroke="#fff" strokeOpacity=".38" strokeWidth="3" strokeLinecap="round" />)}</g>);
+const Beads = ({ p, r = 5 }: { p: [number, number][]; r?: number }) => <>{p.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={r} fill={i % 2 ? '#e0483a' : '#f0705f'} stroke="#7e1d14" strokeWidth=".8" />)}</>;
+const bow = (x0: number, x1: number, y: number, rise: number, n: number): [number, number][] => Array.from({ length: n }, (_, i) => { const t = i / (n - 1); return [x0 + (x1 - x0) * t, y - rise * 4 * t * (1 - t)]; });
+/** Липидтердің қос қабаты: бастары сыртта, құйрықтары ішінде. */
+const Membrane = ({ y }: { y: number }) => <><rect x="0" y={y - 17} width="360" height="34" fill="#e9c77f" opacity=".45" />{Array.from({ length: 33 }, (_, i) => <g key={i} transform={`translate(${i * 11 + 4} ${y})`} stroke="#a9812f" strokeWidth="1.3"><path d="M-2-14q2 6 0 12M2-14q-2 6 0 12M-2 14q2-6 0-12M2 14q-2-6 0-12" fill="none" /><circle cy="-18" r="4.8" fill="#f2b45c" /><circle cy="18" r="4.8" fill="#f2b45c" /></g>)}</>;
+const Helix = ({ x, y0, y1, t }: { x: number; y0: number; y1: number; t: Tone }) => <><path d={`M${x} ${y0}V${y1}`} stroke={TONE[t][2]} strokeWidth="13" strokeLinecap="round" /><path d={`M${x} ${y0}V${y1}`} stroke={TONE[t][1]} strokeWidth="10.5" strokeLinecap="round" />{Array.from({ length: Math.floor((y1 - y0) / 9) }, (_, i) => <path key={i} d={`M${x - 5} ${y0 + 7 + i * 9}l10-5`} stroke={TONE[t][0]} strokeWidth="2.4" strokeLinecap="round" />)}</>;
+const Hexes = ({ p }: { p: [number, number][] }) => <>{p.map(([x, y], i) => <path key={i} d="M0-6.4 5.5-3.2V3.2L0 6.4-5.5 3.2V-3.2Z" transform={`translate(${x} ${y})`} fill={i < 2 ? '#3f9e5f' : '#79c98f'} stroke="#1d5c33" />)}</>;
+const arm = (s: 1 | -1) => { const at = (x: number) => 180 + s * x; return <g key={s}><path d={`M${at(15)} 188Q${at(17)} 168 ${at(37)} 146`} className="a-link" /><Domain x={at(47)} y={128} a={s * 33} t="heavy" /><Domain x={at(77)} y={82} a={s * 33} t="vh" /><Domain x={at(82)} y={150} a={s * 33} t="light" /><Domain x={at(112)} y={104} a={s * 33} t="vl" /><path d={`M${at(53)} 146l${s * 13} 8`} className="a-ss" /><path d={`M${at(84)} 57q${s * 2}-9 ${s * 10}-8M${at(94)} 60q${s * 4}-6 ${s * 11}-3M${at(120)} 79q${s * 3}-7 ${s * 10}-4M${at(129)} 85q${s * 5}-4 ${s * 9} 1`} fill="none" stroke="#e0483a" strokeWidth="3.4" strokeLinecap="round" /></g>; };
+const half = (s: 1 | -1) => { const at = (x: number) => 180 + s * x; return <g key={s}><path d={`M${at(15)} 186V204M${at(21)} 250V262`} className="a-link" /><Domain x={at(23)} y={228} t="heavy" /><Domain x={at(21)} y={284} t="heavy" /></g>; };
+
 export const immuno: Scheme[] = [
   {
-    kind: 'pins', id: 'immuno-antibody', subject: 'immuno', topics: ['immuno-06'], title: 'Антидененің (IgG) құрылымы', sources: [], w: 360, h: 330,
-    art: <>
-      <path d="M150 160 82 40l22-13 72 125v158h-26Z" className="a-blue a-line" /><path d="M210 160 278 40l-22-13-72 125v158h26Z" className="a-blue a-line" />
-      <path d="m66 48 62 106-20 12L46 60ZM294 48l-62 106 20 12L314 60Z" className="a-comp a-line" />
-      <path d="M82 40l22-13 24 42-22 13ZM278 40l-22-13-24 42 22 13ZM66 48 46 60l25 43 20-12ZM294 48l20 12-25 43-20-12Z" className="a-red a-line" />
-      <path d="M174 176h12M174 190h12M124 130l12-7M236 130l-12-7" className="a-bondl" /><path d="M150 240q-20 10-24 26" className="a-chain" />
-    </>,
+    kind: 'pins', id: 'immuno-antibody', subject: 'immuno', topics: ['immuno-06'], title: 'Антидененің (IgG) құрылымы', sources: [], w: 360, h: 330, note: 'Домендердің пішіні шартты. Қызыл мен сары-қызыл – вариабельді, көк пен көгілдір – тұрақты домендер.',
+    art: <><Defs /><rect x="-46" y="-66" width="92" height="132" rx="40" transform="translate(259 116) rotate(33)" className="a-part" /><rect x="130" y="194" width="100" height="124" rx="34" className="a-part" />{half(-1)}{half(1)}{arm(-1)}{arm(1)}<path d="M168 176h24M168 186h24" className="a-ss" /><Hexes p={[[166, 252], [154, 257], [143, 251], [141, 264]]} /></>,
+
     labels: [
-      { id: 'fab', kz: 'Fab-фрагмент', info: 'антигенді байланыстырады', x: 262, y: 122 }, { id: 'fc', kz: 'Fc-фрагмент', info: 'комплемент пен Fc-рецепторға байланысады', x: 196, y: 278 }, { id: 'var', kz: 'Вариабельді аймақ', info: 'антиген танитын CDR осында', x: 82, y: 66 },
-      { id: 'heavy', kz: 'Ауыр тізбек (H)', x: 162, y: 226 }, { id: 'light', kz: 'Жеңіл тізбек (L)', x: 104, y: 136 }, { id: 'hinge', kz: 'Топса аймағы (hinge)', x: 162, y: 168 }, { id: 'ss', kz: 'Дисульфидтік байланыс', x: 181, y: 190 }, { id: 'sugar', kz: 'Көмірсулы тізбек', x: 128, y: 262 },
+      { id: 'fab', kz: 'Fab-фрагмент', info: 'антигенді байланыстырады', x: 306, y: 150, dx: 18, dy: 22 }, { id: 'fc', kz: 'Fc-фрагмент', info: 'комплемент пен Fc-рецепторға байланысады', x: 230, y: 284, dx: 30, dy: 0 }, { id: 'var', kz: 'Вариабельді аймақ', info: 'антиген танитын CDR осында', x: 74, y: 92, dx: -34, dy: -30 },
+      { id: 'heavy', kz: 'Ауыр тізбек (H)', x: 157, y: 228 }, { id: 'light', kz: 'Жеңіл тізбек (L)', x: 98, y: 150 }, { id: 'hinge', kz: 'Топса аймағы (hinge)', x: 165, y: 196, dx: -46, dy: 10 }, { id: 'ss', kz: 'Дисульфидтік байланыс', x: 192, y: 181, dx: 46, dy: 20 }, { id: 'sugar', kz: 'Көмірсулы тізбек', x: 142, y: 260, dx: -34, dy: 14 },
     ],
   },
   {
     kind: 'pins', id: 'immuno-mhc', subject: 'immuno', topics: ['immuno-05'], title: 'MHC I және MHC II', sources: [], w: 360, h: 300,
-    art: <>
-      <path d="M0 226h360v26H0z" className="a-dentin a-line" />
-      <path d="M46 70q24-30 44 0v24H46ZM96 70q20-30 44 0v24H96Z" className="a-blue a-line" /><path d="M98 104h42v64H98Z" className="a-blue a-line" /><path d="M116 168h8v112h-8Z" className="a-blue a-line" /><path d="M46 108h42v58H46Z" className="a-comp a-line" /><path d="M66 58q26-12 54 0" className="a-pep" />
-      <path d="M216 70q24-30 44 0v24h-44ZM266 70q20-30 44 0v24h-44Z" className="a-blue a-line" /><path d="M218 104h40v64h-40Z" className="a-blue a-line" /><path d="M268 104h40v64h-40Z" className="a-comp a-line" /><path d="M234 168h8v112h-8ZM284 168h8v112h-8Z" className="a-blue a-line" /><path d="M212 54q50-18 102 0" className="a-pep" />
-      <path d="M266 70q20-30 44 0v24h-44Z" className="a-comp a-line" /><path d="M212 54q50-18 102 0" className="a-pep" />
-      <text x="92" y="20" textAnchor="middle" className="a-cap a-hide">MHC I</text><text x="264" y="20" textAnchor="middle" className="a-cap a-hide">MHC II</text>
-    </>,
+    art: <><Defs /><Membrane y={238} />
+      <Helix x={118} y0={170} y1={284} t="heavy" /><Helix x={240} y0={170} y1={284} t="heavy" /><Helix x={300} y0={170} y1={284} t="light" />
+      <path d="M106 106q10 8 12 16M240 104v14M300 104v14" className="a-link" />
+      <Domain x={118} y={144} t="heavy" rx={22} /><Domain x={62} y={144} t="light" rx={22} /><Domain x={240} y={144} t="heavy" rx={22} /><Domain x={300} y={144} t="light" rx={22} />
+      <path d="M44 84q46 26 92 0v18q-46 14-92 0Z" fill="url(#dm-heavy)" stroke="#27477f" /><path d="M222 84q24 13 48 13v14q-28 0-48-9Z" fill="url(#dm-heavy)" stroke="#27477f" /><path d="M318 84q-24 13-48 13v14q28 0 48-9Z" fill="url(#dm-light)" stroke="#23606d" />
+      <Beads p={bow(62, 118, 80, 5, 9)} r={4.6} /><Beads p={bow(210, 330, 76, -4, 17)} r={4.6} />
+      <Domain x={48} y={76} t="heavy" rx={13} ry={17} a={18} /><Domain x={132} y={76} t="heavy" rx={13} ry={17} a={-18} /><Domain x={234} y={94} t="heavy" rx={12} ry={14} a={14} /><Domain x={306} y={94} t="light" rx={12} ry={14} a={-14} />
+      <text x="90" y="24" textAnchor="middle" className="a-cap a-hide">MHC I</text><text x="270" y="24" textAnchor="middle" className="a-cap a-hide">MHC II</text></>,
+
     labels: [
-      { id: 'a12', kz: 'α1 және α2 домендері', info: 'MHC I ойығын құрайды', x: 58, y: 82 }, { id: 'a3', kz: 'α3 домені', info: 'CD8 байланысатын жер', x: 119, y: 136 }, { id: 'b2m', kz: 'β2-микроглобулин', info: 'мембранаға бекімейді', x: 66, y: 138 }, { id: 'p1', kz: 'Қысқа пептид (8–10 аминқышқыл)', x: 93, y: 52 },
-      { id: 'a1', kz: 'MHC II α-тізбегі', x: 238, y: 136 }, { id: 'b1', kz: 'MHC II β-тізбегі', info: 'β2 доменіне CD4 байланысады', x: 288, y: 136 }, { id: 'p2', kz: 'Ұзын пептид (15–24 аминқышқыл)', info: 'ойықтың екі шеті ашық', x: 262, y: 45 }, { id: 'mem', kz: 'Жасуша мембранасы', x: 180, y: 239 },
+      { id: 'a12', kz: 'α1 және α2 домендері', info: 'MHC I ойығын құрайды', x: 48, y: 80, dx: -26, dy: -30 }, { id: 'a3', kz: 'α3 домені', info: 'CD8 байланысатын жер', x: 118, y: 146 }, { id: 'b2m', kz: 'β2-микроглобулин', info: 'мембранаға бекімейді', x: 62, y: 146 }, { id: 'p1', kz: 'Қысқа пептид (8–10 аминқышқыл)', x: 90, y: 76, dx: 0, dy: -28 },
+      { id: 'a1', kz: 'MHC II α-тізбегі', x: 240, y: 146 }, { id: 'b1', kz: 'MHC II β-тізбегі', info: 'β2 доменіне CD4 байланысады', x: 300, y: 146 }, { id: 'p2', kz: 'Ұзын пептид (15–24 аминқышқыл)', info: 'ойықтың екі шеті ашық', x: 270, y: 80, dx: 0, dy: -30 }, { id: 'mem', kz: 'Жасуша мембранасы', x: 180, y: 238 },
     ],
   },
   {

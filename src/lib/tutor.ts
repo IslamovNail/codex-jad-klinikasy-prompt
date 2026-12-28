@@ -50,7 +50,7 @@ export const unlock = () => {
   ctx(); if (el || typeof Audio === 'undefined') return; el = new Audio(SILENT); el.preload = 'auto'; el.play().catch(() => { });
   document.addEventListener('visibilitychange', () => { if (!el || !playing) return; if (document.hidden) el.pause(); else el.play().catch(() => { }); });
 };
-export interface Part { text: string; seconds: number; level: string; time: () => number }
+export interface Part { text: string; seconds: number; level: string; time: () => number; /** Уақытқа сай әріптің орны (сөз шекарасы белгілі болса). */ at?: (t: number) => number }
 /** Сөйлемдерді ретімен ойнатады. Файлы жоқ не дыбыс өшік болса, false: онда мәтін ғана шығады. */
 export function talk(parts: string[], onPart: (p: Part) => void, onEnd: () => void, onFail: () => void): boolean {
   const list = parts.map(clipOf); if (!sound.on || list.some((c) => !c) || typeof Audio === 'undefined') return false; const a = el ??= new Audio(), n = ++turn; a.preload = 'auto'; a.muted = false;

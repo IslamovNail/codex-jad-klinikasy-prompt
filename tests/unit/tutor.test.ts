@@ -7,6 +7,7 @@ import { rings } from '../../src/lib/burs.ts';
 import { spoken, words } from '../../scripts/voice/spoken.ts';
 import { newRun, phrase, react, SAY, type Mood } from '../../src/lib/tutor.ts';
 import sources from '../../content/sources.json';
+import { readyLines } from '../../src/talk/ready.ts';
 import { layout } from '../../src/lib/labels.ts';
 import { models, modelSources } from '../../src/three/models.ts';
 
@@ -46,7 +47,7 @@ describe('сабақ сұрақтары', () => {
   });
 });
 describe('ұстаздың дауысы', () => {
-  const lines = allLines(lessons, SAY), files = new Set(readdirSync('public/voice'));
+  const lines = [...new Set([...allLines(lessons, SAY), ...readyLines()])], files = new Set(readdirSync('public/voice'));
   it('әр сөйлемнің дыбыс файлы бар, артық файл жоқ', () => { for (const t of lines) { const k = voiceKey(t); expect(clips[k], t).toBeTruthy(); expect(files.has(`${k}.mp3`), t).toBe(true); expect(Math.abs(clips[k][1].length - clips[k][0] / FRAME)).toBeLessThanOrEqual(1); } expect(files.size).toBe(lines.length); });
   it('ұзақтығы мәтінге сай, бос дыбыс емес', () => { for (const t of lines) { const [ms, lv] = clips[voiceKey(t)], rate = spoken(t).length / (ms / 1000); expect(rate, t).toBeGreaterThan(5); expect(rate, t).toBeLessThan(26); expect([...lv].filter((x) => +x > 1).length / lv.length, t).toBeGreaterThan(t.length < 16 ? .2 : .3); } });
 });

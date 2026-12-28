@@ -1,122 +1,77 @@
 import { rings } from '../lib/burs.ts';
 import type { Scheme } from './types.ts';
 
-const MOLAR = 'M20 60C14 30 30 14 50 20c10 4 20 4 30 0 20-6 36 10 30 40-3 16-8 24-10 40-2 24-6 44-14 44s-6-26-21-26-13 26-21 26-12-20-14-44c-2-16-7-24-10-40Z';
-const INC = 'M32 16c10-4 36-4 46 0 4 20 0 44-4 62-3 24-8 62-19 62S39 102 36 78c-4-18-8-42-4-62Z';
-const Crown = ({ x, y, d, children }: { x: number; y: number; d: string; children?: React.ReactNode }) => <g transform={`translate(${x} ${y})`}><path d={d} className="a-enamel a-line" />{children}</g>;
-
-const ENAMEL = 'M70 190C40 90 70 40 120 46c20 4 40 4 60 0 50-6 80 44 50 144Z';
-const DENTIN = 'M84 190C62 108 84 66 122 72c18 4 38 4 56 0 38-6 60 36 38 118l-10 100H94Z';
-const PULP = 'M126 290c-2-60-14-90-8-118 4-14 14-8 20-18 6 8 18 8 24 0 6 10 16 4 20 18 6 28-6 58-8 118Z';
-const Tooth = () => <><path d={ENAMEL} className="a-enamel a-line" /><path d={DENTIN} className="a-dentin a-line" /><path d={PULP} className="a-pulp a-line" /><path d="M20 206q30-20 64 0l8 84H20ZM280 206q-30-20-64 0l-8 84h72Z" className="a-gum" /></>;
-
-const burs = rings.map((r) => [r.id, r.hex, `${r.name} сақина`, `${r.grit.toLowerCase()} түйіршік, ISO ${r.iso}, ${r.um} мкм. ${r.use}`] as const);
-const cavity = (d: string, c = 'a-void') => <path d={d} className={`${c} a-line`} />;
-const BOX = 'M116 40h68v66l-6 8h-56l-6-8Z';
-
+// Суреттерді 3d/schemes_molar.py мен 3d/schemes_bio.py рендерлейді. Белгі нүктелері – солар шығарған координаттар.
 export const biomat: Scheme[] = [
   {
-    kind: 'pins', id: 'biomat-black', subject: 'biomat', topics: ['biomat-03', 'biomat-04', 'biomat-06', 'biomat-08', 'biomat-10', 'biomat-12', 'biomat-13'], title: 'Блэк бойынша қуыс кластары', sources: [], w: 360, h: 350,
-    note: '6-класты Блэктің өзі сипаттамаған, ол кейін қосылған.',
-    art: <>
-      <Crown x={0} y={10} d={MOLAR}><path d="M40 42q12 10 25 0t25 0" className="a-caries-l" /><path d="M65 26v30" className="a-caries-l" /></Crown>
-      <Crown x={118} y={10} d={MOLAR}><ellipse cx="107" cy="58" rx="8" ry="13" className="a-caries" /></Crown>
-      <Crown x={244} y={10} d={INC}><ellipse cx="76" cy="46" rx="6" ry="11" className="a-caries" /></Crown>
-      <Crown x={10} y={184} d={INC}><path d="M62 12c10 0 14 2 16 4 2 10 2 18 1 26-9-4-15-16-17-30Z" className="a-caries" /></Crown>
-      <Crown x={126} y={184} d={INC}><path d="M38 82c10 6 24 6 34 0l-2 10c-10 5-20 5-30 0Z" className="a-caries" /></Crown>
-      <Crown x={236} y={184} d={MOLAR}><circle cx="40" cy="22" r="8" className="a-caries" /></Crown>
-      {['1', '2', '3', '4', '5', '6'].map((n, i) => <text key={n} x={[65, 183, 299, 65, 181, 301][i]} y={i < 3 ? 172 : 346} textAnchor="middle" className="a-cap a-hide">{n}-класс</text>)}
-    </>,
+    kind: 'pins', id: 'biomat-black', subject: 'biomat', topics: ['biomat-03', 'biomat-04', 'biomat-06', 'biomat-08', 'biomat-10', 'biomat-12', 'biomat-13'], title: 'Блэк бойынша қуыс кластары', sources: [], w: 360, h: 400,
+    note: '6-класты Блэктің өзі сипаттамаған, ол кейін қосылған.', image: 'biomat-black',
+    art: ['1', '2', '3', '4', '5', '6'].map((n, i) => <text key={n} x={[61, 180, 299][i % 3]} y={i < 3 ? 203 : 392} textAnchor="middle" className="a-cap a-hide">{n}-класс</text>),
     labels: [
-      { id: 'c1', kz: '1-класс', info: 'фиссуралар мен табиғи шұңқырлар', x: 65, y: 54 }, { id: 'c2', kz: '2-класс', info: 'премоляр мен молярдың жанасу беті', x: 225, y: 68 },
-      { id: 'c3', kz: '3-класс', info: 'күрек пен сүйір тістің жанасу беті, кесу бұрышы сақталған', x: 320, y: 56 }, { id: 'c4', kz: '4-класс', info: 'күрек пен сүйір тістің жанасу беті, кесу бұрышы бұзылған', x: 82, y: 208 },
-      { id: 'c5', kz: '5-класс', info: 'тіс мойны маңы', x: 181, y: 272 }, { id: 'c6', kz: '6-класс', info: 'төмпешік ұшы мен кесу қыры', x: 276, y: 206 },
+      { id: 'c1', kz: '1-класс', info: 'фиссуралар мен табиғи шұңқырлар', x: 59, y: 86, dx: -31, dy: -56 }, { id: 'c2', kz: '2-класс', info: 'премоляр мен молярдың жанасу беті', x: 202, y: 49, dx: 38, dy: -20 },
+      { id: 'c3', kz: '3-класс', info: 'күрек пен сүйір тістің жанасу беті, кесу бұрышы сақталған', x: 317, y: 44, dx: 28, dy: -18 }, { id: 'c4', kz: '4-класс', info: 'күрек пен сүйір тістің жанасу беті, кесу бұрышы бұзылған', x: 76, y: 229, dx: 32, dy: -14 },
+      { id: 'c5', kz: '5-класс', info: 'тіс мойны маңы', x: 180, y: 270, dx: 46, dy: 14 }, { id: 'c6', kz: '6-класс', info: 'төмпешік ұшы мен кесу қыры', x: 321, y: 240, dx: 24, dy: -24 },
     ],
   },
   {
-    kind: 'pins', id: 'biomat-cavity', subject: 'biomat', topics: ['biomat-03', 'biomat-04', 'biomat-05'], title: 'Тіс қабаттары және қуыс элементтері', sources: [], w: 300, h: 290,
-    art: <><Tooth />{cavity(BOX)}</>,
+    kind: 'pins', id: 'biomat-cavity', subject: 'biomat', topics: ['biomat-03', 'biomat-04', 'biomat-05'], title: 'Тіс қабаттары және қуыс элементтері', sources: [], w: 360, h: 300, image: 'biomat-cavity',
     labels: [
-      { id: 'enamel', kz: 'Эмаль', la: 'enamelum', x: 74, y: 100 }, { id: 'dentin', kz: 'Дентин', la: 'dentinum', x: 100, y: 200 }, { id: 'pulp', kz: 'Ұлпа (пульпа)', la: 'pulpa dentis', x: 150, y: 210 },
-      { id: 'wall', kz: 'Қуыс қабырғасы', x: 184, y: 74 }, { id: 'floor', kz: 'Қуыс түбі', x: 150, y: 114 }, { id: 'edge', kz: 'Қуыс жиегі', x: 116, y: 46 }, { id: 'angle', kz: 'Қабырға мен түп арасындағы бұрыш', x: 119, y: 110 }, { id: 'gum', kz: 'Қызылиек', la: 'gingiva', x: 40, y: 236 },
+      { id: 'enamel', kz: 'Эмаль', la: 'enamelum', x: 272, y: 88 }, { id: 'dentin', kz: 'Дентин', la: 'dentinum', x: 113, y: 130 }, { id: 'pulp', kz: 'Ұлпа (пульпа)', la: 'pulpa dentis', x: 180, y: 152 },
+      { id: 'wall', kz: 'Қуыс қабырғасы', x: 227, y: 66, dx: 91, dy: -34 }, { id: 'floor', kz: 'Қуыс түбі', x: 178, y: 97 }, { id: 'edge', kz: 'Қуыс жиегі', x: 127, y: 38, dx: -79, dy: -12 }, { id: 'angle', kz: 'Қабырға мен түп арасындағы бұрыш', x: 131, y: 98, dx: -91, dy: -6 }, { id: 'gum', kz: 'Қызылиек', la: 'gingiva', x: 329, y: 146 },
     ],
   },
   {
-    kind: 'steps', id: 'biomat-steps', subject: 'biomat', topics: ['biomat-03', 'biomat-04', 'biomat-05', 'biomat-24', 'biomat-28'], title: 'Тісжегіден пломбаға дейін', sources: [], w: 300, h: 290,
+    kind: 'steps', id: 'biomat-steps', subject: 'biomat', topics: ['biomat-03', 'biomat-04', 'biomat-05', 'biomat-24', 'biomat-28'], title: 'Тісжегіден пломбаға дейін', sources: [], w: 360, h: 300,
     frames: [
-      { t: 'Тісжегі', d: 'Эмальдағы тесік кішкентай, астындағы дентин кең жұмсарған.', art: <><Tooth /><path d="M143 40h14l22 48q-29 34-58 0Z" className="a-caries" /></> },
-      { t: 'Ашу', d: 'Тірексіз, салбырап тұрған эмаль алынады.', art: <><Tooth /><path d="M128 40h44l8 48q-30 34-60 0Z" className="a-caries" />{cavity('M128 40h44v22h-44Z')}</> },
-      { t: 'Кеңейту', d: 'Зақымданған фиссуралар ашылып, қуыс шегі анықталады.', art: <><Tooth /><path d="M116 60h68l-4 28q-30 34-60 0Z" className="a-caries" />{cavity('M116 40h68v28h-68Z')}</> },
-      { t: 'Некрэктомия', d: 'Жұмсарған дентин экскаватормен және баяу шар бормен алынады.', art: <><Tooth />{cavity('M116 40h68v48q-34 34-68 0Z')}</> },
-      { t: 'Қалыптастыру', d: 'Қабырға, түп және бұрыш материалға сай пішінделеді.', art: <><Tooth />{cavity(BOX)}</> },
-      { t: 'Жиекті өңдеу', d: 'Эмаль жиегі тегістеледі, қуыс шайылып, кептіріледі.', art: <><Tooth />{cavity('M108 40h84l-8 12v54l-6 8h-56l-6-8V52Z')}</> },
-      { t: 'Қышқылмен өңдеу', d: '35–37% фосфор қышқылы: алдымен эмаль, соңында дентин. Сосын мұқият шаю.', art: <><Tooth />{cavity('M108 40h84l-8 12v54l-6 8h-56l-6-8V52Z')}<path d="M110 42l8 12v50l6 8h52l6-8V54l8-12" className="a-etch" /></> },
-      { t: 'Адгезив', d: 'Праймер мен бонд сіңіріліп, жұқартылып, жарықпен қатайтылады.', art: <><Tooth />{cavity('M108 40h84l-8 12v54l-6 8h-56l-6-8V52Z')}<path d="M110 42l8 12v50l6 8h52l6-8V54l8-12" className="a-bond" /></> },
-      { t: 'Композитті қабаттап салу', d: 'Әр қабат шамамен 2 мм болады, әрқайсысы бөлек қатайтылады.', art: <><Tooth /><path d="M116 88h68v18l-6 8h-56l-6-8Z" className="a-comp a-line" /><path d="M116 64l68 24h-68Z" className="a-comp a-line" /><path d="M116 64V52h68v36Z" className="a-comp a-line" /></> },
-      { t: 'Өңдеу мен жылтырату', d: 'Окклюзия көшірме қағазбен тексеріліп, бет тегістеледі, жылтыратылады.', art: <><Tooth /><path d="M108 44q42 14 84 0l-8 10v52l-6 8h-56l-6-8V54Z" className="a-comp a-line" /></> },
+      ['Тісжегі', 'Эмальдағы тесік кішкентай, астындағы дентин кең жұмсарған.'],
+      ['Ашу', 'Тірексіз, салбырап тұрған эмаль алынады.'],
+      ['Кеңейту', 'Зақымданған фиссуралар ашылып, қуыс шегі анықталады.'],
+      ['Некрэктомия', 'Жұмсарған дентин экскаватормен және баяу шар бормен алынады.'],
+      ['Қалыптастыру', 'Қабырға, түп және бұрыш материалға сай пішінделеді.'],
+      ['Жиекті өңдеу', 'Эмаль жиегі тегістеледі, қуыс шайылып, кептіріледі.'],
+      ['Қышқылмен өңдеу', '35–37% фосфор қышқылы: алдымен эмаль, соңында дентин. Сосын мұқият шаю.'],
+      ['Адгезив', 'Праймер мен бонд сіңіріліп, жұқартылып, жарықпен қатайтылады.'],
+      ['Композитті қабаттап салу', 'Әр қабат шамамен 2 мм болады, әрқайсысы бөлек қатайтылады.'],
+      ['Өңдеу мен жылтырату', 'Окклюзия көшірме қағазбен тексеріліп, бет тегістеледі, жылтыратылады.'],
+    ].map(([t, d], i) => ({ t, d, image: `biomat-steps-${i + 1}` })),
+  },
+  {
+    kind: 'pins', id: 'biomat-burs', subject: 'biomat', topics: ['biomat-02'], title: 'Алмас бор сақиналары', sources: [], w: 360, h: 312, image: 'biomat-burs',
+    note: 'Ірісінен ұсағына қарай солдан оңға. Дөңгелекте бордың 1 мм беті үлкейтілген. Алтауының масштабы бірдей, сондықтан түйіршіктерді көзбен салыстыруға болады.',
+    art: rings.map((r, i) => <g key={r.id} className="a-hide" textAnchor="middle"><text x={30 + i * 60} y={282} className="a-cap">{r.um} мкм</text><text x={30 + i * 60} y={299} className="a-sub">ISO {r.iso}</text></g>),
+    labels: rings.map((r, i) => ({ id: r.id, kz: `${r.name} сақина`, info: `${r.grit.toLowerCase()} түйіршік, ISO ${r.iso}, ${r.um} мкм. ${r.use}`, x: 30 + i * 60, y: 66, dx: 19, dy: 0 })),
+  },
+  {
+    kind: 'pins', id: 'biomat-sandwich', subject: 'biomat', topics: ['biomat-19', 'biomat-20', 'biomat-29'], title: 'Жабық және ашық сэндвич', sources: [], w: 400, h: 254, image: 'biomat-sandwich',
+    note: 'Композит пен шыны иономер ажыратылуы үшін түрлі түске боялған, шын материалдар тіс түсті.',
+    art: <><text x="98" y="248" textAnchor="middle" className="a-cap a-hide">Жабық</text><text x="302" y="248" textAnchor="middle" className="a-cap a-hide">Ашық</text></>,
+    labels: [
+      { id: 'closed', kz: 'Жабық сэндвичтегі шыны иономер', info: 'композитпен толық жабылған, ауыз қуысына шықпайды', x: 137, y: 87, dx: 46, dy: -28 }, { id: 'open', kz: 'Ашық сэндвичтегі шыны иономер', info: 'қызылиек жақ қабырғада ауыз қуысына ашық шығады', x: 358, y: 89, dx: 28, dy: -30 },
+      { id: 'comp', kz: 'Композит', info: 'окклюзиялық жүкті көтереді', x: 109, y: 51 }, { id: 'gum', kz: 'Қызылиек', la: 'gingiva', x: 184, y: 128 },
     ],
   },
   {
-    kind: 'pins', id: 'biomat-burs', subject: 'biomat', topics: ['biomat-02'], title: 'Алмас бор сақиналары', sources: [], w: 360, h: 230,
-    note: 'Ірісінен ұсағына қарай солдан оңға.',
-    art: <>{burs.map(([k, c], i) => <g key={k} transform={`translate(${30 + i * 60} 0)`}><path d="M-3 20h6v90h-6z" className="a-metal a-line" /><path d="M-5 92H5v10H-5z" fill={c} className="a-line" /><path d="M-6 110H6l3 80q-9 10-18 0Z" className="a-metal a-line" />{Array.from({ length: 12 }, (_, n) => <circle key={n} cx={-5 + (n % 3) * 5} cy={122 + Math.floor(n / 3) * 18} r={2.6 - i * 0.4} className="a-ink" />)}</g>)}</>,
-    labels: burs.map(([id, , kz, info], i) => ({ id, kz, info, x: 30 + i * 60, y: 97 })),
-  },
-  {
-    kind: 'pins', id: 'biomat-sandwich', subject: 'biomat', topics: ['biomat-19', 'biomat-20', 'biomat-29'], title: 'Жабық және ашық сэндвич', sources: [], w: 360, h: 250,
-    art: <>
-      {[0, 180].map((dx) => <g key={dx} transform={`translate(${dx} 0)`}><path d="M20 120C14 50 40 26 70 30h40c30-4 56 20 50 90l-6 100H26Z" className="a-enamel a-line" /><path d="M36 124c-4-50 14-72 36-70h36c22-2 40 20 36 70l-4 96H40Z" className="a-dentin a-line" /><path d="M76 220c0-40-6-60 14-62s14 22 14 62Z" className="a-pulp a-line" /></g>)}
-      <path d="M84 28h78v92H84Z" className="a-comp a-line" /><path d="M84 96h56v24H84Z" className="a-gic a-line" />
-      <path d="M264 28h78v92h-78Z" className="a-comp a-line" /><path d="M264 92h78v28h-78Z" className="a-gic a-line" />
-      <path d="M176 120q-16 10-16 100h20ZM356 120q-16 10-16 100h20Z" className="a-gum" />
-      <text x="90" y="244" textAnchor="middle" className="a-cap a-hide">Жабық</text><text x="270" y="244" textAnchor="middle" className="a-cap a-hide">Ашық</text>
-    </>,
+    kind: 'pins', id: 'biomat-hybrid', subject: 'biomat', topics: ['biomat-21', 'biomat-22'], title: 'Гибридті қабат', sources: [], w: 360, h: 290, image: 'biomat-hybrid',
+    note: 'Қатты үлкейтілген кесінді, түстері шартты.',
     labels: [
-      { id: 'closed', kz: 'Жабық сэндвичтегі шыны иономер', info: 'композитпен толық жабылған, ауыз қуысына шықпайды', x: 106, y: 108 }, { id: 'open', kz: 'Ашық сэндвичтегі шыны иономер', info: 'қызылиек жақ қабырғада ауыз қуысына ашық шығады', x: 326, y: 106 },
-      { id: 'comp', kz: 'Композит', info: 'окклюзиялық жүкті көтереді', x: 120, y: 58 }, { id: 'gum', kz: 'Қызылиек', la: 'gingiva', x: 172, y: 180 },
+      { id: 'comp', kz: 'Композит', x: 90, y: 36 }, { id: 'bond', kz: 'Адгезив (бонд) қабаты', x: 180, y: 91 }, { id: 'hyb', kz: 'Гибридті қабат', info: 'шайыр мен коллаген талшықтарының өзара сіңіскен аймағы', x: 90, y: 136 },
+      { id: 'tag', kz: 'Шайыр таспасы (тег)', info: 'дентин түтікшесіне енген шайыр', x: 224, y: 184 }, { id: 'tub', kz: 'Дентин түтікшесі', la: 'tubulus dentinalis', x: 44, y: 270 }, { id: 'dent', kz: 'Өзгермеген минералды дентин', x: 180, y: 234 },
     ],
   },
   {
-    kind: 'pins', id: 'biomat-hybrid', subject: 'biomat', topics: ['biomat-21', 'biomat-22'], title: 'Гибридті қабат', sources: [], w: 360, h: 280,
-    art: <>
-      <path d="M0 0h360v60H0z" className="a-comp" /><path d="M0 60h360v36H0z" className="a-bondf" /><path d="M0 96h360v44H0z" className="a-hyb" /><path d="M0 140h360v140H0z" className="a-dentin" />
-      {Array.from({ length: 22 }, (_, i) => <path key={i} d={`M${i * 17} 98q10 10 0 20t6 20`} className="a-coll" />)}
-      {[60, 150, 240, 330].map((x) => <g key={x}><path d={`M${x - 12} 140h24v140h-24z`} className="a-tub" /><path d={`M${x - 14} 96h28l-4 60-6 60h-8l-6-60z`} className="a-bondf a-line" /></g>)}
-      <path d="M0 60h360M0 96h360M0 140h360" className="a-line" fill="none" />
-    </>,
+    kind: 'pins', id: 'biomat-matrix', subject: 'biomat', topics: ['biomat-31', 'biomat-32', 'biomat-06'], title: 'Секциялық матрица, сына, сақина', sources: [], w: 360, h: 330, image: 'biomat-matrix',
     labels: [
-      { id: 'comp', kz: 'Композит', x: 105, y: 30 }, { id: 'bond', kz: 'Адгезив (бонд) қабаты', x: 195, y: 78 }, { id: 'hyb', kz: 'Гибридті қабат', info: 'шайыр мен коллаген талшықтарының өзара сіңіскен аймағы', x: 105, y: 118 },
-      { id: 'tag', kz: 'Шайыр таспасы (тег)', info: 'дентин түтікшесіне енген шайыр', x: 240, y: 170 }, { id: 'tub', kz: 'Дентин түтікшесі', la: 'tubulus dentinalis', x: 60, y: 254 }, { id: 'dent', kz: 'Өзгермеген минералды дентин', x: 195, y: 220 },
+      { id: 'band', kz: 'Секциялық матрица', info: 'жоғалған жанасу бетінің қабырғасын уақытша алмастырады', x: 164, y: 178, dx: -124, dy: 26 }, { id: 'contact', kz: 'Жанасу нүктесі', la: 'punctum contactus', info: 'көрші тістермен жанасатын дөңес жер', x: 181, y: 152, dx: -31, dy: -92 },
+      { id: 'wedge', kz: 'Сына', info: 'матрицаны мойын маңына қысып, тістерді аздап ажыратады', x: 199, y: 240, dx: 48, dy: 34 }, { id: 'ring', kz: 'Сақина', info: 'тістерді серпімді ажыратып, матрицаны қысып тұрады', x: 252, y: 34 },
+      { id: 'papilla', kz: 'Тісаралық қызылиек бүртігі', la: 'papilla interdentalis', x: 172, y: 252, dx: -42, dy: 34 }, { id: 'fill', kz: 'Қалпына келтірілетін қабырға', x: 118, y: 157, dx: -72, dy: -62 },
     ],
   },
   {
-    kind: 'pins', id: 'biomat-matrix', subject: 'biomat', topics: ['biomat-31', 'biomat-32', 'biomat-06'], title: 'Секциялық матрица, сына, сақина', sources: [], w: 360, h: 270,
-    art: <>
-      <path d="M10 110C4 40 40 20 90 28c50-6 74 26 70 74-2 24-10 40-12 60l-6 90H30l-8-90C18 142 12 130 10 110Z" className="a-enamel a-line" /><path d="M350 110c6-70-30-90-80-82-50-6-74 26-74 74 2 24 14 40 16 60l6 90h112l8-90c4-20 10-32 12-52Z" className="a-enamel a-line" />
-      <path d="M100 26c40 0 62 26 60 76-2 24-10 36-12 52h-48Z" className="a-comp a-line" />
-      <path d="M160 34q14 40 9 70t-16 62" className="a-band" /><path d="M156 168l34-14 6 12-38 14Z" className="a-wood a-line" />
-      <path d="M150 150C120 90 130 4 178 4s62 86 36 146" className="a-ring" /><path d="M138 146h20v14h-20zM200 146h20v14h-20z" className="a-metal a-line" />
-      <path d="M152 190q26-26 60 0l8 70h-76Z" className="a-gum" />
-    </>,
+    kind: 'pins', id: 'biomat-dam', subject: 'biomat', topics: ['biomat-30'], title: 'Коффердам жиынтығы', sources: [], w: 360, h: 330, image: 'biomat-dam',
+    note: 'Өлшемдері шартты: тістер анық көрінуі үшін перде кішірейтіп салынған.',
     labels: [
-      { id: 'band', kz: 'Секциялық матрица', info: 'жоғалған жанасу бетінің қабырғасын уақытша алмастырады', x: 164, y: 60 }, { id: 'contact', kz: 'Жанасу нүктесі', la: 'punctum contactus', info: 'көрші тістермен жанасатын дөңес жер', x: 182, y: 100 },
-      { id: 'wedge', kz: 'Сына', info: 'матрицаны мойын маңына қысып, тістерді аздап ажыратады', x: 178, y: 168 }, { id: 'ring', kz: 'Сақина', info: 'тістерді серпімді ажыратып, матрицаны қысып тұрады', x: 178, y: 6 },
-      { id: 'papilla', kz: 'Тісаралық қызылиек бүртігі', la: 'papilla interdentalis', x: 184, y: 220 }, { id: 'fill', kz: 'Қалпына келтірілетін қабырға', x: 126, y: 80 },
-    ],
-  },
-  {
-    kind: 'pins', id: 'biomat-dam', subject: 'biomat', topics: ['biomat-30'], title: 'Коффердам жиынтығы', sources: [], w: 360, h: 320,
-    art: <>
-      <path d="M50 40h260v240H50z" className="a-dam a-line" /><path d="M40 20v240q0 40 40 40h200q40 0 40-40V20" className="a-frame" />
-      {[60, 140, 220].map((y) => <path key={y} d={`M40 ${y}h14M320 ${y}h-14`} className="a-frame a-thin" />)}
-      <g transform="translate(150 118) scale(.5)"><path d={MOLAR.replace(/c-2-16.*$/, 'Z')} className="a-enamel a-line" /></g>
-      {[[112, 150], [92, 184], [250, 150]].map(([x, y]) => <ellipse key={x} cx={x} cy={y} rx="15" ry="12" className="a-enamel a-line" />)}
-      <path d="M150 170q-10-40 30-46 44 2 40 46M146 166h22v14h-22zM202 166h22v14h-22z" className="a-clamp" />
-      <path d="M233 136q10 14 0 30" className="a-floss" />
-    </>,
-    labels: [
-      { id: 'sheet', kz: 'Латекс пердесі', info: 'тістерді сілекей мен тіннен бөліп тұрады', x: 180, y: 236 }, { id: 'frame', kz: 'Рамка', info: 'пердені керіп ұстайды', x: 40, y: 100 }, { id: 'clamp', kz: 'Кламмер (қысқыш)', info: 'пердені тіс мойнында бекітеді', x: 157, y: 172 },
-      { id: 'hole', kz: 'Перфорация', info: 'перфоратормен тесілген, тіс өтетін тесік', x: 92, y: 184 }, { id: 'floss', kz: 'Флосс', info: 'пердені жанасу нүктесінен өткізеді', x: 238, y: 150 },
+      { id: 'sheet', kz: 'Латекс пердесі', info: 'тістерді сілекей мен тіннен бөліп тұрады', x: 230, y: 90 }, { id: 'frame', kz: 'Рамка', info: 'пердені керіп ұстайды', x: 27, y: 124 }, { id: 'clamp', kz: 'Кламмер (қысқыш)', info: 'пердені тіс мойнында бекітеді', x: 100, y: 203, dx: -10, dy: 42 },
+      { id: 'hole', kz: 'Перфорация', info: 'перфоратормен тесілген, тіс өтетін тесік', x: 263, y: 179, dx: 22, dy: 38 }, { id: 'floss', kz: 'Флосс', info: 'пердені жанасу нүктесінен өткізеді', x: 183, y: 212, dx: 32, dy: 26 },
     ],
   },
 ];

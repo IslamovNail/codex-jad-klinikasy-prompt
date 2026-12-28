@@ -1,6 +1,6 @@
 # Жад клиникасы: жобаның қысқа ережесі
 
-- Толық тапсырма – `PROMPT.md` (мазмұн) және `PROMPT_2_3D_mugalim.md` (3D мен мұғалім, осы басым). Күй – `PROGRESS.md`. `docs/` ішіндегі түпнұсқалар өзгертілмейді.
+- Толық тапсырма – `PROMPT.md` (мазмұн), `PROMPT_2_3D_mugalim.md` (3D) және `PROMPT_3_Claude_miy.md` (Claude мұғалім). Қайшылық болса, 3 > 2 > 1. Күй – `PROGRESS.md`. `docs/` ішіндегі түпнұсқалар өзгертілмейді.
 - Мазмұн `content-src/<пән>/<topicId>.txt` файлында жазылады. `npm run import` одан `content/<пән>/<topicId>.json` жасайды. JSON-ды қолмен түзетпеңіз.
 - Тексеру: `npm run import -- biomat-04 && npm run validate -- biomat-04`. Толығы: `npm run check`.
 - Үлгі: `content-src/biomat/biomat-03.txt`. Пішім де, сапа да осыған сай болсын.
@@ -42,6 +42,7 @@
 ## 3D
 
 - Модельдер `3d/*_build.py` арқылы жасалып, `3d/build` ішіне түседі, `npm run 3d:opt` оны қысып `public/models` қалтасына салады. Шегі: бір модель 6 МБ, шамамен 120 мың үшбұрыш.
+- Атлас суреттері `3d/plate.py` + `3d/schemes_*.py` арқылы рендерленеді. Кадр өлшемі (`w`, `h`) `src/atlas` ішіндегімен бірдей болуы керек, оны `tests/unit/atlas.test.ts` тексереді. Схема мен белгі `id`-ін өзгертпе: тест сұрақтары мен сақталған нәтиже соған байланған.
 - Бөлік аты (`enamel`, `dentin`…) – GLB ішіндегі нысан аты. Белгі мен «Атын тап» соған сүйенеді: `src/three/models.ts`.
 - Көрсеткіш – `src/three/viewer.ts`, сабақ сахнасы – `src/three/stage.ts`, кейіпкер қимылы – `src/three/azu.ts`, реакция мен сөздер – `src/lib/tutor.ts`, сабақ мәтіні – `src/lib/lesson.ts`.
 - Әр модель сегіз бұрыштан және астынан рендерленіп, `review/` ішіне қойылады. Дереккөзі жоқ белгі «Тексерілмеген» болып шығады.
@@ -51,3 +52,12 @@
 
 - Әр қадамда кемінде 5 сұрақ (`asks`), дереккөзімен. Қайсысы сұралатынын `src/lib/fresh.ts` таңдайды: көрілгені соңынан қайталанады.
 - `src/lib/lesson.ts` не `SAY` өзгерсе, `scripts/voice` арқылы дауысын жасаңыз. Дыбысы жоқ сөйлем болса, тест құлайды.
+
+## Тірі мұғалім (Claude)
+
+- Ағын: `src/screens/Teacher.tsx` → `src/talk/api.ts` → `server/app.ts` → `server/brain.ts` (Claude, құралдар) → кадрлар → `src/talk/director.ts` (дауыс, камера, белгі, субтитр) → `src/three/theatre.ts`.
+- Кілт тек `.env`-те, тек серверде. Браузер кодына, логқа, git-ке түспейді. Дауыс жазбасы сақталмайды.
+- Claude тек `library/manifest.json` ішіндегі модель, бөлік, анимацияны қолданады. `src/talk/script.ts` әр кадрды тексереді, қате кадр сахнаға шықпайды. Жаңа модель: GLB + `src/three/sets.ts` + `manifest.json` + `ASSETS.md`.
+- Дайын жауап (`library/answers`) «Claude айтты» деп көрсетілмейді.
+- Дайын жауап не `src/talk/ready.ts` өзгерсе, дауысын қайта жасаңыз (`scripts/voice`).
+- Claude-сыз тексеру: `tests/unit/talk.test.ts` жалған API серверін ашады. Нақты кілт керек емес.

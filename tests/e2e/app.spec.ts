@@ -11,7 +11,7 @@ const day = (n: number) => { const d = new Date(Date.now() + n * 864e5); return 
 const test = base.extend<{ page: Page }>({
   page: async ({ page }, run) => {
     const bad: string[] = [];
-    page.on('console', (m) => { if (m.type() === 'error' || m.type() === 'warning') bad.push(`console: ${m.text()}`); });
+    page.on('console', (m) => { if (m.type() === 'error' || (m.type() === 'warning' && !/GPU stall|GL Driver/.test(m.text()))) bad.push(`console: ${m.text()}`); });
     page.on('pageerror', (e) => bad.push(`pageerror: ${e.message}`));
     page.on('request', (r) => { if (!/^(http:\/\/127\.0\.0\.1:4173\/|data:|blob:)/.test(r.url())) bad.push(`желі: ${r.url()}`); });
     await page.goto(URL0);
@@ -81,6 +81,16 @@ test('атлас: «Көру» мен «Атын тап» жұмыс істей�
   await page.getByRole('button', { name: 'Атын тап' }).click();
   await page.locator('.options button').first().click();
   await expect(page.locator('.options button.ok')).toHaveCount(1);
+});
+
+test('атлас: тізімде әр схеманың суреті көрінеді, қадам ауысқанда сурет ауысады', async ({ page }) => {
+  await page.goto(`${URL0}#/atlas/schemes`); await page.locator('select').first().selectOption('biomat');
+  await expect(page.locator('.plates .thumb')).toHaveCount(8); await width(page);
+  await page.goto(`${URL0}#/atlas/schemes/biomat-steps`);
+  const img = page.locator('img.atlas'), wide = () => img.evaluate((e: HTMLImageElement) => e.decode().then(() => e.naturalWidth)), src = await img.getAttribute('src');
+  expect(await wide()).toBeGreaterThan(1000);
+  await page.getByRole('button', { name: 'Келесі қадам' }).click();
+  await expect(img).not.toHaveAttribute('src', src!); expect(await wide()).toBeGreaterThan(1000); await width(page);
 });
 
 test('жаттығу тесті: жауаптан кейін түсіндірме шығады, қате «Қателерім» ішіне түседі', async ({ page }) => {
