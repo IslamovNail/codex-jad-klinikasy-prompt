@@ -1,0 +1,1502 @@
+[
+ {
+  "id": "src-bca-01",
+  "title": "26.1 Structures of Amino Acids – Organic Chemistry, OpenStax",
+  "url": "https://openstax.org/books/organic-chemistry/pages/26-1-structures-of-amino-acids",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-02",
+  "title": "26.2 Amino Acids and the Henderson–Hasselbalch Equation – Organic Chemistry, OpenStax",
+  "url": "https://openstax.org/books/organic-chemistry/pages/26-2-amino-acids-and-the-henderson-hasselbalch-equation-isoelectric-points",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-03",
+  "title": "26.9 Protein Structure – Organic Chemistry, OpenStax",
+  "url": "https://openstax.org/books/organic-chemistry/pages/26-9-protein-structure",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-04",
+  "title": "3.4 Proteins – Biology 2e, OpenStax",
+  "url": "https://openstax.org/books/biology-2e/pages/3-4-proteins",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-05",
+  "title": "7.4 Proteins – Microbiology, OpenStax",
+  "url": "https://openstax.org/books/microbiology/pages/7-4-proteins",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-06",
+  "title": "Amino acid – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Amino_acid",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-07",
+  "title": "Isoelectric point – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Isoelectric_point",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-08",
+  "title": "Denaturation (biochemistry) – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Denaturation_(biochemistry)",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-09",
+  "title": "Salting out – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Salting_out",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-10",
+  "title": "Biuret test – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Biuret_test",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-11",
+  "title": "Sickle cell disease – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Sickle_cell_disease",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-12",
+  "title": "Serum protein electrophoresis – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Serum_protein_electrophoresis",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-13",
+  "title": "Protein structure – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Protein_structure",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-14",
+  "title": "Protein folding – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Protein_folding",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-15",
+  "title": "Molecular chaperones – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Chaperone_(protein)",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-16",
+  "title": "Amyloidosis – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Amyloidosis",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-17",
+  "title": "Human serum albumin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Human_serum_albumin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-18",
+  "title": "Globulin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Globulin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-19",
+  "title": "Fibrous protein – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Scleroprotein",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-20",
+  "title": "Collagen – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Collagen",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-21",
+  "title": "Keratin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Keratin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-22",
+  "title": "Elastin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Elastin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-23",
+  "title": "Prion – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Prion",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-24",
+  "title": "Glutathione – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Glutathione",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-25",
+  "title": "Transthyretin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Transthyretin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-26",
+  "title": "Proteomics – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Proteomics",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-27",
+  "title": "Glycoprotein – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Glycoprotein",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-28",
+  "title": "Hemoprotein – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Hemoprotein",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-29",
+  "title": "Hemoglobin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Hemoglobin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-30",
+  "title": "Cytochrome – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Cytochrome",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-31",
+  "title": "Glycated hemoglobin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Glycated_hemoglobin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-32",
+  "title": "Bohr effect – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Bohr_effect",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-33",
+  "title": "Glycosylation – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Glycosylation",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-34",
+  "title": "Congenital disorder of glycosylation – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Congenital_disorder_of_glycosylation",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-35",
+  "title": "Nucleoprotein – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Nucleoprotein",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-36",
+  "title": "Histone – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Histone",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-37",
+  "title": "Lipoprotein – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Lipoprotein",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-38",
+  "title": "Metalloprotein – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Metalloprotein",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-39",
+  "title": "Phosphoprotein – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Phosphoprotein",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-40",
+  "title": "Casein – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Casein",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-41",
+  "title": "Ceruloplasmin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Ceruloplasmin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-42",
+  "title": "Ferritin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Ferritin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-43",
+  "title": "Transferrin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Transferrin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-44",
+  "title": "Low-density lipoprotein – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Low-density_lipoprotein",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-45",
+  "title": "Wilson's disease – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Wilson%27s_disease",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-46",
+  "title": "Menkes disease – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Menkes_disease",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-47",
+  "title": "Protein phosphorylation – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Protein_phosphorylation",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-48",
+  "title": "Tau protein – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Tau_protein",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-49",
+  "title": "6.5 Enzymes – Biology 2e, OpenStax",
+  "url": "https://openstax.org/books/biology-2e/pages/6-5-enzymes",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-50",
+  "title": "26.10 Enzymes and Coenzymes – Organic Chemistry, OpenStax",
+  "url": "https://openstax.org/books/organic-chemistry/pages/26-10-enzymes-and-coenzymes",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-51",
+  "title": "Enzyme – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Enzyme",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-52",
+  "title": "Michaelis–Menten kinetics – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Michaelis%E2%80%93Menten_kinetics",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-53",
+  "title": "Enzyme inhibitor – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Enzyme_inhibitor",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-54",
+  "title": "Allosteric regulation – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Allosteric_regulation",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-55",
+  "title": "Zymogen – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Zymogen",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-56",
+  "title": "Creatine kinase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Creatine_kinase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-57",
+  "title": "Lactate dehydrogenase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Lactate_dehydrogenase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-58",
+  "title": "Alanine transaminase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Alanine_transaminase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-59",
+  "title": "Aspartate transaminase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Aspartate_transaminase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-60",
+  "title": "Phenylketonuria – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Phenylketonuria",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-61",
+  "title": "Enzyme replacement therapy – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Enzyme_replacement_therapy",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-62",
+  "title": "Isozyme – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Isozyme",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-63",
+  "title": "Amylase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Amylase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-64",
+  "title": "Lipase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Lipase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-65",
+  "title": "Alkaline phosphatase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Alkaline_phosphatase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-66",
+  "title": "Transferase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Transferase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-67",
+  "title": "Hydrolase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Hydrolase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-68",
+  "title": "Lyase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Lyase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-69",
+  "title": "Enzyme Commission number – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Enzyme_Commission_number",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-70",
+  "title": "Chymotrypsin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Chymotrypsin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-71",
+  "title": "Trypsin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Trypsin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-72",
+  "title": "Pepsin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Pepsin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-73",
+  "title": "Transaminase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Transaminase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-74",
+  "title": "Hexokinase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Hexokinase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-75",
+  "title": "Carbonic anhydrase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Carbonic_anhydrase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-76",
+  "title": "Fumarase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Fumarase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-77",
+  "title": "Fructose-bisphosphate aldolase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Aldolase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-78",
+  "title": "Acetylcholinesterase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Acetylcholinesterase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-79",
+  "title": "Lysosomal storage disease – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Lysosomal_storage_disease",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-80",
+  "title": "Pyridoxal phosphate – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Pyridoxal_phosphate",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-81",
+  "title": "Oxidoreductase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Oxidoreductase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-82",
+  "title": "Nicotinamide adenine dinucleotide – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Nicotinamide_adenine_dinucleotide",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-83",
+  "title": "Nicotinamide adenine dinucleotide phosphate – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Nicotinamide_adenine_dinucleotide_phosphate",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-84",
+  "title": "Flavin adenine dinucleotide – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Flavin_adenine_dinucleotide",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-85",
+  "title": "Peroxidase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Peroxidase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-86",
+  "title": "Superoxide dismutase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Superoxide_dismutase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-87",
+  "title": "Glutathione peroxidase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Glutathione_peroxidase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-88",
+  "title": "Oxygenase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Oxygenase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-89",
+  "title": "Monooxygenase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Monooxygenase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-90",
+  "title": "Dioxygenase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Dioxygenase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-91",
+  "title": "Oxidase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Oxidase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-92",
+  "title": "Dehydrogenase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Dehydrogenase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-93",
+  "title": "Glucose-6-phosphate dehydrogenase deficiency – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Glucose-6-phosphate_dehydrogenase_deficiency",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-94",
+  "title": "Glutathione reductase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Glutathione_reductase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-95",
+  "title": "Xanthine oxidase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Xanthine_oxidase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-96",
+  "title": "Cytochrome P450 – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Cytochrome_P450",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-97",
+  "title": "Chronic granulomatous disease – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Chronic_granulomatous_disease",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-98",
+  "title": "Lactoperoxidase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Lactoperoxidase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-99",
+  "title": "Catalase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Catalase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-100",
+  "title": "Vitamin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Vitamin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-101",
+  "title": "Thiamine – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Thiamine",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-102",
+  "title": "Riboflavin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Riboflavin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-103",
+  "title": "Vitamin B3 – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Niacin_(nutrient)",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-104",
+  "title": "Pantothenic acid – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Pantothenic_acid",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-105",
+  "title": "Vitamin B6 – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Vitamin_B6",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-106",
+  "title": "Biotin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Biotin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-107",
+  "title": "Folate – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Folate",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-108",
+  "title": "Vitamin B12 – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Vitamin_B12",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-109",
+  "title": "Vitamin C – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Vitamin_C",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-110",
+  "title": "Scurvy – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Scurvy",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-111",
+  "title": "Pellagra – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Pellagra",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-112",
+  "title": "Thiamine deficiency – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Thiamine_deficiency",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-113",
+  "title": "Wernicke–Korsakoff syndrome – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Wernicke%E2%80%93Korsakoff_syndrome",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-114",
+  "title": "Megaloblastic anemia – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Megaloblastic_anemia",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-115",
+  "title": "Neural tube defect – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Neural_tube_defect",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-116",
+  "title": "Avidin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Avidin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-117",
+  "title": "Methotrexate – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Methotrexate",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-118",
+  "title": "Isoniazid – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Isoniazid",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-120",
+  "title": "24.7 Nutrition and Diet – Anatomy and Physiology 2e, OpenStax",
+  "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/24-7-nutrition-and-diet",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-121",
+  "title": "Vitamin A – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Vitamin_A",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-122",
+  "title": "Vitamin D – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Vitamin_D",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-123",
+  "title": "Vitamin E – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Vitamin_E",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-124",
+  "title": "Vitamin K – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Vitamin_K",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-125",
+  "title": "Vitamin A deficiency – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Vitamin_A_deficiency",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-126",
+  "title": "Hypervitaminosis A – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Hypervitaminosis_A",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-127",
+  "title": "Vitamin D toxicity – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Vitamin_D_toxicity",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-128",
+  "title": "Rickets – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Rickets",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-129",
+  "title": "Warfarin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Warfarin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-130",
+  "title": "Dicoumarol – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Dicoumarol",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-131",
+  "title": "Choline – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Choline",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-133",
+  "title": "Lipoic acid – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Lipoic_acid",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-134",
+  "title": "Coenzyme Q10 – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Coenzyme_Q10",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-135",
+  "title": "Carnitine – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Carnitine",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-136",
+  "title": "Human iron metabolism – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Human_iron_metabolism",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-137",
+  "title": "Iron-deficiency anemia – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Iron-deficiency_anemia",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-138",
+  "title": "Copper in biology – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Copper_in_biology",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-139",
+  "title": "Zinc deficiency – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Zinc_deficiency",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-140",
+  "title": "Zinc in biology – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Zinc_in_biology",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-141",
+  "title": "Cobalt – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Cobalt",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-142",
+  "title": "Iodine deficiency – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Iodine_deficiency",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-144",
+  "title": "Dental fluorosis – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Dental_fluorosis",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-145",
+  "title": "Manganese in biology – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Manganese_in_biology",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-146",
+  "title": "Selenium in biology – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Selenium_in_biology",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-147",
+  "title": "Selenium deficiency – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Selenium_deficiency",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-148",
+  "title": "Keshan disease – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Keshan_disease",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-149",
+  "title": "7.1 Energy in Living Systems – Biology 2e, OpenStax",
+  "url": "https://openstax.org/books/biology-2e/pages/7-1-energy-in-living-systems",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-150",
+  "title": "7.3 Oxidation of Pyruvate and the Citric Acid Cycle – Biology 2e, OpenStax",
+  "url": "https://openstax.org/books/biology-2e/pages/7-3-oxidation-of-pyruvate-and-the-citric-acid-cycle",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-151",
+  "title": "29.7 The Citric Acid Cycle – Organic Chemistry, OpenStax",
+  "url": "https://openstax.org/books/organic-chemistry/pages/29-7-the-citric-acid-cycle",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-152",
+  "title": "7.6 Connections of Carbohydrate, Protein, and Lipid Metabolic Pathways – Biology 2e, OpenStax",
+  "url": "https://openstax.org/books/biology-2e/pages/7-6-connections-of-carbohydrate-protein-and-lipid-metabolic-pathways",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-153",
+  "title": "7.7 Regulation of Cellular Respiration – Biology 2e, OpenStax",
+  "url": "https://openstax.org/books/biology-2e/pages/7-7-regulation-of-cellular-respiration",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-155",
+  "title": "Citric acid cycle – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Citric_acid_cycle",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-156",
+  "title": "Pyruvate dehydrogenase complex – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Pyruvate_dehydrogenase_complex",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-157",
+  "title": "Citrate synthase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Citrate_synthase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-158",
+  "title": "Isocitrate dehydrogenase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Isocitrate_dehydrogenase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-159",
+  "title": "Oxoglutarate dehydrogenase complex – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Oxoglutarate_dehydrogenase_complex",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-160",
+  "title": "Succinate dehydrogenase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Succinate_dehydrogenase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-161",
+  "title": "Malate dehydrogenase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Malate_dehydrogenase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-162",
+  "title": "Aconitase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Aconitase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-163",
+  "title": "Anaplerotic reactions – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Anaplerotic_reactions",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-164",
+  "title": "Pyruvate carboxylase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Pyruvate_carboxylase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-165",
+  "title": "Pyruvate dehydrogenase deficiency – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Pyruvate_dehydrogenase_deficiency",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-166",
+  "title": "Adenosine triphosphate – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Adenosine_triphosphate",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-167",
+  "title": "Fluoroacetic acid – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Fluoroacetic_acid",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-168",
+  "title": "Malonic acid – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Malonic_acid",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-169",
+  "title": "7.4 Oxidative Phosphorylation – Biology 2e, OpenStax",
+  "url": "https://openstax.org/books/biology-2e/pages/7-4-oxidative-phosphorylation",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-171",
+  "title": "Oxidative phosphorylation – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Oxidative_phosphorylation",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-172",
+  "title": "Electron transport chain – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Electron_transport_chain",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-173",
+  "title": "Chemiosmosis – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Chemiosmosis",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-174",
+  "title": "ATP synthase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/ATP_synthase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-175",
+  "title": "Uncoupler – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Uncoupler",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-176",
+  "title": "Thermogenin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Thermogenin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-177",
+  "title": "2,4-Dinitrophenol – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/2,4-Dinitrophenol",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-178",
+  "title": "Cyanide poisoning – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Cyanide_poisoning",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-179",
+  "title": "Carbon monoxide poisoning – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Carbon_monoxide_poisoning",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-180",
+  "title": "Oligomycin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Oligomycin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-181",
+  "title": "Rotenone – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Rotenone",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-182",
+  "title": "Antimycin A – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Antimycin_A",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-183",
+  "title": "Mitochondrial disease – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Mitochondrial_disease",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-184",
+  "title": "Substrate-level phosphorylation – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Substrate-level_phosphorylation",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-185",
+  "title": "Cytochrome c oxidase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Cytochrome_c_oxidase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-186",
+  "title": "Respiratory complex I – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Respiratory_complex_I",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-187",
+  "title": "Glycerol phosphate shuttle – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Glycerol_phosphate_shuttle",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-188",
+  "title": "Malate–aspartate shuttle – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Malate%E2%80%93aspartate_shuttle",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-189",
+  "title": "Reactive oxygen species – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Reactive_oxygen_species",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-190",
+  "title": "Amyloid – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Amyloid",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-191",
+  "title": "Alzheimer's disease – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Alzheimer%27s_disease",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-192",
+  "title": "Osteogenesis imperfecta – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Osteogenesis_imperfecta",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-193",
+  "title": "Parkinson's disease – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Parkinson%27s_disease",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-194",
+  "title": "ABO blood group system – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/ABO_blood_group_system",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-195",
+  "title": "Selectin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Selectin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-196",
+  "title": "Rhodopsin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Rhodopsin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-197",
+  "title": "Human chorionic gonadotropin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Human_chorionic_gonadotropin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-198",
+  "title": "Erythropoietin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Erythropoietin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-199",
+  "title": "Methemoglobinemia – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Methemoglobinemia",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-200",
+  "title": "Myoglobin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Myoglobin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-201",
+  "title": "Antibody – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Antibody",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-202",
+  "title": "22.5 Transport of Gases – Anatomy and Physiology 2e, OpenStax",
+  "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/22-5-transport-of-gases",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-203",
+  "title": "17.5 Genomics and Proteomics – Biology 2e, OpenStax",
+  "url": "https://openstax.org/books/biology-2e/pages/17-5-genomics-and-proteomics",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-204",
+  "title": "Imatinib – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Imatinib",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-205",
+  "title": "Familial hypercholesterolemia – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Familial_hypercholesterolemia",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-206",
+  "title": "Dentin sialophosphoprotein – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Dentin_sialophosphoprotein",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-207",
+  "title": "Matrix metalloproteinase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Matrix_metalloproteinase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-208",
+  "title": "High-density lipoprotein – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/High-density_lipoprotein",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-209",
+  "title": "Atherosclerosis – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Atherosclerosis",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-210",
+  "title": "Lineweaver–Burk plot – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Lineweaver%E2%80%93Burk_plot",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-211",
+  "title": "Lactose intolerance – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Lactose_intolerance",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-212",
+  "title": "Alkaptonuria – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Alkaptonuria",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-213",
+  "title": "Tissue plasminogen activator – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Tissue_plasminogen_activator",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-214",
+  "title": "Pancreatic enzymes (medication) – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Pancrelipase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-215",
+  "title": "Asparaginase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Asparaginase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-216",
+  "title": "Gaucher disease – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Gaucher_disease",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-217",
+  "title": "Hyaluronidase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Hyaluronidase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-218",
+  "title": "Alpha-amylase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Alpha-amylase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-bca-221",
+  "title": "Aspirin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Aspirin",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-222",
+  "title": "Acute pancreatitis – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Acute_pancreatitis",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-223",
+  "title": "Glucokinase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Glucokinase",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-224",
+  "title": "Tay–Sachs disease – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Tay%E2%80%93Sachs_disease",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-225",
+  "title": "Glycogen storage disease type II – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Glycogen_storage_disease_type_II",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-226",
+  "title": "Aromatic L-amino acid decarboxylase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Aromatic_L-amino_acid_decarboxylase",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-227",
+  "title": "Glutamate decarboxylase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Glutamate_decarboxylase",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-228",
+  "title": "Hereditary fructose intolerance – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Hereditary_fructose_intolerance",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-230",
+  "title": "Acetazolamide – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Acetazolamide",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-231",
+  "title": "Dornase alfa – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Dornase_alfa",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-232",
+  "title": "Galactosemia – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Galactosemia",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-233",
+  "title": "Ligase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Ligase",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-234",
+  "title": "Transketolase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Transketolase",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-235",
+  "title": "Lysosome – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Lysosome",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-236",
+  "title": "Organophosphate poisoning – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Organophosphate_poisoning",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-237",
+  "title": "Cellulose – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Cellulose",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-238",
+  "title": "Nutritional genomics – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Nutrigenomics",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-239",
+  "title": "Hypervitaminosis – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Hypervitaminosis",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-240",
+  "title": "Hartnup disease – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Hartnup_disease",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-241",
+  "title": "Dihydropteroate synthase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Dihydropteroate_synthase",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-242",
+  "title": "Fluorapatite – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Fluorapatite",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-243",
+  "title": "Water fluoridation – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Water_fluoridation",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-244",
+  "title": "Antinutrient – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Antinutrient",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-245",
+  "title": "Vitamin E deficiency – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Vitamin_E_deficiency",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-246",
+  "title": "Iron overload – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Iron_overload",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-247",
+  "title": "Vitamin K deficiency – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Vitamin_K_deficiency",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-248",
+  "title": "Iodine in biology – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Iodine_in_biology",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-249",
+  "title": "Cellular respiration – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Cellular_respiration",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-251",
+  "title": "α-Hydroxyglutaric acid – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/2-Hydroxyglutaric_acid",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-252",
+  "title": "Catabolism – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Catabolism",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-253",
+  "title": "Arsenic poisoning – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Arsenic_poisoning",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-254",
+  "title": "Succinyl-CoA synthetase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Succinyl_coenzyme_A_synthetase",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-255",
+  "title": "29.1 An Overview of Metabolism and Biochemical Energy – Organic Chemistry, OpenStax",
+  "url": "https://openstax.org/books/organic-chemistry/pages/29-1-an-overview-of-metabolism-and-biochemical-energy",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-256",
+  "title": "Ketogenesis – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Ketogenesis",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-257",
+  "title": "Leber's hereditary optic neuropathy – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Leber%27s_hereditary_optic_neuropathy",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-258",
+  "title": "Adenine nucleotide translocator – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Adenine_nucleotide_translocator",
+  "opened": "2026-12-28"
+ },
+ {
+  "id": "src-bca-260",
+  "title": "Glycogen phosphorylase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Glycogen_phosphorylase",
+  "opened": "2026-12-28"
+ }
+]

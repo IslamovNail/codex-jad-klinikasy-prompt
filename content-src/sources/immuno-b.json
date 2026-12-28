@@ -1,0 +1,596 @@
+[
+ {
+  "id": "src-imb-01",
+  "title": "17.2 Chemical Defenses – Microbiology, OpenStax",
+  "url": "https://openstax.org/books/microbiology/pages/17-2-chemical-defenses",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-02",
+  "title": "17.5 Inflammation and Fever – Microbiology, OpenStax",
+  "url": "https://openstax.org/books/microbiology/pages/17-5-inflammation-and-fever",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-03",
+  "title": "18.3 T Lymphocytes and Cellular Immunity – Microbiology, OpenStax",
+  "url": "https://openstax.org/books/microbiology/pages/18-3-t-lymphocytes-and-cellular-immunity",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-04",
+  "title": "18.4 B Lymphocytes and Humoral Immunity – Microbiology, OpenStax",
+  "url": "https://openstax.org/books/microbiology/pages/18-4-b-lymphocytes-and-humoral-immunity",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-05",
+  "title": "18.5 Vaccines – Microbiology, OpenStax",
+  "url": "https://openstax.org/books/microbiology/pages/18-5-vaccines",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-06",
+  "title": "17.3 Cellular Defenses – Microbiology, OpenStax",
+  "url": "https://openstax.org/books/microbiology/pages/17-3-cellular-defenses",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-07",
+  "title": "19.5 Cancer Immunobiology and Immunotherapy – Microbiology, OpenStax",
+  "url": "https://openstax.org/books/microbiology/pages/19-5-cancer-immunobiology-and-immunotherapy",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-08",
+  "title": "19.2 Autoimmune Disorders – Microbiology, OpenStax",
+  "url": "https://openstax.org/books/microbiology/pages/19-2-autoimmune-disorders",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-09",
+  "title": "21.3 T lymphocytes and Their Functional Types – Anatomy and Physiology 2e, OpenStax",
+  "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-3-the-adaptive-immune-response-t-lymphocytes-and-their-functional-types",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-10",
+  "title": "21.5 The Immune Response against Pathogens – Anatomy and Physiology 2e, OpenStax",
+  "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-5-the-immune-response-against-pathogens",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-11",
+  "title": "21.1 Anatomy of the Lymphatic and Immune Systems – Anatomy and Physiology 2e, OpenStax",
+  "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-12",
+  "title": "Cytokine – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Cytokine",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-13",
+  "title": "JAK-STAT signaling pathway – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/JAK-STAT_signaling_pathway",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-14",
+  "title": "Interleukin 6 – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Interleukin_6",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-15",
+  "title": "Interleukin 10 – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Interleukin_10",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-16",
+  "title": "Interferon gamma – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Interferon_gamma",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-17",
+  "title": "Tumor necrosis factor – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Tumor_necrosis_factor",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-18",
+  "title": "Interleukin-1 family – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Interleukin-1_family",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-19",
+  "title": "Interleukin 12 – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Interleukin_12",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-20",
+  "title": "Cytokine storm – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Cytokine_storm",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-21",
+  "title": "Interferon type I – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Interferon_type_I",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-22",
+  "title": "T and B Cells in Periodontal Disease: New Functions in A Complex Scenario",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6720661/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-23",
+  "title": "Covid-19 and Oral Diseases: Crosstalk, Synergy or Association?",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8014590/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-24",
+  "title": "RANKL – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/RANKL",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-25",
+  "title": "Osteoprotegerin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Osteoprotegerin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-26",
+  "title": "B cell – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/B_cell",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-27",
+  "title": "Germinal center – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Germinal_center",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-28",
+  "title": "Plasma cell – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Plasma_cell",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-29",
+  "title": "Memory B cell – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Memory_B_cell",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-30",
+  "title": "Affinity maturation – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Affinity_maturation",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-31",
+  "title": "Follicular B helper T cells – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Follicular_B_helper_T_cells",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-32",
+  "title": "Defects in Germinal Center Selection in SLE",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4536402/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-33",
+  "title": "Conjugate vaccine – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Conjugate_vaccine",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-34",
+  "title": "Cytotoxic T cell – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Cytotoxic_T_cell",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-35",
+  "title": "Granzyme – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Granzyme",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-36",
+  "title": "Perforin – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Perforin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-37",
+  "title": "Fas ligand – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Fas_ligand",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-38",
+  "title": "Fas receptor – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Fas_receptor",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-39",
+  "title": "Immunological synapse – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Immunological_synapse",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-40",
+  "title": "The synapse and cytolytic machinery of cytotoxic T cells",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4101800/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-41",
+  "title": "The Expanding Arsenal of Cytotoxic T Cells",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9065447/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-42",
+  "title": "Natural killer cell – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Natural_killer_cell",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-43",
+  "title": "Complexity of Interferon-γ Interactions with HSV-1",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3915238/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-44",
+  "title": "Tissue specific immunity at the oral mucosal barrier",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5843496/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-45",
+  "title": "Herpetic gingivostomatitis – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Herpetic_gingivostomatitis",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-46",
+  "title": "Memory T cell – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Memory_T_cell",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-47",
+  "title": "Immunological memory cells",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6102609/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-48",
+  "title": "Tissue-Resident Memory T Cells",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4276131/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-49",
+  "title": "Tissue resident memory T cells and viral immunity",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5346042/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-50",
+  "title": "Memory T Cell Migration",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4591505/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-51",
+  "title": "Regulatory T cell – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Regulatory_T_cell",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-52",
+  "title": "CTLA-4 – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/CTLA-4",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-53",
+  "title": "Programmed cell death protein 1 – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Programmed_cell_death_protein_1",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-54",
+  "title": "Clonal anergy – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Clonal_anergy",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-55",
+  "title": "Peripheral tolerance – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Peripheral_tolerance",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-56",
+  "title": "IPEX syndrome – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/IPEX_syndrome",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-57",
+  "title": "Interferon – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Interferon",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-58",
+  "title": "Protein kinase R – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Protein_kinase_R",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-59",
+  "title": "2'-5'-oligoadenylate synthase – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/2'-5'-oligoadenylate_synthase",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-60",
+  "title": "How the Virus Outsmarts the Host: Cytomegalovirus MHC-I-Like Molecules in the Evasion of Natural Killer Cell Surveillance",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3134397/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-61",
+  "title": "Herpes simplex virus – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Herpes_simplex_virus",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-62",
+  "title": "Transporter associated with antigen processing – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Transporter_associated_with_antigen_processing",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-63",
+  "title": "MHC class I – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/MHC_class_I",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-64",
+  "title": "Antigenic drift – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Antigenic_drift",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-65",
+  "title": "Viral pathogenesis – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Viral_pathogenesis",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-66",
+  "title": "T-cell exhaustion in chronic hepatitis B infection: current knowledge and clinical significance",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4385920/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-67",
+  "title": "T-cell exhaustion in HIV infection",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7003858/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-68",
+  "title": "Current Infections of the Orofacial Region: Treatment, Diagnosis, and Epidemiology",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC9966653/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-69",
+  "title": "Squamous cell papilloma – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Squamous_cell_papilloma",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-70",
+  "title": "Heck's disease – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Heck%27s_disease",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-71",
+  "title": "Hairy leukoplakia – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Hairy_leukoplakia",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-72",
+  "title": "HPV-positive oropharyngeal cancer – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/HPV-positive_oropharyngeal_cancer",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-73",
+  "title": "Role of E5 from HPV16 in the Evasion of the Immune Response",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC12941133/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-74",
+  "title": "Immunoediting – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Immunoediting",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-75",
+  "title": "Tumor antigen – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Tumor_antigen",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-76",
+  "title": "Cancer immunology – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Cancer_immunology",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-77",
+  "title": "Tumor microenvironment – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Tumor_microenvironment",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-78",
+  "title": "Myeloid-derived suppressor cell – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Myeloid-derived_suppressor_cell",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-79",
+  "title": "Importance of the PD-1/PD-L1 Axis for Malignant Transformation and Risk Assessment of Oral Leukoplakia",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7920045/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-80",
+  "title": "Leukoplakia – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Leukoplakia",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-81",
+  "title": "Lichen planus – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Oral_lichen_planus",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-82",
+  "title": "Checkpoint inhibitor – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Checkpoint_inhibitor",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-83",
+  "title": "Immune Checkpoint Inhibition in Head and Neck Cancer",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6123367/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-84",
+  "title": "Rational Combinations of Targeted Therapy and Immune Checkpoint Inhibitors in Head and Neck Cancers",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8968950/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-85",
+  "title": "Nivolumab for Patients With High-Risk Oral Leukoplakia",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10654930/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-86",
+  "title": "Mucosal immunology – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Mucosal_immunology",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-87",
+  "title": "Mucosa-associated lymphoid tissue – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Mucosa-associated_lymphoid_tissue",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-88",
+  "title": "Microfold cell – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Microfold_cell",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-89",
+  "title": "Immunoglobulin A – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Immunoglobulin_A",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-90",
+  "title": "Polymeric immunoglobulin receptor – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Polymeric_immunoglobulin_receptor",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-91",
+  "title": "Anatomy and physiology of the palatine tonsils, adenoids, and lingual tonsils",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8356106/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-92",
+  "title": "Tonsil – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Tonsil",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-93",
+  "title": "Salivary Factors that Maintain the Normal Oral Commensal Microflora",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7536522/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-94",
+  "title": "The oral microbiome and the immunobiology of periodontal disease and caries",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4346134/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-95",
+  "title": "Gingival sulcus – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Gingival_sulcus",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-96",
+  "title": "Antibody-dependent cellular cytotoxicity – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Antibody-dependent_cellular_cytotoxicity",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-97",
+  "title": "Translational Research in Oral Lichen Planus: From Laboratory Discoveries to Clinical Applications",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC11560385/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-98",
+  "title": "Oral submucous fibrosis – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Oral_submucous_fibrosis",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-imb-99",
+  "title": "Cancer immunotherapy – Wikipedia",
+  "url": "https://en.wikipedia.org/wiki/Cancer_immunotherapy",
+  "opened": "2026-12-27"
+ }
+]

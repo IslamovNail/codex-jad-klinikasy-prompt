@@ -1,0 +1,88 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { Head, Sources } from '../components/ui.tsx';
+import { lessons, type Lesson, type Scene } from '../lib/lesson.ts';
+import { go } from '../lib/router.ts';
+import { chime, hush, knock, newRun, phrase, react, SILENCE, sound, talk, unlock, kazakhVoice, type Run } from '../lib/tutor.ts';
+import type { Action } from '../three/azu.ts';
+import type { Stage } from '../three/stage.ts';
+import { calm, canWebGL } from '../lib/device.ts';
+
+export function Tutor({ path }: { path: string[] }) {
+  const l = lessons.find((x) => x.id === path[0]); if (l) return <LessonView key={l.id} l={l} />;
+  return (
+    <main><Head title="Мұғалім" />
+      <button className="tutor-card" onClick={() => go(`tutor/${lessons[0].id}`)}><img src={`${import.meta.env.BASE_URL}models/azu.webp`} alt="Азу ұстаз" width={640} height={480} /><b>{lessons[0].title}</b><small>{lessons[0].steps.length} қадам, соңында ауызша билет. Шамамен 10 минут.</small><span className="primary">Сабақты бастау</span></button>
+      <p className="note">Бұл – сапа үлгісі: әзірге бір ғана толық сабақ дайын. Қалған тақырыптарды тест пен ауызша бөлімнен қайталаңыз.</p>
+    </main>
+  );
+}
+type Phase = 'intro' | 'teach' | 'ask' | 'after' | 'ticket' | 'score';
+const EXPLAIN: Action[] = ['explain1', 'explain2', 'explain3', 'explain4'];
+function LessonView({ l }: { l: Lesson }) {
+  const cv = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), box = useRef<HTMLDivElement>(null);
+  const [pct, setPct] = useState(0), [ready, setReady] = useState<'load' | 'ok' | 'flat'>(() => (canWebGL() ? 'load' : 'flat')), [phase, setPhase] = useState<Phase>('intro'), [i, setI] = useState(0), [line, setLine] = useState(0), [bubble, setBubble] = useState(''), [stuck, setStuck] = useState(0), [run, setRun] = useState<Run>(newRun), [pick, setPick] = useState<number | null>(null), [okd, setOkd] = useState<boolean | null>(null), [easy, setEasy] = useState(false), [snd, setSnd] = useState(sound.on), [marks, setMarks] = useState<boolean[]>(() => l.ticket.keys.map(() => false)), [openKeys, setOpenKeys] = useState(false), [missed, setMissed] = useState<number[]>([]);
+  const step = l.steps[i], t0 = useRef(0), timer = useRef(0), idle = useRef(0), woke = useRef(false), seq = useRef(0), phaseRef = useRef(phase); phaseRef.current = phase;
+
+  /** Сөйлеу: дауыс болса дауыспен, болмаса мәтін мен ерін қимылы. */
+  const say = useCallback((text: string, act?: Action, then: Action = 'idle', done?: () => void) => {
+    const n = ++seq.current; setBubble(text); clearTimeout(timer.current); const s = stage.current, ms = Math.max(1700, text.length * 62), fin = () => { if (n !== seq.current) return; s?.azu.hush(); done?.(); };
+    if (act) s?.azu.play(act, then); const spoken = talk(text, fin); s?.azu.speak(text, spoken ? undefined : ms / 1000 - .35); if (!spoken) timer.current = window.setTimeout(fin, ms);
+  }, []);
+  const show = useCallback((s: Scene, p?: string) => stage.current?.show(s, p), []);
+
+  useEffect(() => {
+    if (ready !== 'load' || !cv.current) return; let live = true; const t = setTimeout(async () => {
+      const { Stage } = await import('../three/stage.ts'); if (!live || !cv.current) return; let s: Stage; try { s = new Stage(cv.current); } catch { setReady('flat'); return; } stage.current = s; (window as unknown as { __stage?: Stage }).__stage = s;
+      s.onImpact = (k) => { knock(k); if (k === 'table' || k === 'glass') { try { navigator.vibrate?.(k === 'glass' ? [40, 30, 40] : 60); } catch { /* діріл жоқ */ } if (k === 'glass' && !calm()) { const b = box.current; b?.classList.remove('hit'); void b?.offsetWidth; b?.classList.add('hit'); } } };
+      try { await s.load((p) => live && setPct(Math.round(p * 100))); if (live) { s.show({ cam: [.35, .6, -1], state: 'sau' }); setReady('ok'); say(phrase('hi'), 'hi'); } } catch (e) { console.error(e); if (live) setReady('flat'); }
+    }, 0);
+    return () => { live = false; clearTimeout(t); clearTimeout(timer.current); clearTimeout(idle.current); hush(); stage.current?.dispose(); stage.current = null; };
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  /** Қадамды түсіндіру: сөйлем сайын қимыл ауысады. */
+  const teach = useCallback((k: number) => {
+    const s = l.steps[k]; setI(k); setPhase('teach'); setLine(0); setStuck(0); setPick(null); setOkd(null); setEasy(false); woke.current = false; show(s.scene, s.point);
+    const go_ = (n: number) => { setLine(n + 1); const act: Action = n === 0 ? 'board' : s.point && n === 2 ? 'model' : EXPLAIN[(k + n) % 4]; say(s.say[n], act, 'idle', () => { if (phaseRef.current !== 'teach') return; if (n + 1 < s.say.length) go_(n + 1); else stage.current?.azu.play('listen'); }); }; go_(0);
+  }, [l, say, show]);
+  const ask = () => { setPhase('ask'); phaseRef.current = 'ask'; t0.current = Date.now(); setPick(null); setOkd(null); const a = step.ask; show({ ...step.scene, highlight: undefined, cut: a.kind === 'tap' ? undefined : step.scene.cut, drill: a.kind === 'tap' ? false : step.scene.drill }); say(a.q, 'think', 'listen', () => stage.current?.azu.play('listen')); };
+  const confused = () => { const n = stuck + 1; setStuck(n); setPhase('teach'); phaseRef.current = 'after'; if (n % 2) { say(`${phrase('again')} ${step.example}`, 'soften', 'idle', () => stage.current?.azu.play('listen')); } else { show(step.apart, step.apart.highlight ?? step.point); say(`${phrase('apart')} ${step.apartSay}`, 'turn', step.point || step.apart.highlight ? 'model' : 'explain1', () => stage.current?.azu.play('listen')); } };
+  const judge = useCallback((ok: boolean, why: string) => {
+    clearTimeout(idle.current); const [m, r] = react(run, ok, (Date.now() - t0.current) / 1000); setRun(r); setOkd(ok); setEasy(false); const A = stage.current?.azu;
+    if (ok) { chime(); phaseRef.current = 'after'; setPhase('after'); say(`${phrase(m)} ${why}`, m === 'streak' ? 'surprise' : m === 'slow' ? 'meh' : r.right % 2 ? 'praise' : 'clap'); return; }
+    setMissed((x) => (x.includes(i) ? x : [...x, i]));
+    if (m === 'err1') say(`${phrase(m)} ${why}`, 'table', 'wag'); else if (m === 'err2') { setEasy(true); say(`${phrase(m)} ${step.ask.easy}`, 'glass', 'explain2'); }
+    else say(phrase(m), 'table', 'scold', () => { phaseRef.current = 'after'; show(step.apart, step.apart.highlight ?? step.point); say(`${phrase('soften')} ${step.apartSay}`, 'soften', 'model', () => { setPhase('teach'); setPick(null); setOkd(null); A?.play('listen'); }); });
+  }, [run, i, step, say, show]);
+  // модельдегі нүктені түрту
+  useEffect(() => { const s = stage.current; if (!s || ready !== 'ok') return; s.v.onTap = (hit, turn) => { if (turn?.name === 'azu' || phaseRef.current !== 'ask' || step.ask.kind !== 'tap' || !hit) return; const ok = s.hits(hit, step.ask.label); judge(ok, ok ? step.ask.ok : step.ask.no); }; }, [judge, step, ready]);
+  // 45 секунд үнсіздік: бір рет қана оятады
+  useEffect(() => { clearTimeout(idle.current); if (ready !== 'ok' || woke.current || (phase !== 'ask' && phase !== 'teach')) return; idle.current = window.setTimeout(() => { woke.current = true; say(phrase('idle'), 'wake', 'listen'); }, SILENCE * 1000); return () => clearTimeout(idle.current); }, [phase, bubble, ready, pick, say]);
+
+  const next = () => { if (i + 1 < l.steps.length) teach(i + 1); else { setPhase('ticket'); phaseRef.current = 'ticket'; show({ cam: [.35, .8, -.8], state: 'prep' }); say(`Соңғысы – ауызша билет. ${l.ticket.q}`, 'explain2', 'listen'); } };
+  const finish = () => { setPhase('score'); phaseRef.current = 'score'; const k = marks.filter(Boolean).length / marks.length; say(phrase('end'), k > .6 ? 'praise' : 'bye', 'bye'); };
+  const a = step.ask, kk = marks.filter(Boolean).length, score = Math.round((run.total ? run.right / run.total : 0) * 60 + (kk / marks.length) * 40);
+  return (
+    <main className="tutor">
+      <Head title={l.title} back="tutor"><button className="ghost snd" aria-pressed={snd} onClick={() => { sound.set(!snd); setSnd(!snd); }}>{snd ? 'Дыбыс қосулы' : 'Дыбыссыз'}</button></Head>
+      <section className="board" aria-label="Тақта">
+        {phase === 'intro' ? <><h2>{l.title}</h2><ol>{l.steps.map((s) => <li key={s.title}>{s.title}</li>)}</ol></> : phase === 'ask' || (phase === 'after' && okd === false) ? <><small>{i + 1}-сұрақ</small><h2>{a.q}</h2></> : phase === 'ticket' ? <><small>Ауызша билет</small><h2>{l.ticket.q}</h2></> : phase === 'score' ? <><small>Нәтиже</small><h2>{score} балл</h2><p>Сұрақ: {run.right}/{run.total}. Билет: {kk}/{marks.length}.</p></> : <><small>{i + 1}/{l.steps.length}</small><h2>{step.title}</h2><ul>{step.board.map((b, n) => <li key={b} className={n < line || phase === 'after' ? 'in' : ''}>{b}</li>)}</ul></>}
+      </section>
+      <div className="stage" ref={box}>
+        {ready === 'flat' ? <img src={`${import.meta.env.BASE_URL}models/azu.webp`} alt="Азу ұстаз. Бұл құрылғыда 3D ашылмады." /> : <canvas ref={cv} aria-label="Азу ұстаз бен азу тістің 3D моделі. Тісті саусақпен айналдырыңыз." />}
+        {ready === 'load' && <div className="v3-load" role="status"><b>{pct}%</b><progress max={100} value={pct} /><span>Ұстаз кабинетке келе жатыр</span></div>}
+      </div>
+      <div className={phase === 'ask' && bubble === step.ask.q ? 'bubble sr' : 'bubble'} aria-live="polite">{bubble || 'Дайын болсаңыз, бастаймыз.'}</div>
+      {phase === 'intro' && <button className="primary wide" disabled={ready === 'load'} onClick={() => { unlock(); teach(0); }}>Бастау</button>}
+      {phase === 'teach' && <div className="row"><button className="ghost" onClick={confused}>Түсінбедім</button><button className="primary" onClick={ask}>Түсіндім, сұра</button></div>}
+      {phase === 'ask' && <>
+        {easy && <p className="hint-box">{a.easy}</p>}
+        {a.kind === 'tap' ? <p className="note">Тісті айналдырып, керек жерін түртіңіз. Екі саусақпен үлкейтуге болады.</p> : <div className="options">{a.options.map((o, n) => <button key={o} disabled={pick === n && okd === false} className={pick === n && okd === false ? 'no' : ''} onClick={() => { unlock(); setPick(n); judge(n === a.answer, a.why[n]); }}>{o}</button>)}</div>}
+        {ready === 'flat' && a.kind === 'tap' && <button className="ghost wide" onClick={() => judge(true, a.ok)}>3D жоқ, жауабын көрсету</button>}
+      </>}
+      {phase === 'after' && <><div className="row"><button className="ghost" onClick={confused}>Түсінбедім</button><button className="primary" onClick={next}>{i + 1 < l.steps.length ? 'Келесі қадам' : 'Ауызша билет'}</button></div><Sources ids={step.src} verified /></>}
+      {phase === 'ticket' && <>{!openKeys ? <><p className="note">Дауыстап айтыңыз. Болған соң кілт сөздерін ашып, айтқаныңызды белгілеңіз.</p><button className="primary wide" onClick={() => { setOpenKeys(true); stage.current?.azu.play('listen'); }}>Айтып болдым</button></> : <><ul className="verdicts">{l.ticket.keys.map((k, n) => <li key={k}><button aria-pressed={marks[n]} className={marks[n] ? 'v-said' : ''} onClick={() => setMarks(marks.map((x, j) => (j === n ? !x : x)))}><span>{k}</span><small>{marks[n] ? 'Айттым' : 'Белгілеу'}</small></button></li>)}</ul><Sources ids={l.ticket.src} verified /><button className="primary wide" onClick={finish}>Балды көру</button></>}</>}
+      {phase === 'score' && <><p>{missed.length ? `Қайталау керек: ${missed.map((n) => l.steps[n].title).join(', ')}.` : 'Барлық сұраққа бірінші реттен дұрыс жауап бердіңіз.'}</p><div className="row"><button className="ghost" onClick={() => { setRun(newRun()); setMissed([]); setMarks(marks.map(() => false)); setOpenKeys(false); teach(0); }}>Қайта өту</button><button className="primary" onClick={() => go('test')}>Тестке көшу</button></div></>}
+      {snd && !kazakhVoice() && phase === 'intro' && <p className="note">Телефоныңызда қазақ дауысы табылмады, сондықтан ұстаз мәтінмен сөйлейді.</p>}
+    </main>
+  );
+}

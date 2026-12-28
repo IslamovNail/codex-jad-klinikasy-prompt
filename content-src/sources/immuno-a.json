@@ -1,0 +1,518 @@
+[
+ {
+  "id": "src-ima-01",
+  "title": "OpenStax Microbiology, 17.2 Chemical Defenses",
+  "url": "https://openstax.org/books/microbiology/pages/17-2-chemical-defenses",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-02",
+  "title": "OpenStax Microbiology, 17.3 Cellular Defenses",
+  "url": "https://openstax.org/books/microbiology/pages/17-3-cellular-defenses",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-03",
+  "title": "OpenStax Microbiology, 17.4 Pathogen Recognition and Phagocytosis",
+  "url": "https://openstax.org/books/microbiology/pages/17-4-pathogen-recognition-and-phagocytosis",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-04",
+  "title": "OpenStax Microbiology, 17.5 Inflammation and Fever",
+  "url": "https://openstax.org/books/microbiology/pages/17-5-inflammation-and-fever",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-05",
+  "title": "OpenStax Microbiology, 18.1 Overview of Specific Adaptive Immunity",
+  "url": "https://openstax.org/books/microbiology/pages/18-1-overview-of-specific-adaptive-immunity",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-06",
+  "title": "OpenStax Microbiology, 18.2 Major Histocompatibility Complexes and Antigen-Presenting Cells",
+  "url": "https://openstax.org/books/microbiology/pages/18-2-major-histocompatibility-complexes-and-antigen-presenting-cells",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-07",
+  "title": "OpenStax Microbiology, 18.4 B Lymphocytes and Humoral Immunity",
+  "url": "https://openstax.org/books/microbiology/pages/18-4-b-lymphocytes-and-humoral-immunity",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-08",
+  "title": "OpenStax Microbiology, 19.4 Immunodeficiency",
+  "url": "https://openstax.org/books/microbiology/pages/19-4-immunodeficiency",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-09",
+  "title": "OpenStax Microbiology, 19.1 Hypersensitivities",
+  "url": "https://openstax.org/books/microbiology/pages/19-1-hypersensitivities",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-10",
+  "title": "OpenStax Anatomy and Physiology 2e, 21.1 Anatomy of the Lymphatic and Immune Systems",
+  "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-1-anatomy-of-the-lymphatic-and-immune-systems",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-11",
+  "title": "OpenStax Anatomy and Physiology 2e, 21.3 The Adaptive Immune Response: T lymphocytes and Their Functional Types",
+  "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-3-the-adaptive-immune-response-t-lymphocytes-and-their-functional-types",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-12",
+  "title": "OpenStax Anatomy and Physiology 2e, 21.4 The Adaptive Immune Response: B-lymphocytes and Antibodies",
+  "url": "https://openstax.org/books/anatomy-and-physiology-2e/pages/21-4-the-adaptive-immune-response-b-lymphocytes-and-antibodies",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-13",
+  "title": "Wikipedia: Immunology",
+  "url": "https://en.wikipedia.org/wiki/Immunology",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-14",
+  "title": "Wikipedia: Tonsil",
+  "url": "https://en.wikipedia.org/wiki/Tonsil",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-15",
+  "title": "Wikipedia: Saliva",
+  "url": "https://en.wikipedia.org/wiki/Saliva",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-16",
+  "title": "Wikipedia: Pattern recognition receptor",
+  "url": "https://en.wikipedia.org/wiki/Pattern_recognition_receptor",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-17",
+  "title": "Wikipedia: Toll-like receptor",
+  "url": "https://en.wikipedia.org/wiki/Toll-like_receptor",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-18",
+  "title": "Wikipedia: Neutrophil",
+  "url": "https://en.wikipedia.org/wiki/Neutrophil",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-19",
+  "title": "Wikipedia: Natural killer cell",
+  "url": "https://en.wikipedia.org/wiki/Natural_killer_cell",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-20",
+  "title": "Wikipedia: Dendritic cell",
+  "url": "https://en.wikipedia.org/wiki/Dendritic_cell",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-21",
+  "title": "Wikipedia: Complement system",
+  "url": "https://en.wikipedia.org/wiki/Complement_system",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-22",
+  "title": "Wikipedia: Complement membrane attack complex",
+  "url": "https://en.wikipedia.org/wiki/Complement_membrane_attack_complex",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-23",
+  "title": "Wikipedia: Anaphylatoxin",
+  "url": "https://en.wikipedia.org/wiki/Anaphylatoxin",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-24",
+  "title": "Wikipedia: CD59",
+  "url": "https://en.wikipedia.org/wiki/CD59",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-25",
+  "title": "Wikipedia: Decay-accelerating factor",
+  "url": "https://en.wikipedia.org/wiki/Decay-accelerating_factor",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-26",
+  "title": "Wikipedia: Factor H",
+  "url": "https://en.wikipedia.org/wiki/Factor_H",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-27",
+  "title": "Wikipedia: Hereditary angioedema",
+  "url": "https://en.wikipedia.org/wiki/Hereditary_angioedema",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-28",
+  "title": "Wikipedia: Hapten",
+  "url": "https://en.wikipedia.org/wiki/Hapten",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-29",
+  "title": "Wikipedia: Epitope",
+  "url": "https://en.wikipedia.org/wiki/Epitope",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-30",
+  "title": "Wikipedia: Antigen",
+  "url": "https://en.wikipedia.org/wiki/Antigen",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-31",
+  "title": "Wikipedia: Immunogenicity",
+  "url": "https://en.wikipedia.org/wiki/Immunogenicity",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-32",
+  "title": "Wikipedia: Major histocompatibility complex",
+  "url": "https://en.wikipedia.org/wiki/Major_histocompatibility_complex",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-33",
+  "title": "Wikipedia: MHC class I",
+  "url": "https://en.wikipedia.org/wiki/MHC_class_I",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-34",
+  "title": "Wikipedia: MHC class II",
+  "url": "https://en.wikipedia.org/wiki/MHC_class_II",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-35",
+  "title": "Wikipedia: Antigen presentation",
+  "url": "https://en.wikipedia.org/wiki/Antigen_presentation",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-36",
+  "title": "Wikipedia: Human leukocyte antigen",
+  "url": "https://en.wikipedia.org/wiki/Human_leukocyte_antigen",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-37",
+  "title": "Wikipedia: HLA-B27",
+  "url": "https://en.wikipedia.org/wiki/HLA-B27",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-38",
+  "title": "Wikipedia: Behçet's disease",
+  "url": "https://en.wikipedia.org/wiki/Beh%C3%A7et%27s_disease",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-39",
+  "title": "Wikipedia: Coeliac disease",
+  "url": "https://en.wikipedia.org/wiki/Coeliac_disease",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-40",
+  "title": "Wikipedia: Antibody",
+  "url": "https://en.wikipedia.org/wiki/Antibody",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-41",
+  "title": "Wikipedia: Immunoglobulin A",
+  "url": "https://en.wikipedia.org/wiki/Immunoglobulin_A",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-42",
+  "title": "Wikipedia: B cell",
+  "url": "https://en.wikipedia.org/wiki/B_cell",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-43",
+  "title": "Wikipedia: V(D)J recombination",
+  "url": "https://en.wikipedia.org/wiki/V(D)J_recombination",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-44",
+  "title": "Wikipedia: Somatic hypermutation",
+  "url": "https://en.wikipedia.org/wiki/Somatic_hypermutation",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-45",
+  "title": "Wikipedia: Immunoglobulin class switching",
+  "url": "https://en.wikipedia.org/wiki/Immunoglobulin_class_switching",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-46",
+  "title": "Wikipedia: B-1 cell",
+  "url": "https://en.wikipedia.org/wiki/B-1_cell",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-47",
+  "title": "Wikipedia: Marginal zone B cell",
+  "url": "https://en.wikipedia.org/wiki/Marginal_zone_B_cell",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-48",
+  "title": "Wikipedia: Follicular B cell",
+  "url": "https://en.wikipedia.org/wiki/Follicular_B_cell",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-49",
+  "title": "Wikipedia: X-linked agammaglobulinemia",
+  "url": "https://en.wikipedia.org/wiki/X-linked_agammaglobulinemia",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-50",
+  "title": "Wikipedia: Central tolerance",
+  "url": "https://en.wikipedia.org/wiki/Central_tolerance",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-51",
+  "title": "Wikipedia: Thymus",
+  "url": "https://en.wikipedia.org/wiki/Thymus",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-52",
+  "title": "Wikipedia: Thymocyte",
+  "url": "https://en.wikipedia.org/wiki/Thymocyte",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-53",
+  "title": "Wikipedia: Autoimmune regulator",
+  "url": "https://en.wikipedia.org/wiki/Autoimmune_regulator",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-54",
+  "title": "Wikipedia: Hassall's corpuscles",
+  "url": "https://en.wikipedia.org/wiki/Hassall%27s_corpuscles",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-55",
+  "title": "Complement System Part I – Molecular Mechanisms of Activation and Regulation",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4451739/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-56",
+  "title": "Tissue specific immunity at the oral mucosal barrier",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC5843496/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-57",
+  "title": "Salivary Factors that Maintain the Normal Oral Commensal Microflora",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7536522/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-58",
+  "title": "The Impact of Oral Health on Respiratory Viral Infection",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC8069613/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-59",
+  "title": "The oral microbiome and the immunobiology of periodontal disease and caries",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4346134/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-60",
+  "title": "Common allergies and allergens in oral and perioral diseases",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7808231/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-61",
+  "title": "Allergenic and cytotoxic potential of (meth)acrylate monomers in dental materials: a narrative review",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC13341657/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-62",
+  "title": "Structure and Function of Immunoglobulins",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC3670108/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-63",
+  "title": "The role of the thymus in the immune response",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6446584/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-64",
+  "title": "Thymic Epithelial Cells Contribute to Thymopoiesis and T Cell Development",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7005006/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-65",
+  "title": "Immunosenescence: molecular mechanisms and diseases",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC10182360/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-66",
+  "title": "Overview of the Immune Response",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC2923430/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-67",
+  "title": "Complement inhibition in pre-clinical models of periodontitis and prospects for clinical application",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC4987193/",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-68",
+  "title": "Wikipedia: Phagocytosis",
+  "url": "https://en.wikipedia.org/wiki/Phagocytosis",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-69",
+  "title": "Wikipedia: Macrophage",
+  "url": "https://en.wikipedia.org/wiki/Macrophage",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-70",
+  "title": "Wikipedia: Superantigen",
+  "url": "https://en.wikipedia.org/wiki/Superantigen",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-71",
+  "title": "Wikipedia: DiGeorge syndrome",
+  "url": "https://en.wikipedia.org/wiki/DiGeorge_syndrome",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-72",
+  "title": "Wikipedia: Hyper-IgM syndrome",
+  "url": "https://en.wikipedia.org/wiki/Hyper-IgM_syndrome",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-73",
+  "title": "Wikipedia: Germinal center",
+  "url": "https://en.wikipedia.org/wiki/Germinal_center",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-74",
+  "title": "Wikipedia: Receptor editing",
+  "url": "https://en.wikipedia.org/wiki/Receptor_editing",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-75",
+  "title": "Wikipedia: Lymph node",
+  "url": "https://en.wikipedia.org/wiki/Lymph_node",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-76",
+  "title": "Wikipedia: Spleen",
+  "url": "https://en.wikipedia.org/wiki/Spleen",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-77",
+  "title": "Wikipedia: Rituximab",
+  "url": "https://en.wikipedia.org/wiki/Rituximab",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-78",
+  "title": "Wikipedia: Denosumab",
+  "url": "https://en.wikipedia.org/wiki/Denosumab",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-79",
+  "title": "Wikipedia: Adalimumab",
+  "url": "https://en.wikipedia.org/wiki/Adalimumab",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-80",
+  "title": "Wikipedia: Pembrolizumab",
+  "url": "https://en.wikipedia.org/wiki/Pembrolizumab",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-81",
+  "title": "Wikipedia: Omalizumab",
+  "url": "https://en.wikipedia.org/wiki/Omalizumab",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-82",
+  "title": "Wikipedia: Immunoglobulin E",
+  "url": "https://en.wikipedia.org/wiki/Immunoglobulin_E",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-83",
+  "title": "Wikipedia: Immunoglobulin G",
+  "url": "https://en.wikipedia.org/wiki/Immunoglobulin_G",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-84",
+  "title": "Wikipedia: Allergic contact dermatitis",
+  "url": "https://en.wikipedia.org/wiki/Allergic_contact_dermatitis",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-85",
+  "title": "OpenStax Microbiology, 18.3 T Lymphocytes and Cellular Immunity",
+  "url": "https://openstax.org/books/microbiology/pages/18-3-t-lymphocytes-and-cellular-immunity",
+  "opened": "2026-12-27"
+ },
+ {
+  "id": "src-ima-86",
+  "title": "Self-reactivity on a spectrum: a sliding scale of peripheral B cell tolerance",
+  "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC6935424/",
+  "opened": "2026-12-27"
+ }
+]

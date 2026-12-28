@@ -1,0 +1,12 @@
+node_modules
+dist
+test-results
+playwright-report
+3d/build
+3d/__pycache__
+# Силлабустарда оқытушылардың байланыс дерегі бар: ашық репозиторийге салынбайды
+docs
+.env
+.env.*
+*.pem
+*.key
