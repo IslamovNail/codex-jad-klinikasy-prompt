@@ -1,0 +1,1 @@
+# codex-jad-klinikasy-prompt
