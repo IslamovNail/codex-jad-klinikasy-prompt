@@ -1,3 +1,4 @@
+import { rings } from '../lib/burs.ts';
 import type { Scheme } from './types.ts';
 
 const MOLAR = 'M20 60C14 30 30 14 50 20c10 4 20 4 30 0 20-6 36 10 30 40-3 16-8 24-10 40-2 24-6 44-14 44s-6-26-21-26-13 26-21 26-12-20-14-44c-2-16-7-24-10-40Z';
@@ -9,7 +10,7 @@ const DENTIN = 'M84 190C62 108 84 66 122 72c18 4 38 4 56 0 38-6 60 36 38 118l-10
 const PULP = 'M126 290c-2-60-14-90-8-118 4-14 14-8 20-18 6 8 18 8 24 0 6 10 16 4 20 18 6 28-6 58-8 118Z';
 const Tooth = () => <><path d={ENAMEL} className="a-enamel a-line" /><path d={DENTIN} className="a-dentin a-line" /><path d={PULP} className="a-pulp a-line" /><path d="M20 206q30-20 64 0l8 84H20ZM280 206q-30-20-64 0l-8 84h72Z" className="a-gum" /></>;
 
-const burs: [string, string, string, string][] = [['black', '#22262a', 'Қара сақина', 'өте ірі түйіршік'], ['green', '#2f8f4e', 'Жасыл сақина', 'ірі түйіршік'], ['blue', '#2b63b8', 'Көк сақина', 'орташа (стандартты) түйіршік'], ['red', '#c8322b', 'Қызыл сақина', 'ұсақ түйіршік'], ['yellow', '#e2b714', 'Сары сақина', 'өте ұсақ түйіршік'], ['white', '#f7f7f4', 'Ақ сақина', 'ультра ұсақ түйіршік']];
+const burs = rings.map((r) => [r.id, r.hex, `${r.name} сақина`, `${r.grit.toLowerCase()} түйіршік, ISO ${r.iso}, ${r.um} мкм. ${r.use}`] as const);
 const cavity = (d: string, c = 'a-void') => <path d={d} className={`${c} a-line`} />;
 const BOX = 'M116 40h68v66l-6 8h-56l-6-8Z';
 

@@ -1,5 +1,6 @@
 /** Алдын ала жазылған қазақ дауысы: әр сөйлем – бөлек mp3, тізімі мен дыбыс деңгейі voice.json ішінде. */
 import data from './voice.json' with { type: 'json' };
+import { rings } from './burs.ts';
 import type { Lesson } from './lesson.ts';
 import type { Mood } from './tutor.ts';
 
@@ -16,7 +17,8 @@ export const TICKET = 'Соңғысы – ауызша билет.';
 /** Ұстаз айтатын барлық сөйлем. Дауыс жасайтын скрипт пен тест осыған сүйенеді. */
 export function allLines(lessons: Lesson[], say: Record<Mood, string[]>): string[] {
   const out = Object.values(say).flat(); out.push(TICKET);
-  for (const l of lessons) { for (const s of l.steps) { out.push(...s.say, s.example, s.apartSay); for (const a of s.asks) out.push(a.q, a.easy, ...(a.kind === 'tap' ? [a.ok, a.no] : a.why)); } out.push(...l.tickets.map((t) => t.q)); }
+  out.push(...rings.map((r) => r.about));
+  for (const l of lessons) { for (const s of l.steps) { out.push(...s.say, s.example, s.apartSay); for (const a of s.asks) out.push(a.q, a.easy, ...(a.kind === 'choice' ? a.why : [a.ok, a.no])); } out.push(...l.tickets.map((t) => t.q)); }
   return [...new Set(out)];
 }
 export const clipOf = (t: string) => { const k = voiceKey(t), c = clips[k]; return c ? { url: `${import.meta.env.BASE_URL}voice/${k}.mp3`, ms: c[0], level: c[1] } : null; };

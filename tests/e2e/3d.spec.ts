@@ -1,4 +1,5 @@
 import { lessons } from '../../src/lib/lesson.ts';
+import { rings } from '../../src/lib/burs.ts';
 import { SAY } from '../../src/lib/tutor.ts';
 import { voiceKey } from '../../src/lib/voice.ts';
 import { expect, test as base, type Page } from '@playwright/test';
@@ -64,9 +65,11 @@ test('сабақ: үш қате, дұрыс жауап, үнсіздік – ә�
 
 type SH = { model: { def: { labels: { id: string }[] } }; v: { labelWorld: (m: unknown, l: unknown) => { project: (c: unknown) => { x: number; y: number } }; camera: unknown } };
 /** Экрандағы сұрақты мәтінінен тауып, дұрыс жауап береді. Сұрақтың мәтінін қайтарады. */
-async function solve(page: Page, k: number): Promise<string> {
+async function solve(page: Page, k: number, STEPS = lessons[0].steps): Promise<string> {
   await page.getByRole('button', { name: 'Түсіндім, сұра' }).click(); await expect(page.locator('.board small')).toHaveText(`${k + 1}-сұрақ`); const q = (await page.locator('.board h2').textContent())!, a = STEPS[k].asks.find((x) => x.q === q)!;
   if (a.kind === 'choice') await page.getByRole('button', { name: a.options[a.answer], exact: true }).click();
+  else if (a.kind === 'ring') await page.getByRole('button', { name: `${rings.find((r) => r.id === a.label)!.name} сақиналы бор` }).click();
+  else if (a.kind === 'order') for (const r of a.label === 'down' ? rings : [...rings].reverse()) await page.getByRole('button', { name: `${r.name} сақиналы бор` }).click();
   else { const at = () => page.evaluate((l) => { const s = window.__stage as unknown as SH, w = s.v.labelWorld(s.model, s.model.def.labels.find((x) => x.id === l)).project(s.v.camera); return [w.x * .5 + .5, -w.y * .5 + .5]; }, a.label); let p = await at(), still = 0; /* модель орнына келгенше */ for (let n = 0; n < 40 && still < 3; n++) { await page.waitForTimeout(250); const q2 = await at(); still = Math.hypot(q2[0] - p[0], q2[1] - p[1]) < .002 ? still + 1 : 0; p = q2; } const b = (await page.locator('.stage canvas').boundingBox())!; await page.mouse.click(b.x + p[0] * b.width, b.y + p[1] * b.height); }
   await page.getByRole('button', { name: k < 4 ? 'Келесі қадам' : 'Ауызша билет' }).click(); return q;
 }
@@ -77,6 +80,20 @@ test('сабақ соңына дейін өтеді: билет, балл; қа�
     await page.getByRole('button', { name: 'Айтып болдым' }).click(); const k = page.locator('.verdicts button'); for (let i = 0; i < await k.count(); i++) await k.nth(i).click(); await page.getByRole('button', { name: 'Балды көру' }).click(); await expect(page.locator('.board h2')).toHaveText('100 балл'); await noScroll(page); if (r < 2) await page.getByRole('button', { name: 'Қайта өту' }).click();
   }
   expect(new Set(rounds.flat()).size).toBe(18);
+});
+
+test('бор сақиналары: кесте, борды түрту, барлық сұрақ, қате реті', async ({ page }) => {
+  test.setTimeout(150_000); const B = lessons[1].steps; await open(page, 'tutor/bur'); await expect(page.locator('.rings li')).toHaveCount(6); await noScroll(page); await page.evaluate(() => { const r = window.__stage.v.renderer as unknown as { render: () => void }; r.render = () => { }; });
+  await page.getByRole('button', { name: 'Бастау' }).click(); await page.getByRole('button', { name: 'Көк сақиналы бор' }).click(); await expect(page.locator('.board .cap')).toContainText('ISO 524, 107 мкм'); await expect(page.locator('.bubble')).toHaveText(rings[2].about); await expect(page.getByRole('button', { name: 'Түсіндім, сұра' })).toBeInViewport({ ratio: 1 }); const seen: string[] = [];
+  for (let r = 0; r < 6; r++) {
+    for (let k = 0; k < 5; k++) { seen.push(await solve(page, k, B)); } await page.getByRole('button', { name: 'Айтып болдым' }).click(); await page.getByRole('button', { name: 'Балды көру' }).click(); await expect(page.locator('.board h2')).toHaveText('60 балл'); await expect(page.locator('.rings li')).toHaveCount(6); await noScroll(page); if (r < 5) await page.getByRole('button', { name: 'Қайта өту' }).click();
+  }
+  expect(new Set(seen).size).toBe(B.flatMap((s) => s.asks).length);
+});
+test('бор ретін бұзса, басынан басталады', async ({ page }) => {
+  const S2 = lessons[1].steps, keep = S2[1].asks[0].q; await page.addInitScript((ids) => { localStorage.setItem('azu-sound', '0'); localStorage.setItem('jad-seen', JSON.stringify({ n: 1, at: Object.fromEntries(ids.map((i) => [i, 1])) })); }, S2[1].asks.filter((a) => a.q !== keep).map((a) => `t-${voiceKey(a.q)}`));
+  await open(page, 'tutor/bur'); await page.getByRole('button', { name: 'Бастау' }).click(); await solve(page, 0, S2); await page.getByRole('button', { name: 'Түсіндім, сұра' }).click(); const tap = (n: string) => page.getByRole('button', { name: `${n} сақиналы бор` }).click();
+  await tap('Қара'); await tap('Жасыл'); await expect(page.locator('.tutor .note').last()).toContainText('2/6'); await tap('Ақ'); await expect(page.locator('.tutor .note').last()).toContainText('0/6'); await expect(page.locator('.bubble')).toContainText('Реті бұзылды'); for (const r of rings) await tap(r.name); await expect(page.getByRole('button', { name: 'Келесі қадам' })).toBeVisible();
 });
 
 test('дауыс: ұстаз дыбыспен сөйлейді, аузы қозғалады, өшіруге болады', async ({ page }) => {

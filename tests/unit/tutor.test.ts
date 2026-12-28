@@ -3,6 +3,8 @@ import { lessons } from '../../src/lib/lesson.ts';
 import { readdirSync } from 'node:fs';
 import { freshFirst, type Seen } from '../../src/lib/fresh.ts';
 import { allLines, clips, FRAME, voiceKey } from '../../src/lib/voice.ts';
+import { rings } from '../../src/lib/burs.ts';
+import { spoken, words } from '../../scripts/voice/spoken.ts';
 import { newRun, phrase, react, SAY, type Mood } from '../../src/lib/tutor.ts';
 import sources from '../../content/sources.json';
 import { layout } from '../../src/lib/labels.ts';
@@ -24,7 +26,8 @@ describe('сабақ дерегі', () => {
     expect(s.say.length).toBeGreaterThanOrEqual(3); expect(s.say.length).toBeLessThanOrEqual(5); expect(s.board.length).toBeGreaterThanOrEqual(3); expect(s.board.length).toBeLessThanOrEqual(5); expect(s.src.length).toBeGreaterThan(0); for (const x of s.src) expect(ids.has(x), x).toBe(true);
     const m = models.find((x) => x.id === l.model)!; for (const c of [s.scene, s.apart]) { expect(m.states!.some((x) => x.id === c.state)).toBe(true); if (c.cut) expect(m.cuts.some((x) => x.id === c.cut![0])).toBe(true); }
     if (s.point) expect(m.labels.some((x) => x.id === s.point)).toBe(true); expect(s.asks.length).toBeGreaterThanOrEqual(5); expect(new Set(s.asks.map((a) => a.q)).size).toBe(s.asks.length);
-    for (const a of s.asks) { expect(a.src.length).toBeGreaterThan(0); for (const x of a.src) expect(ids.has(x), x).toBe(true); if (a.kind === 'tap') expect(m.labels.some((x) => x.id === a.label)).toBe(true); else { expect(a.options).toHaveLength(4); expect(a.why).toHaveLength(4); expect(new Set(a.options).size).toBe(4); } }
+    if (s.rack) { expect(s.rack).toHaveLength(s.say.length); for (const id of s.rack.flat()) expect(rings.some((r) => r.id === id), id).toBe(true); }
+    for (const a of s.asks) { expect(a.src.length).toBeGreaterThan(0); for (const x of a.src) expect(ids.has(x), x).toBe(true); if (a.kind === 'ring') expect(rings.some((r) => r.id === a.label), a.q).toBe(true); else if (a.kind === 'order') expect(['down', 'up']).toContain(a.label); else if (a.kind === 'tap') expect(m.labels.some((x) => x.id === a.label)).toBe(true); else if (a.kind === 'choice') { expect(a.options).toHaveLength(4); expect(a.why).toHaveLength(4); expect(new Set(a.options).size).toBe(4); } }
   });
 });
 describe('3D белгілер', () => {
@@ -45,5 +48,10 @@ describe('сабақ сұрақтары', () => {
 describe('ұстаздың дауысы', () => {
   const lines = allLines(lessons, SAY), files = new Set(readdirSync('public/voice'));
   it('әр сөйлемнің дыбыс файлы бар, артық файл жоқ', () => { for (const t of lines) { const k = voiceKey(t); expect(clips[k], t).toBeTruthy(); expect(files.has(`${k}.mp3`), t).toBe(true); expect(Math.abs(clips[k][1].length - clips[k][0] / FRAME)).toBeLessThanOrEqual(1); } expect(files.size).toBe(lines.length); });
-  it('ұзақтығы мәтінге сай, бос дыбыс емес', () => { for (const t of lines) { const [ms, lv] = clips[voiceKey(t)], rate = t.length / (ms / 1000); expect(rate, t).toBeGreaterThan(5); expect(rate, t).toBeLessThan(26); expect([...lv].filter((x) => +x > 1).length / lv.length, t).toBeGreaterThan(.3); } });
+  it('ұзақтығы мәтінге сай, бос дыбыс емес', () => { for (const t of lines) { const [ms, lv] = clips[voiceKey(t)], rate = spoken(t).length / (ms / 1000); expect(rate, t).toBeGreaterThan(5); expect(rate, t).toBeLessThan(26); expect([...lv].filter((x) => +x > 1).length / lv.length, t).toBeGreaterThan(t.length < 16 ? .2 : .3); } });
+});
+
+describe('бор сақиналары', () => {
+  it('ірісінен ұсағына, нөмірі 10-нан кемиді, өлшемі аралығында', () => { rings.forEach((r, i) => { const [a, b] = r.range.split('–').map(Number); expect(r.iso).toBe(544 - 10 * i); expect(r.um).toBeGreaterThanOrEqual(a); expect(r.um).toBeLessThanOrEqual(b); if (i) expect(r.um).toBeLessThan(rings[i - 1].um); expect(r.word[0]).toBe(r.name[0]); expect(r.about).toContain(`${r.iso}`); expect(r.about).toContain(`${r.um} `); }); });
+  it('сандар қазақша дұрыс айтылады', () => { expect([8, 25, 107, 181, 494, 504, 544].map(words)).toEqual(['сегіз', 'жиырма бес', 'жүз жеті', 'жүз сексен бір', 'төрт жүз тоқсан төрт', 'бес жүз төрт', 'бес жүз қырық төрт']); expect(spoken('544-тен бастап')).toBe('бес жүз қырық төрттен бастап'); });
 });

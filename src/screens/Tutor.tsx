@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Head, Sources } from '../components/ui.tsx';
+import { Rack, RingTable } from '../components/Rack.tsx';
+import { rings } from '../lib/burs.ts';
 import { freshFirst, markSeen } from '../lib/fresh.ts';
 import { lessons, type Ask, type Lesson, type Scene, type Ticket } from '../lib/lesson.ts';
 import { shuffle } from '../lib/srs.ts';
@@ -14,8 +16,8 @@ export function Tutor({ path }: { path: string[] }) {
   const l = lessons.find((x) => x.id === path[0]); if (l) return <LessonView key={l.id} l={l} />;
   return (
     <main><Head title="Мұғалім" />
-      <button className="tutor-card" onClick={() => { unlock(); go(`tutor/${lessons[0].id}`); }}><img src={`${import.meta.env.BASE_URL}models/azu.webp`} alt="Азу ұстаз" width={640} height={480} /><b>{lessons[0].title}</b><small>{lessons[0].steps.length} қадам, соңында ауызша билет. Шамамен 10 минут. Сұрақтар әр жолы басқа.</small><span className="primary">Сабақты бастау</span></button>
-      <p className="note">Бұл – сапа үлгісі: әзірге бір ғана толық сабақ дайын. Қалған тақырыптарды тест пен ауызша бөлімнен қайталаңыз.</p>
+      {lessons.map((l) => <button key={l.id} className="tutor-card" onClick={() => { unlock(); go(`tutor/${l.id}`); }}><img src={`${import.meta.env.BASE_URL}models/azu.webp`} alt="Азу ұстаз" width={640} height={480} /><b>{l.title}</b><small>{l.steps.length} қадам, соңында ауызша билет. Шамамен 10 минут. Сұрақтар әр жолы басқа.</small><span className="primary">Сабақты бастау</span></button>)}
+      <p className="note">Әзірге екі толық сабақ дайын. Қалған тақырыптарды тест пен ауызша бөлімнен қайталаңыз.</p>
     </main>
   );
 }
@@ -24,12 +26,12 @@ const EXPLAIN: Action[] = ['explain1', 'explain2', 'explain3', 'explain4'];
 /** Бір сессияның сұрақтары: әр қадамнан ең бұрын сұралғаны (не сұралмағаны), нұсқалары араласқан. */
 interface Dealt { a: Ask; order: number[] }
 const askId = (x: { q: string }) => `t-${voiceKey(x.q)}`;
-const dealAsk = (list: Ask[]): Dealt => { const a = freshFirst(list, askId)[0]; return { a, order: a.kind === 'choice' ? shuffle(a.options.map((_, i) => i)) : [] }; };
+const dealAsk = (list: Ask[]): Dealt => { const a = freshFirst(list, askId)[0]; return { a, order: a.kind === 'choice' ? shuffle(a.options.map((_, i) => i)) : a.kind === 'tap' ? [] : shuffle(rings.map((_, i) => i)) }; };
 const deal = (l: Lesson): { asks: Dealt[]; ticket: Ticket } => ({ asks: l.steps.map((s) => dealAsk(s.asks)), ticket: freshFirst(l.tickets, askId)[0] });
 function LessonView({ l }: { l: Lesson }) {
   const [round, setRound] = useState(() => deal(l)), ticket = round.ticket;
   const cv = useRef<HTMLCanvasElement>(null), stage = useRef<Stage | null>(null), box = useRef<HTMLDivElement>(null);
-  const [pct, setPct] = useState(0), [ready, setReady] = useState<'load' | 'ok' | 'flat'>(() => (canWebGL() ? 'load' : 'flat')), [phase, setPhase] = useState<Phase>('intro'), [i, setI] = useState(0), [line, setLine] = useState(0), [bubble, setBubble] = useState(''), [stuck, setStuck] = useState(0), [run, setRun] = useState<Run>(newRun), [pick, setPick] = useState<number | null>(null), [okd, setOkd] = useState<boolean | null>(null), [easy, setEasy] = useState(false), [snd, setSnd] = useState(sound.on), [marks, setMarks] = useState<boolean[]>(() => ticket.keys.map(() => false)), [openKeys, setOpenKeys] = useState(false), [missed, setMissed] = useState<number[]>([]);
+  const [pct, setPct] = useState(0), [ready, setReady] = useState<'load' | 'ok' | 'flat'>(() => (canWebGL() ? 'load' : 'flat')), [phase, setPhase] = useState<Phase>('intro'), [i, setI] = useState(0), [line, setLine] = useState(0), [bubble, setBubble] = useState(''), [stuck, setStuck] = useState(0), [run, setRun] = useState<Run>(newRun), [pick, setPick] = useState<number | null>(null), [okd, setOkd] = useState<boolean | null>(null), [easy, setEasy] = useState(false), [snd, setSnd] = useState(sound.on), [marks, setMarks] = useState<boolean[]>(() => ticket.keys.map(() => false)), [openKeys, setOpenKeys] = useState(false), [missed, setMissed] = useState<number[]>([]), [seq6, setSeq6] = useState<string[]>([]), [info, setInfo] = useState('');
   const step = l.steps[i], { a, order } = round.asks[i], t0 = useRef(0), timer = useRef(0), idle = useRef(0), woke = useRef(false), seq = useRef(0), last = useRef<{ list: string[]; done?: () => void }>({ list: [] }), phaseRef = useRef(phase); phaseRef.current = phase;
 
   /** Сөйлеу: дауыс болса дауыспен, болмаса мәтін мен ерін қимылы. */
@@ -51,10 +53,10 @@ function LessonView({ l }: { l: Lesson }) {
 
   /** Қадамды түсіндіру: сөйлем сайын қимыл ауысады. */
   const teach = useCallback((k: number) => {
-    const s = l.steps[k]; setI(k); setPhase('teach'); setLine(0); setStuck(0); setPick(null); setOkd(null); setEasy(false); woke.current = false; show(s.scene, s.point);
+    const s = l.steps[k]; setI(k); setPhase('teach'); setLine(0); setStuck(0); setPick(null); setOkd(null); setEasy(false); setInfo(''); woke.current = false; show(s.scene, s.point);
     const go_ = (n: number) => { setLine(n + 1); const act: Action = n === 0 ? 'board' : s.point && n === 2 ? 'model' : EXPLAIN[(k + n) % 4]; say(s.say[n], act, 'idle', () => { if (phaseRef.current !== 'teach') return; if (n + 1 < s.say.length) go_(n + 1); else stage.current?.azu.play('listen'); }); }; go_(0);
   }, [l, say, show]);
-  const ask = () => { setPhase('ask'); phaseRef.current = 'ask'; t0.current = Date.now(); setPick(null); setOkd(null); markSeen([askId(a)]); show({ ...step.scene, highlight: undefined, cut: a.kind === 'tap' ? undefined : step.scene.cut, drill: a.kind === 'tap' ? false : step.scene.drill }); say(a.q, 'think', 'listen', () => stage.current?.azu.play('listen')); };
+  const ask = () => { setPhase('ask'); phaseRef.current = 'ask'; t0.current = Date.now(); setPick(null); setOkd(null); setSeq6([]); setInfo(''); markSeen([askId(a)]); show({ ...step.scene, highlight: undefined, cut: a.kind === 'tap' ? undefined : step.scene.cut, drill: a.kind === 'tap' ? false : step.scene.drill }); say(a.q, 'think', 'listen', () => stage.current?.azu.play('listen')); };
   const confused = () => { const n = stuck + 1; setStuck(n); setPhase('teach'); phaseRef.current = 'after'; if (n % 2) { say([phrase('again'), step.example], 'soften', 'idle', () => stage.current?.azu.play('listen')); } else { show(step.apart, step.apart.highlight ?? step.point); say([phrase('apart'), step.apartSay], 'turn', step.point || step.apart.highlight ? 'model' : 'explain1', () => stage.current?.azu.play('listen')); } };
   const judge = useCallback((ok: boolean, why: string) => {
     clearTimeout(idle.current); const [m, r] = react(run, ok, (Date.now() - t0.current) / 1000); setRun(r); setOkd(ok); setEasy(false); const A = stage.current?.azu;
@@ -68,14 +70,23 @@ function LessonView({ l }: { l: Lesson }) {
   // 45 секунд үнсіздік: бір рет қана оятады
   useEffect(() => { clearTimeout(idle.current); if (ready !== 'ok' || woke.current || (phase !== 'ask' && phase !== 'teach')) return; idle.current = window.setTimeout(() => { woke.current = true; say(phrase('idle'), 'wake', 'listen'); }, SILENCE * 1000); return () => clearTimeout(idle.current); }, [phase, bubble, ready, pick, say]);
 
+  /** Тақтадағы борды түрту: сұрақта – жауап, басқа кезде – сол бор туралы айтып береді. */
+  const tapRing = (id: string) => {
+    unlock(); const r = rings.find((x) => x.id === id)!;
+    if (phase !== 'ask') { const rest = last.current.done; setInfo(id); say(r.about, undefined, 'idle', rest && (() => { setInfo(''); rest(); })); return; }
+    if (a.kind === 'ring') { judge(id === a.label, id === a.label ? a.ok : a.no); return; }
+    if (a.kind !== 'order' || seq6.includes(id)) return; const want = a.label === 'down' ? rings : [...rings].reverse(), n = seq6.length;
+    if (want[n].id !== id) { setSeq6([]); judge(false, a.no); return; } setSeq6([...seq6, id]); if (n + 1 === rings.length) judge(true, a.ok);
+  };
   const next = () => { if (i + 1 < l.steps.length) teach(i + 1); else { setPhase('ticket'); phaseRef.current = 'ticket'; show({ cam: [.35, .8, -.8], state: 'prep' }); markSeen([askId(ticket)]); say([TICKET, ticket.q], 'explain2', 'listen'); } };
   const finish = () => { setPhase('score'); phaseRef.current = 'score'; const k = marks.filter(Boolean).length / marks.length; say(phrase('end'), k > .6 ? 'praise' : 'bye', 'bye'); };
+  const shown = rings.find((r) => r.id === info);
   const kk = marks.filter(Boolean).length, score = Math.round((run.total ? run.right / run.total : 0) * 60 + (kk / marks.length) * 40);
   return (
-    <main className="tutor">
+    <main className={l.steps[0].rack ? 'tutor has-rack' : 'tutor'}>
       <Head title={l.title} back="tutor"><button className="ghost snd" aria-pressed={snd} onClick={() => { sound.set(!snd); setSnd(!snd); }}>{snd ? 'Дыбыс қосулы' : 'Дыбыссыз'}</button></Head>
       <section className="board" aria-label="Тақта">
-        {phase === 'intro' ? <><h2>{l.title}</h2><ol>{l.steps.map((s) => <li key={s.title}>{s.title}</li>)}</ol></> : phase === 'ask' || (phase === 'after' && okd === false) ? <><small>{i + 1}-сұрақ</small><h2>{a.q}</h2></> : phase === 'ticket' ? <><small>Ауызша билет</small><h2>{ticket.q}</h2></> : phase === 'score' ? <><small>Нәтиже</small><h2>{score} балл</h2><p>Сұрақ: {run.right}/{run.total}. Билет: {kk}/{marks.length}.</p></> : <><small>{i + 1}/{l.steps.length}</small><h2>{step.title}</h2><ul>{step.board.map((b, n) => <li key={b} className={n < line || phase === 'after' ? 'in' : ''}>{b}</li>)}</ul></>}
+        {phase === 'intro' ? <><h2>{l.title}</h2><ol>{l.steps.map((s) => <li key={s.title}>{s.title}</li>)}</ol></> : phase === 'ask' || (phase === 'after' && okd === false) ? <><small>{i + 1}-сұрақ</small><h2>{a.q}</h2>{(a.kind === 'ring' || a.kind === 'order') && <Rack ids={order.map((n) => rings[n].id)} done={seq6} plain onTap={tapRing} />}</> : phase === 'ticket' ? <><small>Ауызша билет</small><h2>{ticket.q}</h2></> : phase === 'score' ? <><small>Нәтиже</small><h2>{score} балл</h2><p>Сұрақ: {run.right}/{run.total}. Билет: {kk}/{marks.length}.</p></> : <><small>{i + 1}/{l.steps.length}</small><h2>{step.title}</h2><ul>{step.board.map((b, n) => <li key={b} className={n < line || phase === 'after' ? 'in' : ''}>{b}</li>)}</ul>{step.rack && <><Rack ids={rings.map((r) => r.id)} lit={info ? [info] : phase === 'after' ? undefined : step.rack[Math.max(0, line - 1)]} onTap={tapRing} />{shown && <p className="cap">{shown.name}: {shown.grit.toLowerCase()}, ISO {shown.iso}, {shown.um} мкм. {shown.use}.</p>}</>}</>}
       </section>
       <div className="stage" ref={box}>
         {ready === 'flat' ? <img src={`${import.meta.env.BASE_URL}models/azu.webp`} alt="Азу ұстаз. Бұл құрылғыда 3D ашылмады." /> : <canvas ref={cv} aria-label="Азу ұстаз бен азу тістің 3D моделі. Тісті саусақпен айналдырыңыз." />}
@@ -83,10 +94,11 @@ function LessonView({ l }: { l: Lesson }) {
       </div>
       <div className={phase === 'ask' && bubble === a.q ? 'bubble sr' : 'bubble'} aria-live="polite">{bubble || 'Дайын болсаңыз, бастаймыз.'}</div>
       {phase === 'intro' && <button className="primary wide" disabled={ready === 'load'} onClick={() => { unlock(); teach(0); }}>Бастау</button>}
+      {l.steps[0].rack && (phase === 'intro' || phase === 'score') && <RingTable />}
       {phase === 'teach' && <div className="row"><button className="ghost" onClick={confused}>Түсінбедім</button><button className="primary" onClick={ask}>Түсіндім, сұра</button></div>}
       {phase === 'ask' && <>
         {easy && <p className="hint-box">{a.easy}</p>}
-        {a.kind === 'tap' ? <p className="note">Тісті айналдырып, керек жерін түртіңіз. Екі саусақпен үлкейтуге болады.</p> : <div className="options">{a.options.map((_, j) => order[j]).map((n) => <button key={n} disabled={pick === n && okd === false} className={pick === n && okd === false ? 'no' : ''} onClick={() => { unlock(); setPick(n); judge(n === a.answer, a.why[n]); }}>{a.options[n]}</button>)}</div>}
+        {a.kind === 'tap' ? <p className="note">Тісті айналдырып, керек жерін түртіңіз. Екі саусақпен үлкейтуге болады.</p> : a.kind !== 'choice' ? <p className="note">{a.kind === 'order' ? `Тақтадағы борларды ретімен түртіңіз: ${seq6.length}/6.` : 'Тақтадағы борды түртіңіз.'}</p> : <div className="options">{a.options.map((_, j) => order[j]).map((n) => <button key={n} disabled={pick === n && okd === false} className={pick === n && okd === false ? 'no' : ''} onClick={() => { unlock(); setPick(n); judge(n === a.answer, a.why[n]); }}>{a.options[n]}</button>)}</div>}
         {ready === 'flat' && a.kind === 'tap' && <button className="ghost wide" onClick={() => judge(true, a.ok)}>3D жоқ, жауабын көрсету</button>}
       </>}
       {phase === 'after' && <><div className="row"><button className="ghost" onClick={confused}>Түсінбедім</button><button className="primary" onClick={next}>{i + 1 < l.steps.length ? 'Келесі қадам' : 'Ауызша билет'}</button></div><Sources ids={[...new Set([...a.src, ...step.src])]} verified /></>}

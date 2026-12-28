@@ -4,6 +4,10 @@ const W: [RegExp, string][] = [
   [/1-класт/g, 'бірінші класт'], [/1-клас/g, 'бірінші клас'], [/2-клас/g, 'екінші клас'], [/3-клас/g, 'үшінші клас'], [/4-клас/g, 'төртінші клас'], [/5-клас/g, 'бесінші клас'], [/6-клас/g, 'алтыншы клас'],
   [/\b90 /g, 'тоқсан '], [/\b2 /g, 'екі '], [/«|»/g, ''], [/ – /g, ', '], [/\.\.\./g, '.'],
 ];
+const ONE = ['', 'бір', 'екі', 'үш', 'төрт', 'бес', 'алты', 'жеті', 'сегіз', 'тоғыз'], TEN = ['', 'он', 'жиырма', 'отыз', 'қырық', 'елу', 'алпыс', 'жетпіс', 'сексен', 'тоқсан'];
+/** 1-ден 999-ға дейінгі санды сөзбен. */
+export const words = (n: number): string => [n > 199 ? ONE[Math.floor(n / 100)] : '', n > 99 ? 'жүз' : '', TEN[Math.floor(n / 10) % 10], ONE[n % 10]].filter(Boolean).join(' ');
 export function spoken(t: string): string {
-  const s = W.reduce((x, [a, b]) => x.replace(a, b), t); if (/[0-9A-Za-z°]/.test(s)) throw new Error(`Айтылуы жазылмаған таңба: ${s}`); return s;
+  const s = W.reduce((x, [a, b]) => x.replace(a, b), t).replace(/ISO/g, 'исо').replace(/ мкм/g, ' микрометр').replace(/(\d+)-қабатта/g, (_, n: string) => `${words(+n)}інші қабатта`).replace(/(\d{1,3})-?/g, (_, n: string) => words(+n));
+  if (/[0-9A-Za-z°]/.test(s)) throw new Error(`Айтылуы жазылмаған таңба: ${s}`); return s;
 }

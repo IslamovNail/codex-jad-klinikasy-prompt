@@ -9,6 +9,6 @@
 | `azu.glb` | Азу ұстаз | `3d/azu_build.py` | Осы жоба | Жобаның өз туындысы | Кейіпкер |
 | `props.glb` | Үстел, кітап, қарындаш, тұғыр | `3d/props_build.py` | Осы жоба | Жобаның өз туындысы | – |
 | `studio.hdr`, `steel.hdr` | Студия жарығы, металға арналған жарық | `3d/studio.py` | Осы жоба | Жобаның өз туындысы | Есептеліп шығарылған |
-| `public/voice/*.mp3` | Азу ұстаздың дауысы, 354 сөйлем | https://github.com/IS2AI/Kazakh_TTS (деректер), https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models (`vits-piper-kk_KZ-issai-high`) | ISSAI, Назарбаев университеті; Piper моделі | CC BY 4.0 | Мәтіннен синтезделді (`scripts/voice`), үнсіз жері қиылды, деңгейі теңестірілді |
+| `public/voice/*.mp3` | Азу ұстаздың дауысы, 521 сөйлем | https://github.com/IS2AI/Kazakh_TTS (деректер), https://github.com/k2-fsa/sherpa-onnx/releases/tag/tts-models (`vits-piper-kk_KZ-issai-high`) | ISSAI, Назарбаев университеті; Piper моделі | CC BY 4.0 | Мәтіннен синтезделді (`scripts/voice`), үнсіз жері қиылды, деңгейі теңестірілді |
 
 Тістің пішіні мен белгілері үшін оқылған беттер қолданбадағы «Модель авторлары» бетінде тұр. Анатомия атласының суреттері (Gray, 1918, қоғамдық игілік) `content/image-credits.json` ішінде.
