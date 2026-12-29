@@ -1,5 +1,6 @@
 /** Микрофон: еркін әңгіме және басып тұрып сөйлеу. Ұстаз сөйлеп тұрғанда да тыңдайды, өз даусын сұрақ деп алмайды. */
-import { audioMode } from '../lib/device.ts';
+import { ear, hasEar } from './ear.ts';
+import { apple, audioMode } from '../lib/device.ts';
 import { isEcho } from './find.ts';
 
 const FRAME_MS = 40;
@@ -19,15 +20,22 @@ export interface MicHooks { state(on: boolean): void; /** Микрофон шы�
 interface Rec { lang: string; continuous: boolean; interimResults: boolean; start(): void; stop(): void; abort(): void; onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error: string }) => void) | null }
 const Ctor = () => { if (typeof window === 'undefined') return undefined; const w = window as unknown as Record<string, new () => Rec>; return w.SpeechRecognition ?? w.webkitSpeechRecognition; };
 const DENIED = 'Микрофонға рұқсат берілмеді. Сұрақты жазып та қоюға болады.';
-export const micWays = (server: boolean): 'server' | 'browser' | null => (server && typeof AudioWorkletNode !== 'undefined' && !!navigator.mediaDevices ? 'server' : Ctor() ? 'browser' : null);
+/** server – өз серверіміз, browser – браузердің өз тануы, device – құрылғының ішіндегі модель. */
+export type Way = 'server' | 'browser' | 'device';
+export const micWays = (server: boolean): Way | null => (server && typeof AudioWorkletNode !== 'undefined' && !!navigator.mediaDevices ? 'server' : apple() && hasEar() ? 'device' : Ctor() ? 'browser' : hasEar() ? 'device' : null);
 
 export class Mic {
-  on = false; held = false; private h: MicHooks; private way: 'server' | 'browser'; private stream: MediaStream | null = null; private ac: AudioContext | null = null; private ws: WebSocket | null = null; private vad = new Vad(); private pre: ArrayBuffer[] = []; private wait: ArrayBuffer[] = []; private rec: Rec | null = null; private began = false; private heard = ''; private n = 0; private live = false;
-  constructor(way: 'server' | 'browser', h: MicHooks) { this.way = way; this.h = h; }
+  on = false; held = false; private h: MicHooks; private way: Way; private stream: MediaStream | null = null; private ac: AudioContext | null = null; private ws: WebSocket | null = null; private vad = new Vad(); private pre: ArrayBuffer[] = []; private wait: ArrayBuffer[] = []; private rec: Rec | null = null; private began = false; private heard = ''; private n = 0; private live = false;
+  constructor(way: Way, h: MicHooks) { this.way = way; this.h = h; }
   /** hold – басып тұрған кезде ғана тыңдау. */
-  async open(hold = false) { if (this.on) return; this.held = hold; this.on = true; this.live = false; const n = ++this.n; this.h.state(true); audioMode('play-and-record'); if (this.way === 'browser') { this.listen(); return; } try { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); if (n !== this.n) { s.getTracks().forEach((t) => t.stop()); return; } this.stream = s; const ac = this.ac = new AudioContext(); await ac.audioWorklet.addModule(`${import.meta.env.BASE_URL}pcm.js`); if (n !== this.n) return; const w = new AudioWorkletNode(ac, 'pcm', { numberOfOutputs: 0 }); ac.createMediaStreamSource(s).connect(w); this.live = true; this.h.ready(); w.port.onmessage = (e: MessageEvent<{ rms: number; pcm: ArrayBuffer }>) => { if (n === this.n) this.frame(e.data); }; if (hold) this.begin(); } catch (e) { if (n === this.n) { this.close(); this.h.error((e as Error).name === 'NotAllowedError' ? DENIED : 'Микрофон қосылмады. Сұрақты жазып қойыңыз.'); } } }
+  async open(hold = false) { if (this.on) return; this.held = hold; this.on = true; this.live = false; const n = ++this.n; this.h.state(true); audioMode('play-and-record'); if (this.way === 'browser') { this.listen(); return; } try { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, channelCount: 1 } }); if (n !== this.n) { s.getTracks().forEach((t) => t.stop()); return; } this.stream = s; const ac = this.ac = new AudioContext(); await ac.audioWorklet.addModule(`${import.meta.env.BASE_URL}pcm.js`); if (n !== this.n) return; const w = new AudioWorkletNode(ac, 'pcm', { numberOfOutputs: 0 }); ac.createMediaStreamSource(s).connect(w); if (this.way === 'device') this.device(n); else { this.live = true; this.h.ready(); } w.port.onmessage = (e: MessageEvent<{ rms: number; pcm: ArrayBuffer }>) => { if (n === this.n) this.frame(e.data); }; if (hold && this.way === 'server') this.begin(); } catch (e) { if (n === this.n) { this.close(); this.h.error((e as Error).name === 'NotAllowedError' ? DENIED : 'Микрофон қосылмады. Сұрақты жазып қойыңыз.'); } } }
+  /** Құрылғыдағы модель: дайын болғанша күтіп, сосын дыбысты соған береді. */
+  private device(n: number) {
+    const go = () => { if (n !== this.n) return; if (ear.state === 'fail') { this.close(); this.h.error('Қазақша тану моделі ашылмады. Жауапты жазып қойыңыз.'); return; } if (ear.state !== 'ready') return; ear.onState = () => { }; let on = false; ear.hear = (t, final) => { if (this.held) { this.h.partial(`${this.heard} ${t}`.trim()); if (final) this.heard = `${this.heard} ${t}`.trim(); return; } if (!on) { on = true; this.h.start(); } if (final) { on = false; this.h.final(t); } else this.h.partial(t); }; ear.open(); this.live = true; this.pre.forEach((b) => ear.push(b)); this.pre = []; this.h.ready(); };
+    ear.start(); ear.onState = go; go();
+  }
   private frame({ rms, pcm }: { rms: number; pcm: ArrayBuffer }) {
-    this.h.level(rms); if (this.held) { this.send(pcm); return; } const ev = this.vad.push(rms, !!this.h.teacher()); this.pre.push(pcm); if (this.pre.length > 14) this.pre.shift(); if (ev === 'start') { const p = this.pre; this.pre = []; this.begin(); p.forEach((b) => this.send(b)); } else if (this.vad.talking) this.send(pcm); else if (ev === 'end') this.finish();
+    this.h.level(rms); if (this.way === 'device') { if (this.h.teacher()) return; if (this.live) ear.push(pcm); else { this.pre.push(pcm); if (this.pre.length > 375) this.pre.shift(); } return; } if (this.held) { this.send(pcm); return; } const ev = this.vad.push(rms, !!this.h.teacher()); this.pre.push(pcm); if (this.pre.length > 14) this.pre.shift(); if (ev === 'start') { const p = this.pre; this.pre = []; this.begin(); p.forEach((b) => this.send(b)); } else if (this.vad.talking) this.send(pcm); else if (ev === 'end') this.finish();
   }
   private begin() {
     this.ws?.close(); this.wait = []; const said = this.h.teacher(), ws = this.ws = new WebSocket(new URL('api/hear', document.baseURI).href.replace(/^http/, 'ws')); this.h.start(); ws.binaryType = 'arraybuffer'; ws.onopen = () => { this.wait.forEach((b) => ws.send(b)); this.wait = []; };
@@ -43,7 +51,7 @@ export class Mic {
     r.onend = () => { if (n === this.n && this.on && !this.held) { try { r.start(); } catch { this.close(); } } }; try { r.start(); this.live = true; this.h.ready(); } catch { this.close(); this.h.error('Микрофон қосылмады.'); }
   }
   /** Басып тұрған түймені жіберді. */
-  release() { if (!this.held || !this.on) return; if (!this.live) { this.close(); this.h.error('Микрофон енді ғана ашылды. Түймені қайта басып тұрып айтыңыз.'); return; } if (this.way === 'server') { this.finish(); this.shut(); } else { const r = this.rec; if (r) { r.onend = () => { const q = this.heard; this.heard = ''; if (q) this.h.final(q); else this.h.echo(); }; r.stop(); } } this.on = false; this.n++; audioMode('playback'); this.h.state(false); }
+  release() { if (!this.held || !this.on) return; if (!this.live) { this.close(); this.h.error('Микрофон енді ғана ашылды. Түймені қайта басып тұрып айтыңыз.'); return; } if (this.way === 'server') { this.finish(); this.shut(); } else if (this.way === 'device') { ear.finish(); this.shut(); setTimeout(() => { const q = this.heard; this.heard = ''; ear.drop(); if (q) this.h.final(q); else this.h.echo(); }, 700); } else { const r = this.rec; if (r) { r.onend = () => { const q = this.heard; this.heard = ''; if (q) this.h.final(q); else this.h.echo(); }; r.stop(); } } this.on = false; this.n++; audioMode('playback'); this.h.state(false); }
   private shut() { this.stream?.getTracks().forEach((t) => t.stop()); this.stream = null; void this.ac?.close().catch(() => { }); this.ac = null; this.vad.reset(); this.pre = []; }
-  close() { if (!this.on && !this.stream) return; this.on = false; this.n++; audioMode('playback'); this.shut(); this.ws?.close(); this.ws = null; const r = this.rec; this.rec = null; if (r) { r.onend = null; r.abort(); } this.h.state(false); }
+  close() { if (!this.on && !this.stream) return; this.on = false; this.n++; audioMode('playback'); this.shut(); if (this.way === 'device') ear.drop(); this.ws?.close(); this.ws = null; const r = this.rec; this.rec = null; if (r) { r.onend = null; r.abort(); } this.h.state(false); }
 }

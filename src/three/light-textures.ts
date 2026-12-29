@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import type { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { apple } from '../lib/device.ts';
 
-export const LITE = typeof navigator !== 'undefined' && (apple() || /[?&]lite\b/.test(location.search));
+export const LITE = typeof location !== 'undefined' && (apple() || /[?&]lite\b/.test(location.search));
 /** Сурет тегімен ашу: ImageBitmap жолы iPhone-да сенімсіз. */
 export const imageTags = (l: GLTFLoader) => l.register((p) => { (p as unknown as { textureLoader: THREE.Loader }).textureLoader = new THREE.TextureLoader((p as unknown as { options: { manager: THREE.LoadingManager } }).options.manager); return { name: 'jad_image_tags' }; });
 /** Әр текстураны кішірейтіп, дайын пиксельге айналдырады. Түсі 1024, қалғаны 512. */
