@@ -1,0 +1,9 @@
+import { expect, test } from '@playwright/test';
+const U = 'http://127.0.0.1:4173/';
+test('силлабус сұрағы: көшіріп қойса да, тізімнен басса да, толық жауап шығады', async ({ page }) => {
+  const bad: string[] = []; page.on('pageerror', (e) => bad.push(e.message)); await page.goto(`${U}#/tutor`); await expect(page.getByRole('heading', { name: 'Барлық сұрақ: 109' })).toBeVisible();
+  await page.getByLabel('Сұрақ', { exact: true }).fill('Уақытша пломбаларға арналған материалдар. Систематика, құрамы, қасиеттері, қолдану көрсеткіштері, пломбалау техникасы. Прак'); await page.getByRole('button', { name: 'Сұрау', exact: true }).click();
+  await expect(page.locator('.told li')).toHaveCount(9, { timeout: 20_000 }); await expect(page.locator('.told')).toContainText('қысқа мерзімге қойылатын қақпақ'); await expect(page.locator('.told')).toContainText('Емтиханда қысқаша'); await expect(page.locator('.oops')).toHaveCount(0);
+  await page.getByRole('group', { name: 'Пән' }).getByRole('button').nth(1).click(); await page.getByRole('button', { name: /сұрақты көрсету/ }).click(); await page.locator('.syl ol button').last().click(); await expect(page.locator('.told li').first()).toBeVisible(); await expect(page.locator('.told')).not.toContainText('қақпақ');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); expect(bad).toEqual([]);
+});

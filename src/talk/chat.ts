@@ -31,5 +31,5 @@ export async function chat(q: string, context: string, turns: Turn[], onText: (t
     const r = await sample([{ role: 'user', content: ctx }, { role: 'assistant', content: 'Түсіндім, сұрағыңды қой.' }, ...turns.slice(-6).flatMap((t) => [{ role: 'user' as const, content: t.q }, { role: 'assistant' as const, content: t.a }]), { role: 'user', content: q }], { onText: ({ text }) => { if (!signal.aborted) onText(plain(text)); }, signal, cache: false, modelTier: 'default' });
     return { text: plain(r.text), from: 'claude' };
   } catch (e) { const x = e as { code?: string; reason?: string }; if (signal.aborted) return { text: '', from: 'none', error: 'stopped' }; error = x.code === 'rate_limited' ? (x.reason === 'usage_limit' ? 'usage' : 'limit') : CODE[x.code ?? ''] ?? 'busy'; }
-  const f = fromNotes(q, all); if (f) return { text: f.answer.shots.map((s) => s.say).filter(Boolean).slice(0, 6).join(' '), from: 'book', error }; return { text: '', from: 'none', error };
+  const f = fromNotes(q, all); if (f) return { text: `${f.near ? `Дәл осы сұрақ конспектіде жоқ, ең жақын тақырып – «${f.topic}». ` : ''}${f.answer.shots.map((s) => s.say).filter(Boolean).slice(0, 8).join(' ')}`, from: 'book', error }; return { text: '', from: 'none', error };
 }

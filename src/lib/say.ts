@@ -1,5 +1,6 @@
 /** Мұғалімге ауызша жауап: сұрақтар, айтылған ойды табу, қатені табу. Бәрі осы құрылғыда есептеледі. */
 import { BILETS, KLASS, MATS, PHANTOM, STAGES, TOOLS, klassOf, matOf } from './bilet.ts';
+import { HUMAN } from './human.ts';
 import { easyLines, easyOf, type Easy } from './easy.ts';
 import { ALT, EXTRA, QAS } from './extra.ts';
 import { normalize, phraseHit, type Verdict } from './check.ts';
@@ -42,7 +43,7 @@ export function stepsOf(n: number): Step[] {
 }
 export const stepOf = (t: Task): Step => { const s = stepsOf(t.n).find((x) => x.id === t.step)!; return t.only ? { ...s, points: s.points.filter((p) => t.only!.includes(p.id)) } : s; };
 /** Мұғалім айтатын барлық сөйлем: дауысы алдын ала жазылады. */
-export const sayLines = (): string[] => [...new Set([...Object.values(ASK), ...Object.values(TELL), ...easyLines(), ...KLASS.map((k) => klassLine(k.id)), ...SETS.flatMap((n) => stepsOf(n).flatMap((s) => [s.ask, ...s.points.map((p) => p.t)]))])];
+export const sayLines = (): string[] => [...new Set([...Object.values(ASK), ...Object.values(TELL), ...easyLines(), ...Object.values(HUMAN).flat(), ...KLASS.map((k) => klassLine(k.id)), ...SETS.flatMap((n) => stepsOf(n).flatMap((s) => [s.ask, ...s.points.map((p) => p.t)]))])];
 
 // ── Қате дәптері ──
 export const pointKey = (n: number, id: string) => `biomat-say-${n}-${id}`;

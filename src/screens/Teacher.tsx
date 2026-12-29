@@ -5,7 +5,7 @@ import { index } from '../lib/content.ts';
 import { claude, LIVE, saveFile } from '../lib/host.ts';
 import { go } from '../lib/router.ts';
 import { drop, peek, put as keep, take } from '../lib/resume.ts';
-import { setState, type SubjectId } from '../lib/store.ts';
+import { setState, useStore, type SubjectId } from '../lib/store.ts';
 import { calm, canWebGL } from '../lib/device.ts';
 import { knock, sound, unlock } from '../lib/tutor.ts';
 import { ask, FAIL, getStatus, login, type AskBody, type AskHooks, type Bill, type Status } from '../talk/api.ts';
@@ -17,7 +17,8 @@ import { kazakh } from '../talk/kazakh.ts';
 import { addMade, adopt } from '../talk/library.ts';
 import { askLive, sampler } from '../talk/live.ts';
 import { rank } from '../talk/materials.ts';
-import { fromNotes, tour } from '../talk/notes.ts';
+import { SURE, TOPICS, topicFor, type TopicRef } from '../talk/lecture.ts';
+import { fromNotes, fromTopic, tour } from '../talk/notes.ts';
 import { place, type Spot } from '../talk/place.ts';
 import { Mic, micWays } from '../talk/mic.ts';
 import { FILLERS, library, LINES, sampleFor, samples } from '../talk/ready.ts';
@@ -30,7 +31,7 @@ import { Shelf } from './Shelf.tsx';
 const RATES = [.75, 1, 1.25], QKEY = 'jad-3d-quality', IDLE: View = { phase: 'idle', i: -1, n: 0, text: '', board: [], whole: false };
 const I = { mic: 'M9 5a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0V5ZM5.500 11a6.500 6.500 0 0 0 13 0M12 17.500V21', play: 'M7 4.500v15l12-7.500z', pause: 'M8 5v14M16 5v14', prev: 'M18 5.500v13L8.500 12zM6 5.500v13', next: 'M6 5.500v13l9.500-6.500zM18 5.500v13', again: 'M5 12a7 7 0 1 0 2.300-5.200M5 4v4.500h4.500', send: 'M4 12h15m-6-6 6 6-6 6', save: 'M4 7h10v10H4zM14 11l6-3.500v9L14 13' };
 const Icon = ({ d }: { d: string }) => <svg viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
-interface Now { id: string; q: string; from: Item['from']; deep: boolean; title: string; topicId?: string; sure: Answer['sure']; check?: Answer['check']; sources?: { title: string; url: string }[]; bill?: Bill }
+interface Now { id: string; q: string; from: Item['from']; deep: boolean; title: string; topicId?: string; sure: Answer['sure']; check?: Answer['check']; sources?: { title: string; url: string }[]; bill?: Bill; /** Айтылатын мәтін. */ lines?: string[]; /** Силлабус тақырыбы толық. */ whole?: boolean; near?: boolean }
 const MARK: Record<Item['from'], string> = { claude: 'Claude жауабы', ready: 'Дайын жауап, Claude айтқан жоқ', notes: 'Конспектіден, Claude айтқан жоқ' }, SHORT: Record<Item['from'], string> = { claude: 'Claude', ready: 'дайын жауап', notes: 'конспектіден' };
 const fileName = (t: string, ext: string) => `${t.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'jauap'}.${ext}`;
 /** Ұялы желіде 43 МБ дауысты сұрамай жүктемейміз. */
@@ -68,20 +69,23 @@ export function Teacher() {
 
   const wake = () => { unlock(); voice.unlock(); const b = box.current?.getBoundingClientRect(); if (b && b.top < -40) box.current!.scrollIntoView({ block: 'start', behavior: calm() ? 'auto' : 'smooth' }); };
   const finish = useCallback((a: Answer, n: Now, bill?: Bill) => { fed.current = true; convo.current = [...convo.current, { q: n.q, answer: a }].slice(-10); setHist(addHistory({ id: n.id, q: n.q, at: Date.now(), deep: n.deep, from: n.from, answer: a, ...(n.topicId ? { topicId: n.topicId } : {}), ...(bill ? { usd: bill.usd, ms: bill.ms, first: bill.firstShotMs } : {}) })); }, []);
-  const show = useCallback((q: string, raw: Answer, from: Item['from'], extra: Partial<Now> = {}, save = true, at = 0) => { const a = adopt(raw); abort.current?.abort(); voice.own = from !== 'ready'; setErr(null); setPart(null); const n: Now = { id: newId(), q, from, deep: false, title: a.title, sure: a.sure, check: a.check, ...extra }; info(n); setFirstMs(0); dir.load(a.shots); if (at) void dir.go(at); if (save) finish(a, n); }, [dir, finish, voice]);
+  const show = useCallback((q: string, raw: Answer, from: Item['from'], extra: Partial<Now> = {}, save = true, at = 0) => { const a = adopt(raw); abort.current?.abort(); voice.own = from !== 'ready' && !extra.whole; setErr(null); setPart(null); const n: Now = { id: newId(), q, from, deep: false, title: a.title, sure: a.sure, check: a.check, lines: a.shots.map((s) => s.say).filter(Boolean), ...extra }; info(n); setFirstMs(0); dir.load(a.shots); if (at) void dir.go(at); if (save) finish(a, n); }, [dir, finish, voice]);
   const replay = useCallback((h: Item, at = 0) => { show(h.q, h.answer, h.from, { id: h.id, deep: h.deep, topicId: h.topicId, sources: h.from === 'ready' ? sampleFor(h.q)?.sources : undefined }, false, at); }, [show]);
   const left = now ? null : peek<Left>(TALK), leftItem = left && hist.find((h) => h.id === left.id);
   // «Бүгін» бетінен «Жалғастыру» басылса, бірден сол кадрдан
   useEffect(() => { if (!ready) return; const l = take<Left>(TALK), h = l && readHistory().find((x) => x.id === l.id); if (h) { drop(TALK); replay(h, l.i); } }, [ready, replay]);
   /** Claude жоқ не жауап бермеді: конспектіден жауап құралады. */
   const fromBook = useCallback(async (q: string, seeing: { model: string; part?: string } | undefined, why: string | null, again = false): Promise<void> => {
-    const ac = abort.current = new AbortController(), all = await books().catch(() => []); if (ac.signal.aborted) return; const f = fromNotes(q, all, seeing ?? (th.current?.model ? { model: th.current.model } : undefined)); if (f) { show(q, f.answer, f.from, { topicId: f.topicId, sources: f.sources }); if (why) setErr({ text: why, again }); return; }
-    dir.stop(); info(null); setText(q); setErr({ text: why ?? 'Бұл сұрақтың жауабы конспектіде жоқ. Сұрақты басқаша жазып көріңіз немесе төмендегі сөреден модель таңдаңыз.', again }); th.current?.pose('meh', 'listen');
+    const ac = abort.current = new AbortController(), all = await books().catch(() => []); if (ac.signal.aborted) return; const f = fromNotes(q, all, seeing ?? (th.current?.model ? { model: th.current.model } : undefined)); if (f) { show(q, f.answer, f.from, { topicId: f.topicId, sources: f.sources, near: f.near }); if (why) setErr({ text: why, again }); return; }
+    dir.stop(); info(null); setText(q); setErr({ text: why ?? `Бұл сұрақ конспектіде жоқ.${LIVE && !claude() ? ' Claude мұғалім кез келген сұраққа жауап береді: төмендегі «Claude нұсқасын ашыңыз» сілтемесін басыңыз.' : ' Сұрақты басқаша қойып көріңіз.'}`, again }); th.current?.pose('meh', 'listen');
   }, [dir, show]);
 
+  const teachTopic = useCallback(async (t: TopicRef, q: string) => { abort.current?.abort(); const ac = abort.current = new AbortController(), all = await books().catch(() => []); if (ac.signal.aborted) return; const f = fromTopic(t, all); if (f) { setText(''); show(q, f.answer, f.from, { topicId: f.topicId, whole: true }); } }, [show]);
   const submit = useCallback(async (raw: string, opt: { deep: boolean; seeing?: { model: string; part?: string } }) => {
     const q = raw.trim().slice(0, 600); if (!q) return; abort.current?.abort(); setErr(null); setPart(null); setText(''); lastAsk.current = { q, ...opt }; const s = stRef.current;
     if (s && !s.open) { setText(q); setErr({ text: FAIL.code, again: false }); return; }
+    // силлабус сұрағына дайын толық сабақ бірден шығады, Claude тереңдету үшін қалады
+    const whole = opt.deep || opt.seeing ? null : topicFor(q); if (whole && whole.score >= SURE) { await teachTopic(whole.t, q); return; }
     const sample = s?.brain ? null : await Promise.race([sampler(), new Promise<null>((ok) => setTimeout(() => ok(null), 8000))]); if (!s?.brain && !sample) { await fromBook(q, opt.seeing, null); return; }
     // алдыңғы әңгіменің соңы Claude-қа қайта беріледі: бетті жауып ашса да, сөз үзілмейді
     if (!fed.current) { fed.current = true; convo.current = readHistory().filter((h) => Date.now() - h.at < 12 * 3600e3).slice(0, 3).reverse().map((h) => ({ q: h.q, answer: h.answer })); } voice.own = true;
@@ -90,10 +94,10 @@ export function Teacher() {
     dir.onFirst = () => setFirstMs(performance.now() - t0); void said;
     const put = (p: Partial<Now>) => { if (ac.signal.aborted) return; head = { ...head, ...p }; info(head); };
     const all = await books().catch(() => []); if (ac.signal.aborted) return; const body: AskBody = { question: q, deep: opt.deep, turns: turnsOf(convo.current), student: student(), seeing: opt.seeing ?? (th.current?.model ? { model: th.current.model } : undefined) }, on: AskHooks = { title: (t) => put({ title: t }), sure: (v) => put({ sure: v }), make: (m) => { make = addMade(m).make; }, shot: (x) => { if (ac.signal.aborted) return; shots.push(x); dir.push(x); }, check: (c) => put({ check: c }) }, end = sample ? await askLive(sample, body, all, on, ac.signal) : await ask(body, on, ac.signal);
-    if (ac.signal.aborted) return; if (end.ok) { const top = rank(q, all, 1)[0]; put({ bill: end.bill, ...(top && top.exact && top.cover >= .5 ? { topicId: top.p.topicId } : {}) }); dir.end(); if (end.cut) setErr({ text: 'Жауап соңына дейін келмеді. Келген бөлігін көрсетіп тұрмын.', again: true }); finish({ title: head.title.slice(0, 120), shots, sure: head.sure, ...(make.length ? { make } : {}), ...(head.check ? { check: head.check } : {}) }, head, end.bill); const st = stRef.current; if (st && end.bill) { const x = { ...st, usage: end.bill.day }; stRef.current = x; setStatus(x); } return; }
+    if (ac.signal.aborted) return; if (end.ok) { const top = rank(q, all, 1)[0]; put({ bill: end.bill, lines: shots.map((s) => s.say), ...(top && top.exact && top.cover >= .5 ? { topicId: top.p.topicId } : {}) }); dir.end(); if (end.cut) setErr({ text: 'Жауап соңына дейін келмеді. Келген бөлігін көрсетіп тұрмын.', again: true }); finish({ title: head.title.slice(0, 120), shots, sure: head.sure, ...(make.length ? { make } : {}), ...(head.check ? { check: head.check } : {}) }, head, end.bill); const st = stRef.current; if (st && end.bill) { const x = { ...st, usage: end.bill.day }; stRef.current = x; setStatus(x); } return; }
     if (end.error === 'stopped') return; if (end.error === 'code') void refresh(); if (!shots.length && sample) { await fromBook(q, opt.seeing, FAIL[end.error] ?? FAIL.busy, true); return; } if (shots.length) dir.end(); else { dir.stop(); info(null); th.current?.pose('meh', 'listen'); } setText(q); setErr({ text: FAIL[end.error] ?? FAIL.network, again: end.error !== 'day' && end.error !== 'key' && end.error !== 'code' });
     if (end.error === 'day') { const t = await voice.prepare(LINES.day); voice.onEnd = () => th.current?.azu.hush(); voice.play(t, 1); }
-  }, [dir, voice, fromBook, finish, refresh]);
+  }, [dir, voice, fromBook, finish, refresh, teachTopic]);
   const submitRef = useRef(submit), deepRef = useRef(deep); useEffect(() => { submitRef.current = submit; deepRef.current = deep; });
 
   const makeMic = () => { if (micRef.current?.on) return micRef.current; if (!way) return null; return micRef.current = new Mic(way, { ready: () => setMicOk(true), state: (on) => { setMic(on); setMicOk(false); if (on) setErr(null); if (!on) { setLevel(0); setHearing(false); } }, level: setLevel, teacher: () => (voice.speaking ? voice.current : ''), start: () => { setHearing(true); dir.pause(); if (voice.speaking) voice.pause(); th.current?.pose('listen', 'listen'); }, partial: setText, final: (t) => { setHearing(false); setText(t); void submitRef.current(t, { deep: deepRef.current }); }, echo: () => { setHearing(false); setText(''); if (viewRef.current.phase === 'pause') dir.resume(); }, error: (t) => setErr({ text: t, again: false }) }); };
@@ -137,9 +141,12 @@ export function Teacher() {
       {now && <p className="asked"><span>Сұрағыңыз: {now.q}</span> <button className="link" onClick={() => setText(now.q)}>Түзету</button></p>}
       {now?.topicId && topicName(now.topicId) && <div className="tie"><span>{topicName(now.topicId)}</span><button className="ghost" onClick={() => toTopic(now.topicId!, 'memo')}>Конспект</button><button className="ghost" onClick={() => toTopic(now.topicId!, 'test')}>Тест</button></div>}
       {snd && tts.state === 'load' && <p className="note" role="status">Ұстаздың қазақ даусы жүктеліп жатыр: {tts.p}%. Бұл бір рет қана.</p>}{snd && tts.state === 'off' && ready && !status?.tts && <button className="ghost wide" onClick={() => kazakh.start()}>Ұстаздың даусын жүктеу (43 МБ, бір рет)</button>}{snd && tts.state === 'fail' && <p className="note">Бұл құрылғыда ұстаздың даусы қосылмады, жауап мәтінмен шығады.</p>}
+      {now?.lines && now.lines.length > 0 && <section className="told"><h2>{now.title}</h2>{now.near && <p className="note">Дәл осы сұрақтың жауабы конспектіде жоқ, ең жақын тақырыпты түсіндіріп тұрмын.</p>}<ol>{now.lines.map((x, i) => <li key={i} className={i === view.i ? 'now' : ''}><button onClick={() => { wake(); void dir.go(i); }}>{x}</button></li>)}</ol></section>}
+      {now && (now.whole || now.near) && (brainy ? <button className="primary wide" onClick={() => { wake(); void submit(`${now.q}. Толық, бірақ оңай тілмен, өмірден мысалмен түсіндір.`, { deep: true }); }}>Claude-дан тереңірек сұрау</button> : LIVE && <a className="primary wide cta" href={LIVE} target="_blank" rel="noreferrer">Тағы сұрағым бар: Claude мұғалімді ашу</a>)}
       {now?.check && view.phase === 'done' && <Check key={now.id} c={now.check} onShow={() => { const p = now.check?.part; if (p) { th.current?.look(p); th.current?.mark([{ part: p, label: library.models.find((m) => m.id === th.current?.model)?.parts.find((x) => x.id === p)?.name ?? '' }]); } }} say={(t) => void voice.prepare(t).then((k) => { voice.onEnd = () => th.current?.azu.hush(); voice.play(k, rate); th.current?.azu.voice({ text: k.text, seconds: k.ms / 1000, level: k.level, time: () => voice.time() }); })} />}
       {now?.bill && <p className="note">Бұл жауап: шамамен {money(now.bill.usd)}, бірінші сөзі {firstMs ? `${secs(firstMs)} секундта` : '…'}, толық жауабы {secs(now.bill.ms)} секундта келді.</p>}
       {now?.sources && <details className="srcs"><summary>Дереккөздер</summary><ul>{now.sources.map((s) => <li key={s.url}><a href={s.url} target="_blank" rel="noreferrer">{s.title}</a></li>)}</ul></details>}
+      <Syllabus onPick={(t) => { wake(); void teachTopic(t, t.official); }} />
       <div className="asks"><h2>Мынаны сұрап көріңіз</h2><div className="chips">{samples.map((x) => <button key={x.id} onClick={() => { wake(); show(x.question, x.answer, 'ready', { sources: x.sources }); }}>{x.question}<small>дайын жауап</small></button>)}{TRY.map((x) => <button key={x} onClick={() => { wake(); void submit(x, { deep }); }}>{x}</button>)}</div>
         <p className="note">{brainy ? (live === 'yes' ? 'Кез келген сұрақты қойыңыз: Claude жауап жазып, керек модельді өзі таңдайды не жаңасын құрады. Бірінші сұрақта рұқсат сұралады, жауап сіздің Claude аккаунтыңыздың лимитінен алынады.' : 'Кез келген сұрақты қойыңыз: Claude жауап жазып, 3D модельмен көрсетеді.') : live === 'load' ? 'Claude қосылып жатыр…' : <>Бұл бетте ұстаз конспект пен 3D кітапханадан жауап береді.{LIVE && <> Кез келген сұраққа жауап алу үшін <a href={LIVE} target="_blank" rel="noreferrer">Claude нұсқасын ашыңыз</a>.</>}</>}</p></div>
       <Shelf onPick={(m: ModelInfo) => { wake(); show(m.names.kk, { title: m.names.kk.slice(0, 120), sure: 'high', shots: tour(m) }, 'ready', {}, false); }} />
@@ -152,6 +159,11 @@ export function Teacher() {
       </details>
     </section>
   );
+}
+/** Силлабустың барлық сұрағы, пән бойынша. */
+function Syllabus({ onPick }: { onPick: (t: TopicRef) => void }) {
+  const { subject } = useStore(), [all, setAll] = useState(false), list = TOPICS.filter((t) => t.subject === subject);
+  return <section className="syl"><h2>Барлық сұрақ: {TOPICS.length}</h2><p className="note">Сұрақты бассаңыз, мұғалім толық, оңай тілмен түсіндіреді.</p><div className="chips" role="group" aria-label="Пән">{index.map((s) => <button key={s.id} aria-pressed={s.id === subject} onClick={() => { setState({ subject: s.id }); setAll(false); }}>{s.name}</button>)}</div><ol>{(all ? list : list.slice(0, 10)).map((t) => <li key={t.id}><button onClick={() => onPick(t)}>{t.official}</button></li>)}</ol>{!all && list.length > 10 && <button className="ghost wide" onClick={() => setAll(true)}>Қалған {list.length - 10} сұрақты көрсету</button>}</section>;
 }
 const TRY = ['Жүрек қалай соғады?', 'Кариес қалай пайда болады?', 'ДНҚ қалай көшіріледі?', 'Инсулин қалай әсер етеді?', 'Үшкіл жүйке қайда?', 'Иммундық жасуша вирусты қалай таниды?'];
 const toTopic = (id: string, tab: 'memo' | 'test') => { const s = index.find((x) => x.topics.some((t) => t.id === id)); if (!s) return; setState({ subject: s.id as SubjectId }); go(tab === 'memo' ? `memo/${id}/notes` : `test/${id}`); };
