@@ -1,7 +1,9 @@
 import { useSyncExternalStore } from 'react';
 import { ask, firstPath, saveRoute, type Slot } from './resume.ts';
+import { unpackAsk } from './host.ts';
 import { setState, type SubjectId } from './store.ts';
-const parse = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/').filter(Boolean);
+const parse = () => { const q = unpackAsk(location.hash.slice(1)); return q ? ['tutor', 'ask', q] : plain(); };
+const plain = () => decodeURIComponent(location.hash.replace(/^#\/?/, '')).split('/').filter(Boolean);
 // Мекенжайсыз ашылса, соңғы тұрған жер ашылады.
 if (!location.hash) { const p = firstPath(); if (p) history.replaceState(null, '', `#/${p}`); }
 let route = parse(); saveRoute(route.join('/') || 'today');

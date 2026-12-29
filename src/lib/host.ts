@@ -10,6 +10,12 @@ export async function saveFile(b: Blob, name: string): Promise<boolean> {
 /** Ұстаздың Claude миы бар нұсқасы. */
 export const LIVE = 'https://claude.ai/artifact/7EYG4XT728iTMXx7xCYT59';
 /** Claude мұғалімді осы сұрақпен ашу: ол жақта бірден жауап бере бастайды. */
-export const liveAsk = (q: string) => `${LIVE}#/tutor/ask/${encodeURIComponent(q.trim().slice(0, 500))}`;
+export const liveAsk = (q: string) => `${LIVE}#${packAsk(q)}`;
+// claude.ai бетке тек 128 таңбаға дейінгі, латын әрпі мен цифрдан тұратын белгіні өткізеді: әр әріпке бір таңба.
+const FROM = 'аәбвгғдеёжзийкқлмнңоөпрстуұүфхһцчшщъыіьэюя0123456789 ?,.-/%()', CODE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789_-', LATIN = 'абцдефгхижклмнопқрстувуксиз';
+export function packAsk(q: string): string {
+  let t = [...q.trim().toLowerCase().replace(/\s+/g, ' ')].map((c) => (/[a-z]/.test(c) ? LATIN[c.charCodeAt(0) - 97] : FROM.includes(c) ? c : ' ')).join('').replace(/ +/g, ' ').trim(); if (t.length > 124) t = t.slice(0, 124).replace(/ \S*$/, ''); return `ask-${[...t].map((c) => CODE[FROM.indexOf(c)]).join('')}`;
+}
+export const unpackAsk = (h: string): string | null => { const m = /^ask-([\w-]+)$/.exec(h); return m && m[1].length ? [...m[1]].map((c) => FROM[CODE.indexOf(c)] ?? ' ').join('') : null; };
 /** Сұрақты алмасу буферіне де саламыз: сілтемемен өтпей қалса, қойып жіберуге болады. */
 export const keepQuestion = (q: string) => { void navigator.clipboard?.writeText(q).catch(() => { }); };
