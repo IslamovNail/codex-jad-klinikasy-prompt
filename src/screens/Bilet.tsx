@@ -7,16 +7,17 @@ import { unlock } from '../lib/tutor.ts';
 import { drop, peek, rest, take, useKeep } from '../lib/resume.ts';
 import { go } from '../lib/router.ts';
 import { shuffle, type Grade } from '../lib/srs.ts';
-import { COMMON, mistakes, stepsOf, type Task } from '../lib/say.ts';
+import { ALT, ALT_WARN, EXTRA, QA_REST, QA_REST_NOTE, QAS } from '../lib/extra.ts';
+import { COMMON, EX, mistakes, QA, setName, stepsOf, type Task } from '../lib/say.ts';
 import { getState, grade, useStore } from '../lib/store.ts';
 import { Listen, Viva, VSLOT, type VivaRun } from './Viva.tsx';
 
 const SLOT = 'bilet:biomat', rid = (n: number) => `biomat-bilet-${n}`, byNo = (n: number) => BILETS.find((b) => b.n === n)!;
 interface Run { queue: number[]; pos: number; part: 1 | 2; low: boolean; bad: number[] }
 export function Bilet({ path }: { path: string[] }) {
-  const { recs } = useStore(), at = path[0] ?? '', tab = at === 'plan' || at === 'base' ? at : 'all', [run, setRun] = useState<Run | null>(() => take<Run>(SLOT)), old = peek<Run>(SLOT);
+  const { recs } = useStore(), at = path[0] ?? '', tab = at === 'plan' || at === 'base' || at === 'more' ? at : 'all', [run, setRun] = useState<Run | null>(() => take<Run>(SLOT)), old = peek<Run>(SLOT);
   const [oral, setOral] = useState<VivaRun | null>(() => take<VivaRun>(VSLOT)), oldOral = peek<VivaRun>(VSLOT), [hear, setHear] = useState<number | null>(null);
-  const say = (title: string, tasks: Task[]) => { unlock(); setOral({ title, tasks, i: 0, first: {} }); }, sayOne = (n: number) => say(n === COMMON ? 'Аспап, фантом, бес кезең' : `${n}-билет`, stepsOf(n).map((s) => ({ n, step: s.id })));
+  const say = (title: string, tasks: Task[]) => { unlock(); setOral({ title, tasks, i: 0, first: {} }); }, sayOne = (n: number) => say(setName(n), (n === QA ? shuffle(stepsOf(n)) : stepsOf(n)).map((s) => ({ n, step: s.id })));
   if (oral) return <Viva from={oral} key={oral.title + oral.tasks.length} onEnd={(keep) => { if (keep) rest(VSLOT); else drop(VSLOT); setOral(null); window.scrollTo(0, 0); }} onBook={(tasks) => { drop(VSLOT); say('Қателермен жұмыс', tasks); }} />;
   if (hear !== null) return <Listen n={hear} onEnd={() => setHear(null)} onSay={() => { const n = hear; setHear(null); sayOne(n); }} />;
   if (run) return <Drill from={run} onEnd={(keep) => { if (keep) rest(SLOT); else drop(SLOT); setRun(null); }} />;
@@ -26,8 +27,8 @@ export function Bilet({ path }: { path: string[] }) {
   return (
     <main>
       <Head title="15 билет" />
-      <Tabs label="Бөлім" value={tab} onChange={(v) => go(v === 'all' ? 'bilet' : `bilet/${v}`)} options={[['all', 'Билеттер'], ['plan', 'Жаттау әдісі'], ['base', 'Аспап пен класс']]} />
-      {tab === 'base' ? <><button className="primary huge" onClick={() => sayOne(COMMON)}>Мұғалімге айтып беру</button><button className="ghost wide" onClick={() => { unlock(); setHear(COMMON); }}>Мұғалім оқып берсін, тыңдаймын</button><Base /></> : tab === 'plan' ? <Method /> : <>
+      <Tabs label="Бөлім" value={tab} onChange={(v) => go(v === 'all' ? 'bilet' : `bilet/${v}`)} options={[['all', 'Билеттер'], ['more', 'Сұрақ-жауап'], ['base', 'Аспап'], ['plan', 'Әдіс']]} />
+      {tab === 'base' ? <><button className="primary huge" onClick={() => sayOne(COMMON)}>Мұғалімге айтып беру</button><button className="ghost wide" onClick={() => { unlock(); setHear(COMMON); }}>Мұғалім оқып берсін, тыңдаймын</button><Base /></> : tab === 'more' ? <More say={sayOne} hear={(n) => { unlock(); setHear(n); }} /> : tab === 'plan' ? <Method /> : <>
         <p>Биоматериалдар, практикалық емтихан. Сіз айтасыз, мұғалім тыңдайды, жазып отырады, қатеңізді тауып айтады.</p>
         {oldOral && <Again title={`Ауызша жауап аяқталмаған: ${oldOral.title}`} note={`${oldOral.i + 1}/${oldOral.tasks.length} сұрақ`} onGo={() => { unlock(); setOral(oldOral); }} />}
         <button className="primary huge" onClick={() => sayOne(shuffle(all.filter((n) => !recs[rid(n)]?.ok).length ? all.filter((n) => !recs[rid(n)]?.ok) : all)[0])}>Мұғалім билет сұрасын</button>
@@ -59,8 +60,9 @@ function First({ b }: { b: B }) {
 }
 function Second({ m }: { m: Material }) {
   const n = BILETS.find((b) => b.mat === m.id)!.n;
-  return <><h2>2-сұрақ: {m.name}</h2><PackArt id={m.id} />{n <= 6 && m.id !== 'dentin' && <p className="warn">Сұрақта «уақытша пломбаны араластыру» деген сөз де бар. Алдымен суреттегі материалды айтыңыз. Уақытша пломбаны бөлек сұраса, 5-билеттегі дентин-порошок техникасын көрсетіңіз.</p>}<p><b>Топ.</b> {m.group} {m.about}</p><p><b>Құрам.</b></p><List a={m.make} /><p><b>Қасиет, жақсысы.</b></p><List a={m.plus} /><p><b>Қасиет, жаманы.</b></p><List a={m.minus} /><p><b>Көрсеткіш.</b></p><List a={m.use} /><p><b>Қолданбаймын.</b> {m.no}</p>{m.how && <p><b>Әсер ету механизмі.</b> {m.how}</p>}<p><b>Техника.</b></p><List a={m.steps} n /><div className="mnemo"><b>Есте сақтау</b><span>{m.hook}</span></div></>;
+  return <><h2>2-сұрақ: {m.name}</h2><PackArt id={m.id} />{n <= 6 && m.id !== 'dentin' && <p className="warn">Сұрақта «уақытша пломбаны араластыру» деген сөз де бар. Алдымен суреттегі материалды айтыңыз. Уақытша пломбаны бөлек сұраса, 5-билеттегі дентин-порошок техникасын көрсетіңіз.</p>}<p><b>Топ.</b> {m.group} {m.about}</p><p><b>Құрам.</b></p><List a={m.make} /><p><b>Қасиет, жақсысы.</b></p><List a={m.plus} /><p><b>Қасиет, жаманы.</b></p><List a={m.minus} /><p><b>Көрсеткіш.</b></p><List a={m.use} /><p><b>Қолданбаймын.</b> {m.no}</p>{m.how && <p><b>Әсер ету механизмі.</b> {m.how}</p>}<p><b>Техника.</b></p><List a={m.steps} n /><div className="mnemo"><b>Есте сақтау</b><span>{m.hook}</span></div><h3>Сіздің файлдан қосымша</h3>{ALT_WARN[m.id] && <p className="warn">{ALT_WARN[m.id]}</p>}<List a={ALT[m.id]} /><p className="note">Саны жоғарыдағыдан бөлек болса, мұғалім екеуін де дұрыс деп қабылдайды.</p></>;
 }
+const More = ({ say, hear }: { say: (n: number) => void; hear: (n: number) => void }) => <article className="notes"><h2>{QAS.length} сұрақ-жауап</h2><p>Файлыңыздағы 40 сұрақтан қайталанғаны біріктірілді. Кілт даулы болса, астында жазылған.</p><button className="primary huge" onClick={() => say(QA)}>Мұғалім сұрасын</button><button className="ghost wide" onClick={() => hear(QA)}>Мұғалім оқып берсін, тыңдаймын</button>{QAS.map((x) => <div className="pair" key={x.q}><b>{x.q}</b><p>{x.a}.</p>{x.note && <p className="note">{x.note}</p>}</div>)}<h3>Сұрағы толық емес жолдар</h3><p className="note">{QA_REST_NOTE}</p><dl className="nums">{QA_REST.map(([a, t]) => <div key={a}><dt>{a}</dt><dd>{t}</dd></div>)}</dl><h2>Қосымша материалдар</h2>{EXTRA.map((e, i) => <details key={e.id}><summary>{e.name}: {e.group}</summary>{e.warn && <p className="warn">{e.warn}</p>}<p><b>Құрам.</b></p><List a={e.make} /><p><b>Жақсысы.</b></p><List a={e.plus} /><p><b>Жаманы.</b></p><List a={e.minus} /><p><b>Қолданылуы.</b></p><List a={e.use} /><div className="row"><button className="primary" onClick={() => say(EX + i)}>Айтып беру</button><button className="ghost" onClick={() => hear(EX + i)}>Тыңдау</button></div></details>)}<p className="note">Эндовит туралы файлдағы мәтін «болуы мүмкін» деп жазылған, нақты құрамы расталмады, сондықтан қосылмады.</p></article>;
 const Base = () => <article className="notes"><h2>Аспаптар</h2><p>Аспапты емтиханда қолыңызға береді. Реті: атауы, бөліктері, қызметі, қалай ұстаймын.</p>{TOOLS.map(([a, t, w]) => <div className="pair" key={a}><b>{a}</b><p>{t}.</p><p>Қызметі: {w[0].toLowerCase() + w.slice(1)}.</p></div>)}<h2>Фантомда жұмыс</h2><List a={PHANTOM} n /><h2>Егеудің бес кезеңі</h2><Stages />{KLASS.map((k) => <section key={k.id}><h2>{k.name}</h2><KlassBody k={k} /></section>)}<p className="note">Уақыт пен пропорция – оқуға арналған үлгі сандар. Кафедра не нұсқаулық басқа сан берсе, соны айтыңыз.</p></article>;
 function Drill({ from, onEnd }: { from: Run; onEnd: (keep: boolean) => void }) {
   const [r, set] = useState(from), [open, setOpen] = useState(false), b = byNo(r.queue[r.pos]);

@@ -3,8 +3,9 @@ import { useEffect, useRef, useState } from 'react';
 import { PackArt, ToothArt } from '../components/BiletArt.tsx';
 import { Head } from '../components/ui.tsx';
 import { BILETS } from '../lib/bilet.ts';
+import { QAS } from '../lib/extra.ts';
 import type { Verdict } from '../lib/check.ts';
-import { best, claudePrompt, COMMON, joinHeard, judge, klassLine, missing, pointKey, readClaude, stepOf, stepsOf, TELL, type Result, type Task } from '../lib/say.ts';
+import { best, claudePrompt, COMMON, joinHeard, judge, klassLine, missing, pointKey, setName, QA, readClaude, stepOf, stepsOf, TELL, type Result, type Task } from '../lib/say.ts';
 import { useKeep } from '../lib/resume.ts';
 import { getState, grade } from '../lib/store.ts';
 import { chime, hush, sound, talk, unlock } from '../lib/tutor.ts';
@@ -61,7 +62,7 @@ export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boo
   const next = () => { azu.stop(); job.current++; const i = r.i + 1; setR({ ...r, i }); if (i < r.tasks.length) { ask(r.tasks[i]); return; } finish(); };
   const finish = () => {
     // Бүтін билет сұралса, тізімдегі белгісі де жаңарады
-    for (const n of new Set(r.tasks.map((t) => t.n))) { const all = n === COMMON ? [] : stepsOf(n).flatMap((s) => s.points.map((p) => pointKey(n, p.id))); if (all.length && all.every((k) => k in r.first)) grade(`biomat-bilet-${n}`, all.filter((k) => r.first[k]).length / all.length >= .7 ? 'knew' : 'forgot'); }
+    for (const n of new Set(r.tasks.map((t) => t.n))) { const all = n === COMMON || n > 99 ? [] : stepsOf(n).flatMap((s) => s.points.map((p) => pointKey(n, p.id))); if (all.length && all.every((k) => k in r.first)) grade(`biomat-bilet-${n}`, all.filter((k) => r.first[k]).length / all.length >= .7 ? 'knew' : 'forgot'); }
     setRes(null); azu.say([TELL.end], { act: 'bye', then: 'idle' });
   };
   const own = (id: string) => { if (!res || !task) return; const k = pointKey(task.n, id); setRes({ ...res, marks: { ...res.marks, [id]: 'said' }, wrong: res.wrong.filter((w) => w.id !== id) }); if (tries === 1) { grade(k, 'knew'); setR({ ...r, first: { ...r.first, [k]: true } }); } };
@@ -72,7 +73,7 @@ export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boo
   return (
     <main className="tutor oral">
       <Head title={r.title}><button className="ghost snd" aria-pressed={snd} onClick={() => { sound.set(!snd); setSnd(!snd); }}>{snd ? 'Дыбыс қосулы' : 'Дыбыссыз'}</button><button className="ghost snd" onClick={() => leave(!over && phase !== 'intro')}>Шығу</button></Head>
-      <section className="board" aria-label="Тақта">{over ? <><small>Нәтиже</small><h2>{good} / {total} ой бірінші реттен айтылды</h2><p>{left.length ? `Қате дәптеріне ${total - good} ой жазылды.` : 'Қате жоқ.'}</p></> : <><small>{r.i + 1}/{r.tasks.length}{task.n !== COMMON && r.title === 'Қателермен жұмыс' ? `, ${task.n}-билет` : ''}, {step!.title}</small><h2>{step!.ask}</h2>{task.only && <p>Осы жолы тек {step!.points.length} ой керек.</p>}</>}</section>
+      <section className="board" aria-label="Тақта">{over ? <><small>Нәтиже</small><h2>{good} / {total} ой бірінші реттен айтылды</h2><p>{left.length ? `Қате дәптеріне ${total - good} ой жазылды.` : 'Қате жоқ.'}</p></> : <><small>{r.i + 1}/{r.tasks.length}{r.title === 'Қателермен жұмыс' ? `, ${setName(task.n)}` : ''}, {step!.title}</small><h2>{step!.ask}</h2>{task.only && <p>Осы жолы тек {step!.points.length} ой керек.</p>}</>}</section>
       <div className="stage">
         {azu.ready === 'flat' ? <img src={`${import.meta.env.BASE_URL}models/azu.webp`} alt="Азу ұстаз" style={{ objectPosition: 'right' }} /> : <canvas ref={azu.cv} aria-label="Азу ұстаз" />}
         {azu.ready === 'load' && <div className="v3-load" role="status"><b>{azu.pct}%</b><progress max={100} value={azu.pct} /><span>Ұстаз келе жатыр</span></div>}
@@ -93,6 +94,7 @@ export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boo
           {res.wrong.length > 0 && <><h2>Қатең</h2>{res.wrong.map((w, i) => <p className="bad" key={i}>Сен айттың: <s>{w.said}</s><b>Дұрысы: {w.right}</b></p>)}</>}
           <h2>{miss.length ? `Айтылмағаны: ${miss.length}` : 'Бәрі айтылды'}</h2>
           <ul className="marks">{step.points.map((p) => { const v = res.marks[p.id]; return <li key={p.id} className={v}><i aria-hidden="true">{WORD[v][0]}</i><span>{p.t}<span className="sr"> – {WORD[v][1]}</span></span>{v !== 'said' && <button className="ghost" onClick={() => own(p.id)}>Айттым</button>}</li>; })}</ul>
+          {task.n === QA && QAS[Number(step.id.slice(2))].note && <p className="warn">{QAS[Number(step.id.slice(2))].note}</p>}
           {(miss.length > 0 || res.wrong.length > 0) && tries < MAX && <button className="primary wide" onClick={again}>Қатемді түзетіп, қайта айтамын</button>}<button className={(miss.length || res.wrong.length) && tries < MAX ? 'ghost wide' : 'primary wide'} onClick={next}>{r.i + 1 < r.tasks.length ? 'Келесі сұрақ' : 'Аяқтау'}</button>
           <blockquote className="heard"><small>Айтқаның:</small><br />{res.said}</blockquote><p className="note">{res.by === 'claude' ? 'Жауабыңды Claude тексерді.' : 'Жауап түйін сөздер мен сандар бойынша салыстырылды. Дұрыс айтсаң да танылмаса, «Айттым» дегенді бас.'}</p>
         </>}
@@ -109,5 +111,5 @@ export function Listen({ n, onEnd, onSay }: { n: number; onEnd: () => void; onSa
   const stop = () => { run.current++; hush(); setOn(false); };
   useEffect(() => { play(0); return () => { run.current++; hush(); }; }, []); // eslint-disable-line react-hooks/exhaustive-deps
   let i = -1; const row = (t: string, big?: boolean) => { const k = ++i; return <li key={k}><button ref={(e) => { refs.current[k] = e; }} className={at === k && on ? 'now' : ''} aria-current={at === k && on ? 'true' : undefined} onClick={() => play(k)}>{big ? <b>{t}</b> : t}</button></li>; };
-  return <main><Head title={n === COMMON ? 'Тыңдап жаттау' : `${n}-билет, тыңдап жаттау`} /><div className="listenbar row"><button className="primary" onClick={() => (on ? stop() : play(at))}>{on ? 'Тоқтату' : 'Оқы'}</button><button className="ghost" onClick={() => { stop(); onEnd(); }}>Артқа</button></div>{fail && <p className="warn">Дыбыс ойналмады. Дыбыс қосулы екенін тексеріп, «Оқы» батырмасын басыңыз.</p>}<p className="note">Бірге ілесіп айтыңыз. Жолды басса, сол жерден оқиды.</p>{steps.map((s) => <section key={s.id}>{b && (s.id === 'klass' ? <ToothArt n={n} /> : s.id === 'group' ? <PackArt id={b.mat} /> : null)}<ul className="readout">{row(s.ask, true)}{s.points.map((p) => row(p.t))}</ul></section>)}<button className="primary wide" onClick={() => { stop(); onSay(); }}>Енді өзім айтып беремін</button></main>;
+  return <main><Head title={`${setName(n)}: тыңдап жаттау`} /><div className="listenbar row"><button className="primary" onClick={() => (on ? stop() : play(at))}>{on ? 'Тоқтату' : 'Оқы'}</button><button className="ghost" onClick={() => { stop(); onEnd(); }}>Артқа</button></div>{fail && <p className="warn">Дыбыс ойналмады. Дыбыс қосулы екенін тексеріп, «Оқы» батырмасын басыңыз.</p>}<p className="note">Бірге ілесіп айтыңыз. Жолды басса, сол жерден оқиды.</p>{steps.map((s) => <section key={s.id}>{b && (s.id === 'klass' ? <ToothArt n={n} /> : s.id === 'group' ? <PackArt id={b.mat} /> : null)}<ul className="readout">{row(s.ask, true)}{s.points.map((p) => row(p.t))}</ul></section>)}<button className="primary wide" onClick={() => { stop(); onSay(); }}>Енді өзім айтып беремін</button></main>;
 }

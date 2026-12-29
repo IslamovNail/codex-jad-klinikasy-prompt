@@ -26,3 +26,9 @@ test('микрофон ашылмаса, жазып жауап береді; т�
   await page.getByRole('button', { name: 'Шығу' }).click(); await page.goto(`${U}#/bilet/1`); await page.getByRole('button', { name: /тыңдаймын/ }).click(); await expect(page.locator('.readout .now')).toHaveCount(1); await expect(page.locator('.readout button').nth(1)).toHaveClass('now', { timeout: 20_000 }); await page.getByRole('button', { name: 'Тоқтату' }).click(); await expect(page.locator('.readout .now')).toHaveCount(0);
   await page.locator('.bzoom').first().click(); await expect(page.locator('dialog[open] img')).toBeVisible();
 });
+test('сұрақ-жауап: ұстаз сұрайды, даулы кілт түсіндіріледі, қосымша материал ашылады', async ({ page }) => {
+  await page.addInitScript(fake); await page.goto(`${U}#/bilet`); await page.getByRole('tab', { name: 'Сұрақ-жауап' }).or(page.getByRole('button', { name: 'Сұрақ-жауап' })).first().click(); await expect(page.getByRole('heading', { name: '30 сұрақ-жауап' })).toBeVisible(); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
+  await page.getByText('Уницем: Мырыш-фосфат').click(); await expect(page.getByText('Файлдарда үш түрлі жазылған')).toBeVisible(); await page.getByRole('button', { name: 'Мұғалім сұрасын' }).click(); await page.getByRole('button', { name: 'Дайынмын, сұра' }).click(); await listening(page);
+  await say(page, 'білмеймін'); await page.getByRole('button', { name: 'Айтып болдым, тексер' }).click(); await expect(page.getByRole('heading', { name: 'Айтылмағаны: 1' })).toBeVisible();
+  await page.goto(`${U}#/bilet/11`); await page.getByRole('button', { name: 'Шығу' }).click().catch(() => {}); await page.goto(`${U}#/bilet/11`); await expect(page.getByText('Сіздің файлдан қосымша')).toBeVisible(); await expect(page.getByText('2 тамшы сұйық, 2 қасық ұнтақ')).toBeVisible();
+});

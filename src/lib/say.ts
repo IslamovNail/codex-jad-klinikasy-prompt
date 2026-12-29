@@ -1,5 +1,6 @@
 /** Мұғалімге ауызша жауап: сұрақтар, айтылған ойды табу, қатені табу. Бәрі осы құрылғыда есептеледі. */
 import { BILETS, KLASS, MATS, PHANTOM, STAGES, TOOLS, klassOf, matOf } from './bilet.ts';
+import { ALT, EXTRA, QAS } from './extra.ts';
 import { normalize, phraseHit, type Verdict } from './check.ts';
 import type { Rec } from './srs.ts';
 
@@ -10,7 +11,10 @@ export interface Wrong { said: string; right: string; id?: string }
 export interface Result { marks: Record<string, Verdict>; wrong: Wrong[] }
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1), dot = (s: string) => (/[.!?»]$/.test(s) ? s : `${s}.`);
-export const COMMON = 0;
+export const COMMON = 0, QA = 200, EX = 100;
+/** Ауызша сұралатын барлық жинақ. */
+export const SETS = [COMMON, ...BILETS.map((b) => b.n), ...EXTRA.map((_, i) => EX + i), QA];
+export const setName = (n: number) => (n === COMMON ? 'Аспап, фантом, бес кезең' : n === QA ? 'Сұрақ-жауап' : n >= EX ? EXTRA[n - EX].name : `${n}-билет`);
 export const ASK = {
   klass: 'Суретке қара. Бұл қай класс, неге олай, қиындығы неде?', prep: 'Осы кластың қуысын қалай егейсің? Ерекшеліктерін айт.', group: 'Мынау қандай материал? Атын, тобын, қалай қататынын айт.', make: 'Құрамын айт.', plus: 'Қасиеттерін айт: жақсысы мен жаманы.', use: 'Қайда қолданасың, қайда қолданбайсың?', tech: 'Енді техникасын ретімен айт.', how: 'Әсер ету механизмін түсіндір.',
   stages: 'Қуысты егеп тазалаудың бес кезеңін ретімен айт.', phantom: 'Фантомда қалай жұмыс істейтініңді айт.',
@@ -25,6 +29,8 @@ export function stepsOf(n: number): Step[] {
   if (n === COMMON) return [
     { id: 'stages', title: 'Егеудің бес кезеңі', ask: ASK.stages, pic: null, points: pts('stages', STAGES.map(([a, t]) => `${a}: ${t}`)) }, { id: 'phantom', title: 'Фантомда жұмыс', ask: ASK.phantom, pic: null, points: pts('phantom', PHANTOM) },
     ...TOOLS.map(([a, d, u], i): Step => ({ id: `tool${i}`, title: a, ask: toolAsk(a), pic: null, points: pts(`tool${i}`, [d, u]) }))];
+  if (n === QA) return QAS.map((x, i) => ({ id: `qa${i}`, title: 'Сұрақ-жауап', ask: x.q, pic: null, points: pts(`qa${i}`, [x.a]) }));
+  if (n >= EX) { const e = EXTRA[n - EX]; return [{ id: 'group', title: e.name, ask: `${e.name}. Бұл не, қай топқа жатады?`, pic: null, points: pts('group', [e.group]) }, { id: 'make', title: e.name, ask: ASK.make, pic: null, points: pts('make', e.make) }, { id: 'plus', title: e.name, ask: ASK.plus, pic: null, points: pts('plus', [...e.plus, ...e.minus]) }, { id: 'use', title: e.name, ask: ASK.use, pic: null, points: pts('use', e.use) }]; }
   const b = BILETS.find((x) => x.n === n)!, k = klassOf(b.klass), m = matOf(b.mat), [name, ...kind] = m.name.split(' – ');
   return [
     { id: 'klass', title: 'Класы', ask: ASK.klass, pic: 'tooth', points: pts('klass', [`Бұл – ${k.name}`, b.why, k.hard]) }, { id: 'prep', title: 'Егеу ерекшелігі', ask: ASK.prep, pic: 'tooth', points: pts('prep', k.points) },
@@ -35,12 +41,12 @@ export function stepsOf(n: number): Step[] {
 }
 export const stepOf = (t: Task): Step => { const s = stepsOf(t.n).find((x) => x.id === t.step)!; return t.only ? { ...s, points: s.points.filter((p) => t.only!.includes(p.id)) } : s; };
 /** Мұғалім айтатын барлық сөйлем: дауысы алдын ала жазылады. */
-export const sayLines = (): string[] => [...new Set([...Object.values(ASK), ...Object.values(TELL), ...KLASS.map((k) => klassLine(k.id)), ...[COMMON, ...BILETS.map((b) => b.n)].flatMap((n) => stepsOf(n).flatMap((s) => [s.ask, ...s.points.map((p) => p.t)]))])];
+export const sayLines = (): string[] => [...new Set([...Object.values(ASK), ...Object.values(TELL), ...KLASS.map((k) => klassLine(k.id)), ...SETS.flatMap((n) => stepsOf(n).flatMap((s) => [s.ask, ...s.points.map((p) => p.t)]))])];
 
 // ── Қате дәптері ──
 export const pointKey = (n: number, id: string) => `biomat-say-${n}-${id}`;
 export function mistakes(recs: Record<string, Rec>): Task[] {
-  const out: Task[] = []; for (const n of [COMMON, ...BILETS.map((b) => b.n)]) for (const s of stepsOf(n)) { const only = s.points.filter((p) => recs[pointKey(n, p.id)]?.ok === false).map((p) => p.id); if (only.length) out.push({ n, step: s.id, only }); } return out;
+  const out: Task[] = []; for (const n of SETS) for (const s of stepsOf(n)) { const only = s.points.filter((p) => recs[pointKey(n, p.id)]?.ok === false).map((p) => p.id); if (only.length) out.push({ n, step: s.id, only }); } return out;
 }
 
 // ── Сөзді салыстыру ──
@@ -55,7 +61,7 @@ const STOP = new Set('және мен пен бен да де та те не е�
 /** Студент айтуы мүмкін басқа атаулар: ғылыми, орысша, қысқарған. */
 const SAME: [RegExp, string[]][] = [
   [/^толтырғыш/, ['наполнитель', 'филлер']], [/^жарық/, ['свет', 'шам', 'фото']], [/^шам/, ['лампа', 'жарық']], [/^қышқыл/, ['кислота', 'кислотный']], [/^оқшаула/, ['изоляция', 'изоляциялаймын', 'коффердам']], [/^мырыш/, ['цинк', 'цинковый']], [/^фосфор|^фосфат/, ['фосфор', 'фосфат', 'фосфорный']], [/^эмаль/, ['кіреуке']], [/^ұлпа/, ['пульпа']], [/^тісжегі/, ['кариес']], [/^қызылиек/, ['десна']], [/^төсем/, ['прокладка', 'подкладка', 'лайнер']], [/^беріктік|^берік/, ['мықты', 'прочный', 'беріктігі']], [/^уақытша/, ['временный', 'временная']], [/^тұрақты/, ['постоянный', 'постоянная']], [/^сауыт/, ['коронка']], [/^көпір/, ['мост']], [/^азу/, ['моляр']], [/^моляр/, ['азу']], [/^күрек/, ['резец']], [/^сүйір/, ['клык']], [/^шайнау/, ['окклюзия', 'жевательный', 'окклюзиялық']], [/^жанас/, ['контакт', 'аппроксималь', 'проксималь']], [/^қуыс/, ['полость', 'кавитет']], [/^жабыс|^байланыс/, ['адгезия', 'жабысады', 'байланысады']], [/^илей|^иле/, ['араластырамын', 'замес', 'илеу']], [/^жылтырат/, ['полировка', 'полирлеймін']], [/^шпатель/, ['шпатель']], [/^шыны/, ['стекло', 'стеклоиономер', 'сиц', 'шиц']], [/^иономер/, ['иономер', 'сиц', 'шиц']], [/^шиц/, ['стеклоиономер', 'сиц', 'шыны иономер']], [/^ұнтақ/, ['порошок']], [/^сұйық/, ['жидкость']], [/^реңк/, ['оттенок', 'түс']], [/^отыр/, ['усадка', 'шөгеді', 'шөгу']], [/^ыстық|^жылу/, ['тепло', 'жылу']], [/^морт/, ['хрупкий', 'сынғыш']], [/^шаямын|^шайып|^шайма/, ['жуамын', 'жуып', 'шайу', 'промыть']], [/^кептір|^құрғат/, ['сушить', 'кептіру', 'құрғату']], [/^түтік/, ['канал', 'түтікше']], [/^мойын|^мойн/, ['шейка', 'пришеечный']], [/^төмпешік/, ['бугор', 'бүртік']], [/^фиссура/, ['сай', 'жүлге']],
-  [/^adhesor/, ['адхезор', 'адезор']], [/^alpha/, ['альфа']], [/^dent$/, ['дент']], [/^filtek/, ['филтек', 'фильтек']], [/^z550/, ['550', 'зет 550', 'з 550']], [/^ketac/, ['кетак', 'кетас']], [/^molar/, ['моляр', 'молар']], [/^easymix/, ['изимикс', 'изи микс']], [/^life/, ['лайф']], [/^kerr/, ['керр', 'кер']], [/^temp/, ['темп', 'темпит']], [/^single/, ['сингл']], [/^bond/, ['бонд']], [/^adper/, ['адпер']], [/^megafill/, ['мегафил', 'мегафилл']], [/^flow/, ['флоу']], [/^evicrol/, ['эвикрол']], [/^charisma/, ['харизма', 'каризма']], [/^ppf/, ['ппф']], [/^megacem/, ['мегацем', 'мегасем']], [/^aqua/, ['аква']], [/^set$/, ['сет']], [/^ultimate/, ['ультимейт', 'алтимейт', 'ультимат']], [/^vitremer/, ['витремер', 'витример']], [/^bis/, ['бис']], [/^gma/, ['гма', 'джиэмэй']], [/^udma/, ['удма']], [/^tegdma/, ['тегдма', 'тэгдма']], [/^ema$/, ['ема', 'эма']], [/^hema/, ['хема', 'гема']], [/^etchant/, ['этчант', 'өңдеуіш']], [/^composite/, ['композит']], [/^self|^cure/, ['селф', 'кюр', 'өздігінен']], [/^base/, ['база', 'негіз', 'бейс']], [/^cat/, ['катализатор']], [/^камфорохинон/, ['камфор', 'фотоинициатор']], [/^фотобастаушы/, ['фотоинициатор', 'инициатор', 'бастаушы']], [/^силан/, ['силан', 'селан']],
+  [/^adhesor/, ['адхезор', 'адезор']], [/^alpha/, ['альфа']], [/^dent$/, ['дент']], [/^filtek/, ['филтек', 'фильтек']], [/^z550/, ['550', 'зет 550', 'з 550']], [/^ketac/, ['кетак', 'кетас']], [/^molar/, ['моляр', 'молар']], [/^easymix/, ['изимикс', 'изи микс']], [/^life/, ['лайф']], [/^kerr/, ['керр', 'кер']], [/^temp/, ['темп', 'темпит']], [/^single/, ['сингл']], [/^bond/, ['бонд']], [/^adper/, ['адпер']], [/^megafill/, ['мегафил', 'мегафилл']], [/^flow/, ['флоу']], [/^evicrol/, ['эвикрол']], [/^charisma/, ['харизма', 'каризма']], [/^ppf/, ['ппф']], [/^megacem/, ['мегацем', 'мегасем']], [/^aqua/, ['аква']], [/^set$/, ['сет']], [/^ultimate/, ['ультимейт', 'алтимейт', 'ультимат']], [/^vitremer/, ['витремер', 'витример']], [/^tofflemire/, ['тоффлемайр', 'тофлемайр', 'тофлмайер', 'тоффлемир']], [/^pulpomyxin/, ['пульпомиксин']], [/^ionosit/, ['ионосит', 'ионозит']], [/^ionosil/, ['ионосил', 'ионозил']], [/^aquacem/, ['аквацем', 'аквасем', 'аква цем']], [/^cavitan/, ['кавитан']], [/^vitrebond/, ['витребонд']], [/^z250/, ['250', 'зет 250']], [/^blue/, ['блю', 'көк']], [/^темпо/, ['tempo']], [/^кондициялау|^кондициялаға/, ['кондиционер', 'травление', 'өңдеу', 'қышқылмен']], [/^силикофосфат/, ['силикофосфатный', 'силидонт']], [/^майлы/, ['смир', 'smear']], [/^bis/, ['бис']], [/^gma/, ['гма', 'джиэмэй']], [/^udma/, ['удма']], [/^tegdma/, ['тегдма', 'тэгдма']], [/^ema$/, ['ема', 'эма']], [/^hema/, ['хема', 'гема']], [/^etchant/, ['этчант', 'өңдеуіш']], [/^composite/, ['композит']], [/^self|^cure/, ['селф', 'кюр', 'өздігінен']], [/^base/, ['база', 'негіз', 'бейс']], [/^cat/, ['катализатор']], [/^камфорохинон/, ['камфор', 'фотоинициатор']], [/^фотобастаушы/, ['фотоинициатор', 'инициатор', 'бастаушы']], [/^силан/, ['силан', 'селан']],
 ];
 const UNITS: [RegExp, string][] = [[/^(с|сек|секунд\S*)$/, 'с'], [/^(мин|минут\S*)$/, 'мин'], [/^(мм|миллиметр\S*)$/, 'мм'], [/^(нм|нанометр\S*)$/, 'нм'], [/^(пайыз\S*|процент\S*)$/, 'пайыз'], [/^(градус\S*)$/, 'градус'], [/^(күн\S*)$/, 'күн'], [/^(сағат\S*)$/, 'сағат']];
 const unitOf = (w = '') => UNITS.find(([r]) => r.test(w))?.[1];
@@ -79,7 +85,7 @@ const NAMES: [string, RegExp][] = [['adhesor', /^адх?езор/], ['alpha', /^
 /** Айтылған мәтінді сұрақтың ойларымен салыстырады. */
 export function judge(task: Task, said: string): Result {
   const s = stepOf(task), marks: Record<string, Verdict> = {}, wrong: Wrong[] = [], b = BILETS.find((x) => x.n === task.n), tokens = digits(said).split(' ');
-  for (const p of s.points) { const v = share(core(p), said); marks[p.id] = v >= need(core(p)) ? 'said' : v >= SOME ? 'partial' : 'missing'; }
+  for (const p of s.points) { const or = task.n === QA ? QAS[Number(task.step.slice(2))].or : undefined, v = Math.max(share(core(p), said), or ? share(or, said) : 0); marks[p.id] = v >= need(core(p)) ? 'said' : v >= SOME ? 'partial' : 'missing'; }
   if (task.step === 'klass' && b) {
     const got = classesIn(said), right = +b.klass, bad = got.filter((n) => n !== right), p = s.points.find((x) => x.id === 'klass-0'); if (p) marks[p.id] = got.includes(right) ? 'said' : 'missing';
     if (bad.length && !got.includes(right)) wrong.push({ said: `${bad[0]}-класс`, right: `Бұл – ${klassOf(b.klass).name}: ${b.why}.`, ...(p ? { id: p.id } : {}) });
@@ -90,7 +96,7 @@ export function judge(task: Task, said: string): Result {
     if (p) for (const [has, bad, label] of RIVAL) if (has.test(m.group) && !m.group.toLowerCase().split(/[^\p{L}]+/u).some((w) => bad.test(w)) && !m.about.toLowerCase().split(/[^\p{L}]+/u).some((w) => bad.test(w)) && tokens.some((t, i) => bad.test(t) && !tokens.slice(i + 1, i + 4).some((x) => NEG.test(x)))) { wrong.push({ said: label, right: m.group, id: p.id }); marks[p.id] = 'missing'; }
   }
   // сандар: сол өлшеммен дұрыс жауапта жоқ сан айтылса – қате
-  const mine = s.points.map((p) => ({ p, n: numbers(p.t) })), all = numbers(stepOf({ n: task.n, step: task.step }).points.map((p) => p.t).join(' . '));
+  const mine = s.points.map((p) => ({ p, n: numbers(p.t) })), all = numbers(stepOf({ n: task.n, step: task.step }).points.map((p) => p.t).join(' . ')).concat(b ? numbers(ALT[b.mat].join(' . ')) : []);
   for (const x of numbers(said)) { const same = all.filter((y) => y.u === x.u); if (!same.length || same.some((y) => x.lo >= y.lo * .99 && x.hi <= y.hi * 1.01)) continue; const c = mine.filter((q) => q.n.some((y) => y.u === x.u)).sort((a, z) => share(z.p.t, x.near) - share(a.p.t, x.near))[0]; if (!c || share(c.p.t, x.near) < .12) continue; if (!wrong.some((w) => w.id === c.p.id)) wrong.push({ said: `${x.lo === x.hi ? '' : `${x.lo}–`}${x.hi} ${x.u}`.replace('.', ','), right: c.p.t, id: c.p.id }); marks[c.p.id] = 'partial'; }
   return { marks, wrong };
 }
