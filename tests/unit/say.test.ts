@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BILETS } from '../../src/lib/bilet.ts';
-import { best, classesIn, digits, joinHeard, judge, mistakes, numbers, pointKey, QA, readClaude, SETS, stepOf, stepsOf } from '../../src/lib/say.ts';
+import { best, classesIn, enough, digits, joinHeard, judge, mistakes, numbers, pointKey, QA, readClaude, SETS, stepOf, stepsOf } from '../../src/lib/say.ts';
 import { QAS } from '../../src/lib/extra.ts';
 import { existsSync } from 'node:fs';
 
@@ -21,5 +21,6 @@ describe('айтылған жауапты тексеру', () => {
   it('телефон ұзартып қайталаған сөйлемді екі рет жазбайды', () => { expect(['бұл', 'бұл бірінші', 'бұл бірінші класс', 'азу тіс'].reduce(joinHeard, [] as string[])).toEqual(['бұл бірінші класс', 'азу тіс']); });
   it('қате дәптері жазбалардан құралады', () => { const rec = (ok: boolean) => ({ ok, at: 1, box: 1, due: 1 }) as never; expect(mistakes({ [pointKey(3, 'make-1')]: rec(false), [pointKey(3, 'make-0')]: rec(true) })).toEqual([{ n: 3, step: 'make', only: ['make-1'] }]); });
   it('Claude жауабының пішінін тексереді', () => { const s = stepsOf(1).find((x) => x.id === 'make')!; expect(readClaude(s, 'міне {"points":["said","missing"],"wrong":[{"said":"а","right":"б","n":2}]}')).toEqual({ marks: { 'make-0': 'said', 'make-1': 'missing' }, wrong: [{ said: 'а', right: 'б', id: 'make-1' }] }); expect(readClaude(s, '{"points":["said"]}')).toBeNull(); expect(readClaude(s, 'жоқ')).toBeNull(); });
+  it('қысқа жауапты айтса, негізгі ойлардың бірі саналады, қате шықпайды', () => { for (const b of BILETS) for (const s of stepsOf(b.n)) { expect(s.easy, `${b.n} ${s.id}`).toBeTruthy(); const r = judge({ n: b.n, step: s.id }, s.easy![1]); expect(r.wrong, `${b.n} ${s.id}`).toEqual([]); expect(enough(s, s.easy![1], r)).toBe(true); expect(Object.values(r.marks).filter((v) => v !== 'missing').length, `${b.n} ${s.id}: ${s.easy![1]}`).toBeGreaterThan(0); } });
   it('әр билеттің екі суреті бар', () => { for (const b of BILETS) for (const f of [`t${b.n}`, b.mat]) expect(existsSync(`content/bilet/${f}.webp`), f).toBe(true); });
 });

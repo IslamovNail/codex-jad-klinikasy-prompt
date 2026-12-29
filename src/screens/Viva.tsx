@@ -4,8 +4,9 @@ import { PackArt, ToothArt } from '../components/BiletArt.tsx';
 import { Head } from '../components/ui.tsx';
 import { BILETS } from '../lib/bilet.ts';
 import { QAS } from '../lib/extra.ts';
+import { SHORT } from '../lib/easy.ts';
 import type { Verdict } from '../lib/check.ts';
-import { best, claudePrompt, COMMON, joinHeard, judge, klassLine, missing, pointKey, setName, QA, readClaude, stepOf, stepsOf, TELL, type Result, type Task } from '../lib/say.ts';
+import { best, claudePrompt, COMMON, enough, joinHeard, judge, klassLine, missing, pointKey, setName, QA, readClaude, stepOf, stepsOf, TELL, type Result, type Task } from '../lib/say.ts';
 import { safari } from '../lib/device.ts';
 import { useKeep } from '../lib/resume.ts';
 import { getState, grade } from '../lib/store.ts';
@@ -16,9 +17,9 @@ import { Mic, micWays } from '../talk/mic.ts';
 import { useAzu } from './useAzu.ts';
 
 export const VSLOT = 'viva:biomat';
-export interface VivaRun { title: string; tasks: Task[]; i: number; /** Ой бірінші айтқанда-ақ шықты ма. */ first: Record<string, boolean> }
-type Phase = 'intro' | 'ask' | 'hear' | 'check' | 'tell';
-interface Checked extends Result { said: string; by: 'claude' | 'local' }
+export interface VivaRun { title: string; tasks: Task[]; i: number; /** Ой бірінші айтқанда-ақ шықты ма. */ first: Record<string, boolean>; /** Алдымен түсіндіріп, сосын сұрайды. */ learn?: boolean }
+type Phase = 'intro' | 'teach' | 'ask' | 'hear' | 'check' | 'tell';
+interface Checked extends Result { said: string; by: 'claude' | 'local'; /** Негізгісі айтылды. */ pass?: boolean }
 const WORD: Record<Verdict, [string, string]> = { said: ['✓', 'айтылды'], partial: ['~', 'жартылай'], missing: ['✗', 'айтылмады'] }, MAX = 3;
 const STOPWORD = /(^|\s)(айтып болдым|болдым|бітті|болды)[.!]?$/i;
 
@@ -39,6 +40,8 @@ export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boo
   const clear = () => { lines.current = []; partRef.current = ''; setText(''); setPart(''); };
   const ready = () => { setPhase('hear'); azu.act('listen', 'listen'); if (!blocked.current && (way === 'device' || !safari())) listen(); };
   const ask = (t: Task) => { job.current++; clear(); setRes(null); setTries(0); setPhase('ask'); window.scrollTo(0, 0); azu.say([stepOf(t).ask], { act: 'explain1', then: 'listen', done: ready }); };
+  const explain = (t: Task, then?: () => void) => { const e = stepOf(t).easy; if (e) azu.say([e[0], SHORT, e[1]], { act: 'explain2', then: 'explain3', shown: e[0], done: then }); };
+  const begin = (t: Task, learn = r.learn) => { if (!learn || !stepOf(t).easy) { ask(t); return; } job.current++; clear(); setRes(null); setTries(0); setPhase('teach'); window.scrollTo(0, 0); explain(t); };
   const toggle = () => { unlock(); if (mic) { micRef.current?.close(); if (partRef.current) heard(partRef.current); return; } azu.stop(); blocked.current = false; setPhase('hear'); azu.act('listen', 'listen'); listen(); };
 
   const check = async () => {
@@ -48,21 +51,23 @@ export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boo
     const sample = await Promise.race([sampler(), new Promise<null>((ok) => setTimeout(() => ok(null), 2500))]); if (n !== job.current) return;
     if (sample) { const stop = new AbortController(), t = setTimeout(() => stop.abort(), 14_000); try { const a = await sample([{ role: 'user', content: claudePrompt(step, said) }], { signal: stop.signal, cache: false, modelTier: 'default', model: 'claude-sonnet-5-6', effort: 'low' }), c = readClaude(step, a.text); if (c) out = { ...c, said, by: 'claude' }; } catch { /* желі не рұқсат жоқ: құрылғыдағы салыстыру қалады */ } clearTimeout(t); if (n !== job.current) return; }
     if (res) out = { ...out, marks: best(res.marks, out.marks) };
+    out.pass = enough(step, said, out);
     // Қате дәптері: бірінші реттен шықпаған ой жазылады, келесі жолы бірден айтылса, өшеді.
-    if (!tries) { const first = { ...r.first }; for (const p of step.points) { const k = pointKey(task.n, p.id), ok = out.marks[p.id] === 'said' && !out.wrong.some((w) => w.id === p.id); first[k] = ok; if (!ok) grade(k, 'forgot'); else if (getState().recs[k]) grade(k, 'knew'); } setR({ ...r, first }); }
+    if (!tries) { const first = { ...r.first }; for (const p of step.points) { const k = pointKey(task.n, p.id), ok = (out.pass || out.marks[p.id] === 'said') && !out.wrong.some((w) => w.id === p.id); first[k] = ok; if (!ok) grade(k, 'forgot'); else if (getState().recs[k]) grade(k, 'knew'); } setR({ ...r, first }); }
     setRes(out); setTries(tries + 1); setPhase('tell'); tell(out);
   };
   checkRef.current = () => void check();
   const tell = (o: Checked) => {
     if (!step || !task) return; const miss = missing(step, o), bad = o.wrong, parts: string[] = [];
     if (!miss.length && !bad.length) { chime(); azu.say([TELL.all], { act: 'praise', then: 'idle' }); return; }
+    if (o.pass) { chime(); azu.say([TELL.pass], { act: 'clap', then: 'idle' }); return; }
     if (miss.length < step.points.length) parts.push(TELL.half);
     if (bad.length) { parts.push(/\d/.test(bad[0].said) && !/класс/.test(bad[0].said) ? TELL.number : TELL.wrong); for (const w of bad.slice(0, 2)) { if (w.id === 'klass-0' && b) parts.push(klassLine(b.klass)); const p = step.points.find((x) => x.id === w.id); if (p) parts.push(p.t); } }
     const rest = miss.filter((p) => !parts.includes(p.t)); if (rest.length) { parts.push(TELL.miss, ...rest.slice(0, 3).map((p) => p.t)); if (rest.length > 3) parts.push(TELL.more); }
     azu.say(parts, { act: bad.length ? 'wag' : 'explain2', then: 'explain3', shown: bad.length ? `${TELL.wrong} ${bad.map((w) => `«${w.said}» емес. ${w.right}`).join(' ')}` : `${TELL.miss} ${rest.map((p) => p.t).join(' ')}` });
   };
   const again = () => { clear(); setPhase('ask'); azu.say([TELL.again], { act: 'soften', then: 'listen', done: ready }); };
-  const next = () => { azu.stop(); job.current++; const i = r.i + 1; setR({ ...r, i }); if (i < r.tasks.length) { ask(r.tasks[i]); return; } finish(); };
+  const next = () => { azu.stop(); job.current++; const i = r.i + 1; setR({ ...r, i }); if (i < r.tasks.length) { begin(r.tasks[i]); return; } finish(); };
   const finish = () => {
     // Бүтін билет сұралса, тізімдегі белгісі де жаңарады
     for (const n of new Set(r.tasks.map((t) => t.n))) { const all = n === COMMON || n > 99 ? [] : stepsOf(n).flatMap((s) => s.points.map((p) => pointKey(n, p.id))); if (all.length && all.every((k) => k in r.first)) grade(`biomat-bilet-${n}`, all.filter((k) => r.first[k]).length / all.length >= .7 ? 'knew' : 'forgot'); }
@@ -76,7 +81,7 @@ export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boo
   return (
     <main className="tutor oral">
       <Head title={r.title}><button className="ghost snd" aria-pressed={snd} onClick={() => { sound.set(!snd); setSnd(!snd); }}>{snd ? 'Дыбыс қосулы' : 'Дыбысты қосу'}</button><button className="ghost snd" onClick={() => leave(!over && phase !== 'intro')}>Шығу</button></Head>
-      <section className="board" aria-label="Тақта">{over ? <><small>Нәтиже</small><h2>{good} / {total} ой бірінші реттен айтылды</h2><p>{left.length ? `Қате дәптеріне ${total - good} ой жазылды.` : 'Қате жоқ.'}</p></> : <><small>{r.i + 1}/{r.tasks.length}{r.title === 'Қателермен жұмыс' ? `, ${setName(task.n)}` : ''}, {step!.title}</small><h2>{step!.ask}</h2>{task.only && <p>Осы жолы тек {step!.points.length} ой керек.</p>}</>}</section>
+      <section className="board" aria-label="Тақта">{over ? <><small>Нәтиже</small><h2>{good} / {total} ой бірінші реттен айтылды</h2><p>{left.length ? `Қате дәптеріне ${total - good} ой жазылды.` : 'Қате жоқ.'}</p></> : <><small>{r.i + 1}/{r.tasks.length}{r.title === 'Қателермен жұмыс' ? `, ${setName(task.n)}` : ''}, {step!.title}</small><h2>{phase === 'teach' ? step!.title : step!.ask}</h2>{task.only && <p>Осы жолы тек {step!.points.length} ой керек.</p>}</>}</section>
       <div className="stage">
         {azu.ready === 'flat' ? <img src={`${import.meta.env.BASE_URL}models/azu.webp`} alt="Азу ұстаз" style={{ objectPosition: 'right' }} /> : <canvas ref={azu.cv} aria-label="Азу ұстаз" />}
         {azu.ready === 'load' && <div className="v3-load" role="status"><b>{azu.pct}%</b><progress max={100} value={azu.pct} /><span>Ұстаз келе жатыр</span></div>}
@@ -84,7 +89,8 @@ export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boo
       </div>
       <div className={step && azu.bubble === step.ask ? 'bubble sr' : 'bubble'} aria-live="polite">{azu.bubble || 'Мен сұраймын, сен дауыстап айтасың. Айтқаныңды жазып отырамын, соңында қатеңді айтамын.'}</div>
       <div>
-        {phase === 'intro' && !over && <><button className="primary wide" onClick={() => { unlock(); if (way === 'device') ear.start(); sound.set(true); setSnd(true); ask(r.tasks[r.i]); }}>{r.i ? 'Жалғастыру' : 'Дайынмын, сұра'}</button><p className="note">{way ? `Браузер микрофонға рұқсат сұрайды, рұқсат беріңіз. ${way === 'device' ? 'Дауысыңыз телефонның өз ішінде танылады, ешқайда жіберілмейді. Бірінші рет қазақша модель жүктеледі, шамамен 60 МБ.' : 'Дауысты мәтінге браузердің өз қызметі айналдырады, қолданба дауысты сақтамайды.'}` : 'Бұл жерде микрофон жоқ. Chrome браузерінде ашсаңыз, дауыспен айтасыз. Мұнда жауапты жазып не пернетақтаның микрофонымен айтып беруге болады.'}</p></>}
+        {phase === 'intro' && !over && <><button className="primary wide" onClick={() => { unlock(); if (way === 'device') ear.start(); sound.set(true); setSnd(true); begin(r.tasks[r.i]); }}>{r.i ? 'Жалғастыру' : r.learn ? 'Дайынмын, түсіндір' : 'Дайынмын, сұра'}</button><p className="note">{way ? `Браузер микрофонға рұқсат сұрайды, рұқсат беріңіз. ${way === 'device' ? 'Дауысыңыз телефонның өз ішінде танылады, ешқайда жіберілмейді. Бірінші рет қазақша модель жүктеледі, шамамен 60 МБ.' : 'Дауысты мәтінге браузердің өз қызметі айналдырады, қолданба дауысты сақтамайды.'}` : 'Бұл жерде микрофон жоқ. Chrome браузерінде ашсаңыз, дауыспен айтасыз. Мұнда жауапты жазып не пернетақтаның микрофонымен айтып беруге болады.'}</p></>}
+        {phase === 'teach' && step?.easy && <><div className="mnemo"><b>Қысқа жауап</b><span>{step.easy[1]}</span></div><button className="primary wide" onClick={() => ask(task!)}>Түсіндім, енді сұра</button><div className="row"><button className="ghost" onClick={() => explain(task!)}>Қайта түсіндір</button><button className="ghost" onClick={next}>Өткізіп жібер</button></div></>}
         {!over && (phase === 'ask' || phase === 'hear') && <>
           <div className="talkrow">{way && <button className={mic ? 'mic on' : 'mic'} aria-pressed={mic} aria-label={mic ? 'Микрофонды өшіру' : 'Микрофонды қосу'} onClick={toggle}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></button>}<p role="status">{mic ? (live ? 'Тыңдап тұрмын, айта бер. Біткенде «болдым» де.' : way === 'device' && ear.state === 'load' ? 'Құлағым жүктеліп жатыр: бірінші рет қана, шамамен 60 МБ. Wi-Fi болса, жақсы. Күте тұр не жауабыңды жазып бер.' : 'Микрофон қосылып жатыр') : phase === 'ask' ? 'Сұрақты тыңда' : way ? 'Микрофонды басып айт' : 'Жауабыңды жаз'}</p></div>
           {res && miss.length > 0 && <p className="note">Қалған ой: {miss.length}. Қалғанын ғана айтсаң болады.</p>}
@@ -95,10 +101,12 @@ export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boo
         {phase === 'check' && !over && <p role="status">Жауабыңды тексеріп жатырмын…</p>}
         {phase === 'tell' && res && step && <>
           {res.wrong.length > 0 && <><h2>Қатең</h2>{res.wrong.map((w, i) => <p className="bad" key={i}>Сен айттың: <s>{w.said}</s><b>Дұрысы: {w.right}</b></p>)}</>}
-          <h2>{miss.length ? `Айтылмағаны: ${miss.length}` : 'Бәрі айтылды'}</h2>
+          <h2>{!miss.length ? 'Бәрі айтылды' : res.pass ? 'Негізгісі айтылды' : `Айтылмағаны: ${miss.length}`}</h2>
+          {res.pass && miss.length > 0 && <p className="note">Осының өзі жетеді. Толық балл алғыңыз келсе, белгісі жоғын да қосыңыз.</p>}
           <ul className="marks">{step.points.map((p) => { const v = res.marks[p.id]; return <li key={p.id} className={v}><i aria-hidden="true">{WORD[v][0]}</i><span>{p.t}<span className="sr"> – {WORD[v][1]}</span></span>{v !== 'said' && <button className="ghost" onClick={() => own(p.id)}>Айттым</button>}</li>; })}</ul>
           {task.n === QA && QAS[Number(step.id.slice(2))].note && <p className="warn">{QAS[Number(step.id.slice(2))].note}</p>}
-          {(miss.length > 0 || res.wrong.length > 0) && tries < MAX && <button className="primary wide" onClick={again}>Қатемді түзетіп, қайта айтамын</button>}<button className={(miss.length || res.wrong.length) && tries < MAX ? 'ghost wide' : 'primary wide'} onClick={next}>{r.i + 1 < r.tasks.length ? 'Келесі сұрақ' : 'Аяқтау'}</button>
+          {step.easy && (miss.length > 0 || res.wrong.length > 0) && <><button className="ghost wide" onClick={() => explain(task!)}>Түсінбедім, оңай түсіндір</button><div className="mnemo"><b>Қысқа жауап</b><span>{step.easy[1]}</span></div></>}
+          {!res.pass && (miss.length > 0 || res.wrong.length > 0) && tries < MAX && <button className="primary wide" onClick={again}>Қатемді түзетіп, қайта айтамын</button>}<button className={!res.pass && (miss.length || res.wrong.length) && tries < MAX ? 'ghost wide' : 'primary wide'} onClick={next}>{r.i + 1 < r.tasks.length ? 'Келесі сұрақ' : 'Аяқтау'}</button>
           <blockquote className="heard"><small>Айтқаның:</small><br />{res.said}</blockquote><p className="note">{res.by === 'claude' ? 'Жауабыңды Claude тексерді.' : 'Жауап түйін сөздер мен сандар бойынша салыстырылды. Дұрыс айтсаң да танылмаса, «Айттым» дегенді бас.'}</p>
         </>}
         {over && <>{left.length > 0 && <button className="primary wide" onClick={() => { azu.stop(); onBook(left); }}>Қателеріммен қазір жұмыс істеймін</button>}<button className={left.length ? 'ghost wide' : 'primary wide'} onClick={() => leave(false)}>Билеттерге қайту</button>{left.length > 0 && <ul className="marks">{left.flatMap((t) => stepOf(t).points.map((p) => <li key={`${t.n}${p.id}`} className="missing"><i aria-hidden="true">✗</i><span>{p.t}</span></li>))}</ul>}</>}

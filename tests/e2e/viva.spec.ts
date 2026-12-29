@@ -32,3 +32,9 @@ test('сұрақ-жауап: ұстаз сұрайды, даулы кілт тү
   await say(page, 'білмеймін'); await page.getByRole('button', { name: 'Айтып болдым, тексер' }).click(); await expect(page.getByRole('heading', { name: 'Айтылмағаны: 1' })).toBeVisible();
   await page.goto(`${U}#/bilet/11`); await page.getByRole('button', { name: 'Шығу' }).click().catch(() => {}); await page.goto(`${U}#/bilet/11`); await expect(page.getByText('Сіздің файлдан қосымша')).toBeVisible(); await expect(page.getByText('2 тамшы сұйық, 2 қасық ұнтақ')).toBeVisible();
 });
+test('алдымен оңай түсіндіреді, қысқа жауап жетеді', async ({ page }) => {
+  await page.addInitScript(fake); await page.goto(`${U}#/bilet/9`); await expect(page.getByText('Тістің табиғи шұңқыры', { exact: false }).or(page.getByText('табиғи шұңқыры')).first()).toBeVisible(); await page.getByRole('button', { name: 'Мұғалім түсіндірсін, сосын сұрасын' }).click(); await page.getByRole('button', { name: 'Дайынмын, түсіндір' }).click();
+  await expect(page.locator('.mnemo')).toContainText('матрица керек емес'); await expect(page.locator('.bubble')).toContainText('табиғи шұңқыры'); expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); await page.getByRole('button', { name: 'Түсіндім, енді сұра' }).click(); await listening(page);
+  await say(page, 'бұл бірінші класс табиғи шұңқырда барлық қабырғасы бар матрица керек емес'); await page.getByRole('button', { name: 'Айтып болдым, тексер' }).click(); await expect(page.getByRole('heading', { name: 'Негізгісі айтылды' })).toBeVisible(); await expect(page.locator('.bubble')).toContainText('осының өзі жетеді');
+  await page.getByRole('button', { name: 'Келесі сұрақ' }).click(); await expect(page.getByRole('button', { name: 'Түсіндім, енді сұра' })).toBeVisible();
+});

@@ -1,11 +1,12 @@
 /** Мұғалімге ауызша жауап: сұрақтар, айтылған ойды табу, қатені табу. Бәрі осы құрылғыда есептеледі. */
 import { BILETS, KLASS, MATS, PHANTOM, STAGES, TOOLS, klassOf, matOf } from './bilet.ts';
+import { easyLines, easyOf, type Easy } from './easy.ts';
 import { ALT, EXTRA, QAS } from './extra.ts';
 import { normalize, phraseHit, type Verdict } from './check.ts';
 import type { Rec } from './srs.ts';
 
 export interface Point { id: string; t: string }
-export interface Step { id: string; title: string; ask: string; points: Point[]; pic: 'tooth' | 'pack' | null }
+export interface Step { /** Оңай түсіндірмесі: билет сұрақтарында ғана. */ easy?: Easy | null; id: string; title: string; ask: string; points: Point[]; pic: 'tooth' | 'pack' | null }
 export interface Task { n: number; step: string; only?: string[] }
 export interface Wrong { said: string; right: string; id?: string }
 export interface Result { marks: Record<string, Verdict>; wrong: Wrong[] }
@@ -20,7 +21,7 @@ export const ASK = {
   stages: 'Қуысты егеп тазалаудың бес кезеңін ретімен айт.', phantom: 'Фантомда қалай жұмыс істейтініңді айт.',
 };
 /** Мұғалімнің тұрақты сөздері. */
-export const TELL = { wrong: 'Мына жерін қате айттың. Дұрысы былай.', number: 'Санын шатастырдың. Дұрысы былай.', miss: 'Мынаны айтпадың. Тыңда да, есіңе сақта.', more: 'Қалғаны экранда жазулы тұр, оқып шық.', again: 'Енді соны өз сөзіңмен қайта айт.', none: 'Мен ештеңе естімедім. Қайта айтып көр.', all: 'Бәрін айттың, қатесіз!', half: 'Негізін айттың, бірақ толық емес.', notebook: 'Енді қателеріңмен жұмыс істейміз.', end: 'Билет бітті. Қателеріңді дәптерге жазып қойдым.' };
+export const TELL = { wrong: 'Мына жерін қате айттың. Дұрысы былай.', number: 'Санын шатастырдың. Дұрысы былай.', miss: 'Мынаны айтпадың. Тыңда да, есіңе сақта.', more: 'Қалғаны экранда жазулы тұр, оқып шық.', again: 'Енді соны өз сөзіңмен қайта айт.', none: 'Мен ештеңе естімедім. Қайта айтып көр.', all: 'Бәрін айттың, қатесіз!', pass: 'Жарайсың! Негізгісін дұрыс айттың, осының өзі жетеді.', half: 'Негізін айттың, бірақ толық емес.', notebook: 'Енді қателеріңмен жұмыс істейміз.', end: 'Билет бітті. Қателеріңді дәптерге жазып қойдым.' };
 export const klassLine = (id: string) => `Жоқ, бұл ${klassOf(id).name}.`;
 const toolAsk = (name: string) => `${name}. Сипатта да, не үшін керегін айт.`;
 
@@ -32,16 +33,16 @@ export function stepsOf(n: number): Step[] {
   if (n === QA) return QAS.map((x, i) => ({ id: `qa${i}`, title: 'Сұрақ-жауап', ask: x.q, pic: null, points: pts(`qa${i}`, [x.a]) }));
   if (n >= EX) { const e = EXTRA[n - EX]; return [{ id: 'group', title: e.name, ask: `${e.name}. Бұл не, қай топқа жатады?`, pic: null, points: pts('group', [e.group]) }, { id: 'make', title: e.name, ask: ASK.make, pic: null, points: pts('make', e.make) }, { id: 'plus', title: e.name, ask: ASK.plus, pic: null, points: pts('plus', [...e.plus, ...e.minus]) }, { id: 'use', title: e.name, ask: ASK.use, pic: null, points: pts('use', e.use) }]; }
   const b = BILETS.find((x) => x.n === n)!, k = klassOf(b.klass), m = matOf(b.mat), [name, ...kind] = m.name.split(' – ');
-  return [
+  const all: Step[] = [
     { id: 'klass', title: 'Класы', ask: ASK.klass, pic: 'tooth', points: pts('klass', [`Бұл – ${k.name}`, b.why, k.hard]) }, { id: 'prep', title: 'Егеу ерекшелігі', ask: ASK.prep, pic: 'tooth', points: pts('prep', k.points) },
     { id: 'group', title: 'Материал', ask: ASK.group, pic: 'pack', points: pts('group', [kind.length ? `Бұл – ${name}, ${kind.join(', ')}` : `Бұл – ${name}`, m.group, m.about]) }, { id: 'make', title: 'Құрамы', ask: ASK.make, pic: 'pack', points: pts('make', m.make) },
     { id: 'plus', title: 'Қасиеті', ask: ASK.plus, pic: 'pack', points: pts('plus', [...m.plus, ...m.minus]) }, { id: 'use', title: 'Көрсеткіші', ask: ASK.use, pic: 'pack', points: pts('use', [...m.use, m.no]) },
     { id: 'tech', title: 'Техникасы', ask: ASK.tech, pic: 'pack', points: pts('tech', m.steps) }, ...(m.how ? [{ id: 'how', title: 'Әсер ету механизмі', ask: ASK.how, pic: 'pack' as const, points: pts('how', m.how.split(/(?<=\.) /)) }] : []),
-  ];
+  ]; return all.map((s) => ({ ...s, easy: easyOf(b.klass, b.mat, s.id) }));
 }
 export const stepOf = (t: Task): Step => { const s = stepsOf(t.n).find((x) => x.id === t.step)!; return t.only ? { ...s, points: s.points.filter((p) => t.only!.includes(p.id)) } : s; };
 /** Мұғалім айтатын барлық сөйлем: дауысы алдын ала жазылады. */
-export const sayLines = (): string[] => [...new Set([...Object.values(ASK), ...Object.values(TELL), ...KLASS.map((k) => klassLine(k.id)), ...SETS.flatMap((n) => stepsOf(n).flatMap((s) => [s.ask, ...s.points.map((p) => p.t)]))])];
+export const sayLines = (): string[] => [...new Set([...Object.values(ASK), ...Object.values(TELL), ...easyLines(), ...KLASS.map((k) => klassLine(k.id)), ...SETS.flatMap((n) => stepsOf(n).flatMap((s) => [s.ask, ...s.points.map((p) => p.t)]))])];
 
 // ── Қате дәптері ──
 export const pointKey = (n: number, id: string) => `biomat-say-${n}-${id}`;
@@ -78,6 +79,8 @@ const SOME = .2, need = (t: string) => { const n = keys(t).length; return n > 9 
 /** Кезең аты айтылса жетеді: түсіндірмесі міндетті емес. */
 const core = (p: Point) => (p.id.startsWith('stages') ? p.t.split(':')[0] : p.t);
 export const classesIn = (s: string): number[] => { const w = digits(s).split(' '), out: number[] = []; w.forEach((x, i) => { const n = ORD[x] ?? (/^[1-6]$/.test(x) ? +x : /^([1-6])(ші|шы|інші|ші)$/.test(x) ? +x[0] : 0); if (n && (ORD[x] ? true : /^(ші|шы|інші)?$/.test(w[i + 1] ?? 'x') || /^класс?/.test(w[i + 1] ?? '')) && (i + 1 >= w.length || w.slice(i + 1, i + 3).some((y) => /^класс?/.test(y)) || w.length < 4)) out.push(n); }); return [...new Set(out)]; };
+/** Қысқа жауаптың негізін айтса, жетеді: толық тізім міндетті емес. */
+export const enough = (s: Step, said: string, r: Result) => !!s.easy && !r.wrong.length && share(s.easy[1], said) >= .55;
 const NEG = /^(емес|жоқ)/;
 const RIVAL: [RegExp, RegExp, string][] = [[/тұрақты пломба/i, /^уақытша|^временн/, 'уақытша'], [/^уақытша/i, /^тұрақты|^постоянн/, 'тұрақты'], [/жарықпен қатаятын/i, /^химиялық/, 'химиялық қатаяды'], [/химиялық (\(өздігінен\) )?қатаятын/i, /^жарық|^шам/, 'жарықпен қатаяды']];
 const NAMES: [string, RegExp][] = [['adhesor', /^адх?езор/], ['alpha', /^альфа/], ['ketac', /^кета[кс]/], ['life', /^лайф/], ['tempit', /^темпит/], ['flow', /^мегафил/], ['evicrol', /^эвикрол/], ['charisma', /^[хк]аризма/], ['megacem', /^мега[цс]ем/], ['ultimate', /^(ультимейт|алтимейт)/], ['vitremer', /^витр[еи]мер/]];
