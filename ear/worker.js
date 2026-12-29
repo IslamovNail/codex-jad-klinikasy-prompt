@@ -1,3 +1,20 @@
+/* Негізі: @lichess-org/vosk-browser 0.0.3 (Apache 2.0). Жоба өзгерткені: бөліктеп жүктеу мен барысы, тұрақты кэш аты, жад босату. */
+const realFetch = self.fetch.bind(self);
+self.fetch = async (input, init) => {
+  const url = String(input), cut = /^(.*)#parts=(\d+)$/.exec(url), big = /kz\.tar\.gz/.test(url), tell = (p) => big && self.postMessage({ event: "progress", p: Math.min(0.99, p) });
+  if (cut) {
+    let i = 0; const n = Number(cut[2]);
+    return new Response(new ReadableStream({ async pull(c) {
+      if (i >= n) { c.close(); return; }
+      const r = await realFetch(`${cut[1]}.${i}.json`); if (!r.ok) { c.error(new Error(`HTTP ${r.status}`)); return; }
+      for (const line of JSON.parse(await r.text())) { const s = atob(line), b = new Uint8Array(s.length); for (let k = 0; k < s.length; k++) b[k] = s.charCodeAt(k); c.enqueue(b); }
+      i++; tell(i / n);
+    } }), { headers: { "Content-Type": /\.wasm$/.test(cut[1]) ? "application/wasm" : "application/octet-stream" } });
+  }
+  const r = await realFetch(input, init); if (!big || !r.ok || !r.body) return r;
+  const size = Number(r.headers.get("Content-Length")) || 59578978, rd = r.body.getReader(); let got = 0;
+  return new Response(new ReadableStream({ async pull(c) { const { done, value } = await rd.read(); if (done) { c.close(); return; } got += value.length; tell(got / size); c.enqueue(value); } }), { headers: r.headers });
+};
 var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key, value) => key in obj ? __defProp(obj, key, { enumerable: true, configurable: true, writable: true, value }) : obj[key] = value;
 var __publicField = (obj, key, value) => __defNormalProp(obj, typeof key !== "symbol" ? key + "" : key, value);
@@ -4990,7 +5007,7 @@ var RecognizerWorker = class {
   }
   async load(modelUrl, wasmUrl) {
     const storagePath = "/vosk";
-    const modelPath = storagePath + "/" + modelUrl.replace(/[\W]/g, "_");
+    const modelPath = storagePath + "/kz";
     return new Promise(
       (resolve, reject) => vosk_default({ locateFile: () => wasmUrl }).then((loaded) => {
         this.module = loaded;
@@ -5004,18 +5021,22 @@ var RecognizerWorker = class {
       this.logger.verbose("Setting up persistent storage at " + storagePath);
       this.module.FS.mkdir(storagePath);
       this.module.FS.mount(this.module.IDBFS, {}, storagePath);
-      return this.module.syncFilesystem(true);
+      return this.module.syncFilesystem(true).catch((e) => console.warn("Кэш ашылмады", e));
     }).then(() => {
+      const FS = this.module.FS, wipe = (p) => { for (const n of FS.readdir(p)) if (n !== "." && n !== "..") { const q = p + "/" + n; if (FS.isDir(FS.stat(q).mode)) { wipe(q); FS.rmdir(q); } else FS.unlink(q); } };
+      this.wipe = wipe; const has = (p) => { try { FS.stat(p + "/extracted.ok"); return true; } catch { return false; } };
+      for (const n of FS.readdir(storagePath)) if (n !== "." && n !== ".." && n !== "kz") { const p = storagePath + "/" + n; if (has(p) && !has(modelPath)) FS.rename(p, modelPath); else { wipe(p); FS.rmdir(p); } }
       const fullModelUrl = new URL(modelUrl, location.href.replace(/^blob:/, ""));
       this.logger.verbose(`Downloading ${fullModelUrl} to ${modelPath}`);
       return this.module.downloadAndExtract(fullModelUrl.toString(), modelPath);
     }).then(() => {
       this.logger.verbose(`Syncing filesystem`);
-      return this.module.syncFilesystem(false);
+      return this.module.syncFilesystem(false).catch((e) => console.warn("Кэш сақталмады", e));
     }).then(() => {
       this.logger.verbose(`Creating model`);
       this.model = new this.module.Model(modelPath);
       this.logger.verbose(`Model created`);
+      try { this.wipe(modelPath); } catch { /* жад босамаса да, жұмыс істейді */ }
     }).then(() => {
       return true;
     });
