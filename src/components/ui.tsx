@@ -83,4 +83,4 @@ export const useShuffled = <T,>(key: string, list: readonly T[]) => {
 };
 export const topicTitle = (id: string) => topicMeta(id).title;
 /** Аяқталмаған жұмысқа қайту. */
-export const Again = ({ title, note, onGo }: { title: string; note: string; onGo: () => void }) => <button className="again-card" onClick={onGo}><span><b>{title}</b><small>{note}</small></span><em>Жалғастыру</em></button>;
+export const Again = ({ title, note, act = 'Жалғастыру', onGo }: { title: string; note: string; act?: string; onGo: () => void }) => <button className="again-card" onClick={onGo}><span><b>{title}</b><small>{note}</small></span><em>{act}</em></button>;

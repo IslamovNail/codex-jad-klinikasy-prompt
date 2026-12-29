@@ -19,7 +19,7 @@ test('тест жарты жолда қалса, қайта ашқанда со�
   await quiet(page); await page.goto(`${U}#/test`); await page.getByLabel('Деңгей').selectOption('1'); await page.getByRole('button', { name: /сұрақ: бастау/ }).click(); const at = page.locator('.bar > span');
   await expect(at).toHaveText(/^1\//); for (let n = 1; n < 3; n++) { await answer(page); const go = page.getByRole('button', { name: /Тексеру/ }); if (await go.isVisible()) await go.click(); await page.getByRole('button', { name: /Келесі/ }).click(); await expect(at).toHaveText(new RegExp(`^${n + 1}/`)); }
   const q = await page.locator('main .q').first().innerText(); await page.goto('about:blank'); await page.goto(U); await expect(at).toHaveText(/^3\//); expect(await page.locator('main .q').first().innerText()).toBe(q);
-  await page.getByRole('button', { name: 'Шығу' }).click(); await expect(page.locator('.again-card')).toContainText('2/'); await page.goto(`${U}#/today`); await page.locator('.again-card').click(); await expect(at).toHaveText(/^3\//);
+  await page.getByRole('button', { name: 'Шығу' }).click(); await expect(page.locator('.again-card')).toContainText('2/'); await page.goto(`${U}#/today`); await page.locator('.later .again-card').click(); await expect(at).toHaveText(/^3\//);
 });
 test('Claude кез келген сұраққа жауап беріп, молекуланы 3D құрады, екінші құрылғыда жалғасады', async ({ page, browser }) => {
   const bad: string[] = []; page.on('pageerror', (e) => bad.push(e.message)); await quiet(page); await claude(page, {}); await page.goto(`${U}#/tutor`); await ready(page); const q = page.getByLabel('Сұрақ', { exact: true }); await q.fill('Глюкоза қайда барады?'); await q.press('Enter');
