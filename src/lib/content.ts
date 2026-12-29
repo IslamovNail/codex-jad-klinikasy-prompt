@@ -53,3 +53,8 @@ export const atlasFor = (topicId: string) => schemes.filter((s) => s.topics.incl
 export const atlasOf = (subject: SubjectId) => schemes.filter((s) => s.subject === subject);
 export const typeName: Record<QuizT['type'], string> = { single: 'Бір жауап', case: 'Клиникалық жағдай', not: 'Қайсысы ЕМЕС', order: 'Ретін қою', match: 'Сәйкестендіру', hotspot: 'Суреттен табу' };
 export const levelName = { 1: 'Жеңіл', 2: 'Орташа', 3: 'Қиын' } as const;
+/** Тақырыптың сөйлемдері: дауыс танығанда терминдерді дұрыс естуге керек. */
+export async function topicWords(itemId: string): Promise<string[]> {
+  const t = topic(topicOf(itemId)), out: string[] = [], walk = (x: unknown) => { if (typeof x === 'string') out.push(...x.split(/[.;:!?\n]+/)); else if (x && typeof x === 'object') Object.values(x).forEach(walk); };
+  walk([t.summary, t.oral, t.written, t.terms, t.cases, t.algos]); return out;
+}

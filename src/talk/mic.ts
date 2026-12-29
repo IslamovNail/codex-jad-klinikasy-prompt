@@ -1,6 +1,6 @@
 /** Микрофон: еркін әңгіме және басып тұрып сөйлеу. Ұстаз сөйлеп тұрғанда да тыңдайды, өз даусын сұрақ деп алмайды. */
 import { ear, hasEar } from './ear.ts';
-import { apple, audioMode } from '../lib/device.ts';
+import { audioMode, safari } from '../lib/device.ts';
 import { isEcho } from './find.ts';
 
 const FRAME_MS = 40;
@@ -22,7 +22,7 @@ const Ctor = () => { if (typeof window === 'undefined') return undefined; const 
 const DENIED = 'Микрофонға рұқсат берілмеді. Сұрақты жазып та қоюға болады.';
 /** server – өз серверіміз, browser – браузердің өз тануы, device – құрылғының ішіндегі модель. */
 export type Way = 'server' | 'browser' | 'device';
-export const micWays = (server: boolean): Way | null => (server && typeof AudioWorkletNode !== 'undefined' && !!navigator.mediaDevices ? 'server' : apple() && hasEar() ? 'device' : Ctor() ? 'browser' : hasEar() ? 'device' : null);
+export const micWays = (server: boolean): Way | null => (server && typeof AudioWorkletNode !== 'undefined' && !!navigator.mediaDevices ? 'server' : safari() && hasEar() ? 'device' : Ctor() ? 'browser' : hasEar() ? 'device' : null);
 
 export class Mic {
   on = false; held = false; private h: MicHooks; private way: Way; private stream: MediaStream | null = null; private ac: AudioContext | null = null; private ws: WebSocket | null = null; private vad = new Vad(); private pre: ArrayBuffer[] = []; private wait: ArrayBuffer[] = []; private rec: Rec | null = null; private began = false; private heard = ''; private n = 0; private live = false;

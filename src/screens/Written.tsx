@@ -108,7 +108,7 @@ function CaseTask({ c, onNext }: { c: CaseT; onNext: () => void }) {
   return (
     <article><p className="meta">Жағдаяттық есеп</p><p className="scenario">{c.text}</p>
       {c.qs.map((q, i) => <section key={i} className="tq"><h3>{i + 1}. {q.q}</h3>
-        {ver ? <>{text[i] && <p className="pre mine">{text[i]}</p>}<Keys keys={[keys[i]]} value={[ver[i]]} auto={false} onChange={(v) => setVer(ver.map((x, j) => (j === i ? v[0] : x)))} /></> : <AnswerBox label={`${i + 1}-сұраққа жауап`} rows={3} value={text[i]} onChange={(t) => { setText(text.map((x, j) => (j === i ? t : x))); setDraft(`${c.id}:${i}`, t); }} />}
+        {ver ? <>{text[i] && <p className="pre mine">{text[i]}</p>}<Keys keys={[keys[i]]} value={[ver[i]]} auto={false} onChange={(v) => setVer(ver.map((x, j) => (j === i ? v[0] : x)))} /></> : <AnswerBox about={c.id} label={`${i + 1}-сұраққа жауап`} rows={3} value={text[i]} onChange={(t) => { setText(text.map((x, j) => (j === i ? t : x))); setDraft(`${c.id}:${i}`, t); }} />}
       </section>)}
       {ver && <><p className="note">Автотексеру түйін сөзге қарап шамалайды. Келіспесеңіз, үлгі жауапты басып бағаны түзетіңіз.</p><Sources ids={c.sources} verified={c.verified} /></>}
       <button className="primary wide" onClick={() => { if (ver) { onNext(); return; } setVer(keys.map((k, i) => autoCheck([k], text[i])[0])); c.qs.forEach((_, i) => setDraft(`${c.id}:${i}`, '')); window.scrollTo(0, 0); }}>{ver ? 'Келесі' : 'Тексеру'}</button></article>

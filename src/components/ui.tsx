@@ -1,9 +1,9 @@
-import { useMemo, useState, type ReactNode } from 'react';
-import { index, items, source, topicMeta } from '../lib/content.ts';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { index, items, source, topicMeta, topicWords } from '../lib/content.ts';
 import { go } from '../lib/router.ts';
 import { mastered, shuffle } from '../lib/srs.ts';
 import { setState, useStore, type SubjectId } from '../lib/store.ts';
-import { useSpeech, speechAvailable } from '../lib/hooks.ts';
+import { useSpeech } from '../lib/hooks.ts';
 
 export function SubjectPicker() {
   const { subject } = useStore();
@@ -64,13 +64,15 @@ export function TopicSelect({ subject, value, onChange }: { subject: SubjectId; 
 export function Table({ rows }: { rows: string[][] }) {
   return <div className="table"><table><thead><tr>{rows[0].map((c, i) => <th key={i}>{c}</th>)}</tr></thead><tbody>{rows.slice(1).map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody></table></div>;
 }
-export function AnswerBox({ value, onChange, label, rows = 6 }: { value: string; onChange: (v: string) => void; label: string; rows?: number }) {
-  const mic = useSpeech((t) => onChange(value ? `${value} ${t}` : t));
+/** Жауап жолағы: жазуға да, айтуға да болады. about – сұрақтың нөмірі: құлақ сол тақырыптың сөздерін күтеді. */
+export function AnswerBox({ value, onChange, label, rows = 6, about }: { value: string; onChange: (v: string) => void; label: string; rows?: number; about?: string }) {
+  const now = useRef(value); useEffect(() => { now.current = value; });
+  const mic = useSpeech((t) => { const v = now.current ? `${now.current} ${t}` : t; now.current = v; onChange(v); }, about ? () => topicWords(about) : undefined);
   return (
     <div className="answer">
-      <textarea aria-label={label} rows={rows} value={value} onChange={(e) => onChange(e.target.value)} placeholder="Жауабыңыз" />
-      {speechAvailable()
-        ? <><button className="ghost" onClick={mic.toggle} aria-pressed={mic.on}>{mic.on ? 'Тыңдап тұр. Тоқтату' : 'Дауыспен айту'}</button><small>Дауысты браузердің өз қызметі мәтінге айналдырады, оған интернет керек болуы мүмкін. Қолданба дауысты сақтамайды.</small></>
+      <textarea aria-label={label} rows={rows} value={mic.part ? `${value}${value ? ' ' : ''}${mic.part}` : value} onChange={(e) => onChange(e.target.value)} placeholder="Жауабыңыз" />
+      {mic.way
+        ? <><button className={mic.on ? 'primary' : 'ghost'} onClick={mic.toggle} aria-pressed={mic.on}>{!mic.on ? 'Дауыспен айту' : mic.ready ? 'Тыңдап тұр. Тоқтату' : 'Құлақ қосылып жатыр…'}</button><small role="status">{mic.on && !mic.ready && mic.way === 'device' ? 'Қазақша тану моделі жүктеліп жатыр: бірінші рет қана, шамамен 60 МБ. «Тыңдап тұр» деп шыққанда айтыңыз.' : mic.way === 'device' ? 'Дауысыңыз осы құрылғының ішінде танылады, ешқайда жіберілмейді.' : 'Дауысты браузердің өз қызметі мәтінге айналдырады, оған интернет керек болуы мүмкін. Қолданба дауысты сақтамайды.'}</small></>
         : <small>Дауыспен айту үшін пернетақтадағы диктовканы (микрофон белгісі) қолданыңыз.</small>}
       {mic.error && <p className="warn" role="alert">{mic.error}</p>}
     </div>

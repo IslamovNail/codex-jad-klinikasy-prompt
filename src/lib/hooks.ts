@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import { ear, hasEar } from '../talk/ear.ts';
+import { Mic, micWays, type Way } from '../talk/mic.ts';
 
 /** Нақты уақытқа сүйенген кері санақ: қойынды ұйықтап қалса да дұрыс көрсетеді. */
 export function useCountdown(seconds: number, running: boolean, onEnd: () => void): number {
@@ -16,23 +18,14 @@ export function useCountdown(seconds: number, running: boolean, onEnd: () => voi
 }
 export const clock = (s: number) => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
 
-interface Rec { lang: string; continuous: boolean; interimResults: boolean; start(): void; stop(): void; abort(): void; onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error: string }) => void) | null }
-const Ctor = (): (new () => Rec) | undefined => { const w = window as unknown as Record<string, new () => Rec>; return w.SpeechRecognition ?? w.webkitSpeechRecognition; };
-export const speechAvailable = () => !!Ctor();
-export function useSpeech(onText: (t: string) => void) {
-  const [on, setOn] = useState(false), [error, setError] = useState('');
-  const rec = useRef<Rec | null>(null), cb = useRef(onText);
-  useEffect(() => { cb.current = onText; });
-  useEffect(() => () => rec.current?.abort(), []);
+/** Дауыспен жауап: Chrome-да браузердің өз тануы, Safari-де қолданбаның ішіндегі қазақ құлағы. */
+export const speechWay = () => micWays(false);
+export function useSpeech(onText: (t: string) => void, words?: () => Promise<string[]>) {
+  const [on, setOn] = useState(false), [ready, setReady] = useState(false), [part, setPart] = useState(''), [error, setError] = useState(''), [own, setOwn] = useState(false), way: Way | null = own ? 'device' : speechWay();
+  const mic = useRef<Mic | null>(null), last = useRef(''), cb = useRef(onText); useEffect(() => { cb.current = onText; }); useEffect(() => () => mic.current?.close(), []);
   const toggle = () => {
-    if (on) { rec.current?.stop(); return; }
-    const C = Ctor(); if (!C) return;
-    const r = new C(); r.lang = 'kk-KZ'; r.continuous = true; r.interimResults = false;
-    r.onresult = (e) => { for (let i = e.resultIndex; i < e.results.length; i++) if (e.results[i].isFinal) cb.current(e.results[i][0].transcript); };
-    r.onend = () => setOn(false);
-    r.onerror = (e) => { setOn(false); setError(e.error === 'not-allowed' ? 'Микрофонға рұқсат берілмеді.' : 'Дауыс танылмады. Пернетақтадағы диктовканы қолданыңыз.'); };
-    setError(''); rec.current = r;
-    try { r.start(); setOn(true); } catch { setError('Микрофон қосылмады.'); }
+    if (mic.current?.on) { const t = last.current; last.current = ''; setPart(''); mic.current.close(); if (t) cb.current(t); return; } if (!way) return; setError(''); if (way === 'device') { ear.exam = false; void words?.().then((w) => ear.focus(w), () => { }); }
+    const say = (t: string) => { last.current = t; setPart(t); }; mic.current = new Mic(way, { state: (v) => { setOn(v); if (!v) setReady(false); }, ready: () => setReady(true), start: () => { }, level: () => { }, teacher: () => '', echo: () => say(''), partial: say, final: (t) => { say(''); cb.current(t); }, error: (t) => { const s = t.split('.')[0]; if (way === 'browser' && hasEar() && !/рұқсат/.test(t)) { setOwn(true); ear.start(); setError(`${s}. Енді қолданбаның өз құлағын қостым, «Дауыспен айту» дегенді қайта басыңыз.`); } else setError(/рұқсат/.test(t) ? `${s}. Мекенжай жолының жанындағы белгіден микрофонға рұқсат беріңіз.` : `${s}. Жауапты жазып қойыңыз.`); } }); void mic.current.open();
   };
-  return { on, error, toggle };
+  return { on, ready, part, error, toggle, way };
 }

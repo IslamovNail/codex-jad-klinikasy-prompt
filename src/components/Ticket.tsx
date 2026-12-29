@@ -27,7 +27,7 @@ export function Ticket({ qs, spoken, minutes, from, slot, title, ids, onEnd }: {
       {qs.map((q, i) => (
         <section key={q.id} className="tq">
           <p className="meta">{i + 1}. {q.label}</p><h2 className="q">{q.q}</h2>
-          {stage === 'answer' && <AnswerBox label={`${i + 1}-сұраққа жауап`} value={text[i]} onChange={(t) => write(i, t)} rows={spoken ? 4 : 8} />}
+          {stage === 'answer' && <AnswerBox about={q.id} label={`${i + 1}-сұраққа жауап`} value={text[i]} onChange={(t) => write(i, t)} rows={spoken ? 4 : 8} />}
           {stage === 'check' && <>
             {text[i] && <details><summary>Сіздің жауабыңыз</summary><p className="pre">{text[i]}</p></details>}
             <Keys keys={q.keys} value={ver[i]} auto={!!text[i].trim()} onChange={(v) => setVer(ver.map((x, j) => (j === i ? v : x)))} />

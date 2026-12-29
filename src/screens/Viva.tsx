@@ -6,7 +6,7 @@ import { BILETS } from '../lib/bilet.ts';
 import { QAS } from '../lib/extra.ts';
 import type { Verdict } from '../lib/check.ts';
 import { best, claudePrompt, COMMON, joinHeard, judge, klassLine, missing, pointKey, setName, QA, readClaude, stepOf, stepsOf, TELL, type Result, type Task } from '../lib/say.ts';
-import { apple } from '../lib/device.ts';
+import { safari } from '../lib/device.ts';
 import { useKeep } from '../lib/resume.ts';
 import { getState, grade } from '../lib/store.ts';
 import { chime, hush, sound, talk, unlock } from '../lib/tutor.ts';
@@ -27,7 +27,7 @@ export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boo
   const azu = useAzu(), micRef = useRef<Mic | null>(null), lines = useRef<string[]>([]), partRef = useRef(''), job = useRef(0), [dev, setDev] = useState(false), way = dev ? 'device' : micWays(false), box = useRef<HTMLTextAreaElement>(null), blocked = useRef(false), checkRef = useRef<() => void>(() => {});
   const task = r.tasks[r.i] as Task | undefined, step = task && stepOf(task), b = task && BILETS.find((x) => x.n === task.n);
   useKeep(VSLOT, () => (phase !== 'intro' && r.i < r.tasks.length ? { title: `Ауызша: ${r.title}`, note: `${r.i + 1}/${r.tasks.length} сұрақ`, path: 'bilet', data: r } : null), [r, phase]);
-  useEffect(() => { ear.exam = true; return () => { ear.exam = false; }; }, []);
+  useEffect(() => { ear.exam = true; ear.focus([]); return () => { ear.exam = false; }; }, []);
   useEffect(() => () => { job.current++; micRef.current?.close(); }, []);
 
   const heard = (t: string) => { lines.current = joinHeard(lines.current, t); const all = lines.current.join(' '), end = STOPWORD.exec(all); partRef.current = ''; setPart(''); if (end && t.trim().split(/\s+/).length <= 3) { lines.current = [all.slice(0, end.index).trim()].filter(Boolean); setText(lines.current.join(' ')); checkRef.current(); return; } setText(all); };
@@ -37,7 +37,7 @@ export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boo
       error: (t) => { blocked.current = true; if (way === 'browser' && hasEar() && !/рұқсат/.test(t)) { setDev(true); ear.start(); setErr(`${t.split('.')[0]}. Енді телефонның өз құлағын қостым, микрофонды қайта басыңыз`); return; } setErr(t.split('.')[0]); } }); void m.open();
   };
   const clear = () => { lines.current = []; partRef.current = ''; setText(''); setPart(''); };
-  const ready = () => { setPhase('hear'); azu.act('listen', 'listen'); if (!blocked.current && (way === 'device' || !apple())) listen(); };
+  const ready = () => { setPhase('hear'); azu.act('listen', 'listen'); if (!blocked.current && (way === 'device' || !safari())) listen(); };
   const ask = (t: Task) => { job.current++; clear(); setRes(null); setTries(0); setPhase('ask'); window.scrollTo(0, 0); azu.say([stepOf(t).ask], { act: 'explain1', then: 'listen', done: ready }); };
   const toggle = () => { unlock(); if (mic) { micRef.current?.close(); if (partRef.current) heard(partRef.current); return; } azu.stop(); blocked.current = false; setPhase('hear'); azu.act('listen', 'listen'); listen(); };
 

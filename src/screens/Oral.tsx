@@ -62,7 +62,7 @@ function SelfKeys({ o, text }: { o: OralT; text: string }) {
 export function OralQuick({ o, onGrade }: { o: OralT; onGrade: (g: Grade) => void }) {
   const [open, setOpen] = useState(false), [text, setText] = useState('');
   return <article><p className="meta">Ауызша. {KIND[o.kind]}</p><h2 className="q">{o.q}</h2>
-    {open ? <><SelfKeys o={o} text={text} /><Grades onGrade={onGrade} /></> : <><AnswerBox label="Жауап" value={text} onChange={setText} rows={4} /><button className="primary wide" onClick={() => setOpen(true)}>Тірек ойларды ашу</button></>}</article>;
+    {open ? <><SelfKeys o={o} text={text} /><Grades onGrade={onGrade} /></> : <><AnswerBox about={o.id} label="Жауап" value={text} onChange={setText} rows={4} /><button className="primary wide" onClick={() => setOpen(true)}>Тірек ойларды ашу</button></>}</article>;
 }
 interface AlgoAt { stage: 'order' | 'recite'; n: number; miss: number }
 function AlgoRun({ a, slot, from, onEnd }: { a: AlgoT; slot: string; from?: AlgoAt; onEnd: (keep: boolean) => void }) {
