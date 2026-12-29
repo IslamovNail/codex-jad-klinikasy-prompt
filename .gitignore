@@ -14,3 +14,4 @@ docs
 # Күндік шығын есебі
 server/data
 dist-claude/
+*.tsbuildinfo
