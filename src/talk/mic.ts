@@ -1,6 +1,7 @@
 /** Микрофон: еркін әңгіме және басып тұрып сөйлеу. Ұстаз сөйлеп тұрғанда да тыңдайды, өз даусын сұрақ деп алмайды. */
 import { ear, hasEar } from './ear.ts';
 import { audioMode, safari } from '../lib/device.ts';
+import { packed } from '../lib/voice.ts';
 import { isEcho } from './find.ts';
 
 const FRAME_MS = 40;
@@ -19,10 +20,10 @@ export class Vad {
 export interface MicHooks { state(on: boolean): void; /** Микрофон шынымен естіп тұр. */ ready(): void; start(): void; partial(t: string): void; final(t: string): void; echo(): void; level(v: number): void; error(t: string): void; teacher(): string }
 interface Rec { lang: string; continuous: boolean; interimResults: boolean; start(): void; stop(): void; abort(): void; onresult: ((e: { resultIndex: number; results: ArrayLike<{ isFinal: boolean; 0: { transcript: string } }> }) => void) | null; onend: (() => void) | null; onerror: ((e: { error: string }) => void) | null }
 const Ctor = () => { if (typeof window === 'undefined') return undefined; const w = window as unknown as Record<string, new () => Rec>; return w.SpeechRecognition ?? w.webkitSpeechRecognition; };
-const DENIED = 'Микрофонға рұқсат берілмеді. Сұрақты жазып та қоюға болады.';
+const DENIED = packed ? 'Микрофонға рұқсат керек. «Allow» деп бассаңыз, бет қайта ашылады, сосын микрофонды тағы бір басыңыз. Claude телефон қосымшасында микрофон жоқ: бетті браузерде ашыңыз.' : 'Микрофонға рұқсат берілмеді. Сұрақты жазып та қоюға болады.';
 /** server – өз серверіміз, browser – браузердің өз тануы, device – құрылғының ішіндегі модель. */
 export type Way = 'server' | 'browser' | 'device';
-export const micWays = (server: boolean): Way | null => (server && typeof AudioWorkletNode !== 'undefined' && !!navigator.mediaDevices ? 'server' : safari() && hasEar() ? 'device' : Ctor() ? 'browser' : hasEar() ? 'device' : null);
+export const micWays = (server: boolean): Way | null => (server && typeof AudioWorkletNode !== 'undefined' && !!navigator.mediaDevices ? 'server' : (safari() || packed) && hasEar() ? 'device' : Ctor() ? 'browser' : hasEar() ? 'device' : null);
 
 export class Mic {
   on = false; held = false; private h: MicHooks; private way: Way; private stream: MediaStream | null = null; private ac: AudioContext | null = null; private ws: WebSocket | null = null; private vad = new Vad(); private pre: ArrayBuffer[] = []; private wait: ArrayBuffer[] = []; private rec: Rec | null = null; private began = false; private heard = ''; private n = 0; private live = false;

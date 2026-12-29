@@ -72,7 +72,7 @@ export function AnswerBox({ value, onChange, label, rows = 6, about }: { value: 
     <div className="answer">
       <textarea aria-label={label} rows={rows} value={mic.part ? `${value}${value ? ' ' : ''}${mic.part}` : value} onChange={(e) => onChange(e.target.value)} placeholder="Жауабыңыз" />
       {mic.way
-        ? <><button className={mic.on ? 'primary' : 'ghost'} onClick={mic.toggle} aria-pressed={mic.on}>{!mic.on ? 'Дауыспен айту' : mic.ready ? 'Тыңдап тұр. Тоқтату' : 'Құлақ қосылып жатыр…'}</button><small role="status">{mic.on && !mic.ready && mic.way === 'device' ? 'Қазақша тану моделі жүктеліп жатыр: бірінші рет қана, шамамен 60 МБ. «Тыңдап тұр» деп шыққанда айтыңыз.' : mic.way === 'device' ? 'Дауысыңыз осы құрылғының ішінде танылады, ешқайда жіберілмейді.' : 'Дауысты браузердің өз қызметі мәтінге айналдырады, оған интернет керек болуы мүмкін. Қолданба дауысты сақтамайды.'}</small></>
+        ? <><button className={mic.on ? 'primary' : 'ghost'} onClick={mic.toggle} aria-pressed={mic.on}>{!mic.on ? 'Дауыспен айту' : mic.ready ? 'Тыңдап тұр. Тоқтату' : 'Құлақ қосылып жатыр…'}</button><small role="status">{mic.on && !mic.ready && mic.way === 'device' ? `Қазақша тану моделі жүктеліп жатыр: бірінші рет қана, шамамен 60 МБ. Дайыны: ${mic.percent}%. «Тыңдап тұр» деп шыққанда айтыңыз.` : mic.way === 'device' ? 'Дауысыңыз осы құрылғының ішінде танылады, ешқайда жіберілмейді.' : 'Дауысты браузердің өз қызметі мәтінге айналдырады, оған интернет керек болуы мүмкін. Қолданба дауысты сақтамайды.'}</small></>
         : <small>Дауыспен айту үшін пернетақтадағы диктовканы (микрофон белгісі) қолданыңыз.</small>}
       {mic.error && <p className="warn" role="alert">{mic.error}</p>}
     </div>

@@ -1,5 +1,5 @@
 /** claude.ai .glb, .hdr, .onnx түріндегі файлды барлық көрерменге бере бермейді, .json-ды береді. Сол нұсқада дерек base64 жолдарының тізімі болып жатады. */
-export const VOICE_PARTS = 3;
+export const VOICE_PARTS = 3, EAR_PARTS = 5;
 export const encoded = import.meta.env?.VITE_PACK === '1';
 export function decode(json: string): Uint8Array<ArrayBuffer>[] { return (JSON.parse(json) as string[]).map((line) => { const s = atob(line), b = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) b[i] = s.charCodeAt(i); return b; }); }
 export const encode = (b: Uint8Array): string => { const out: string[] = [], step = 49152; for (let i = 0; i < b.length; i += step) { let s = ''; const x = b.subarray(i, i + step); for (let j = 0; j < x.length; j += 8192) s += String.fromCharCode(...x.subarray(j, j + 8192)); out.push(btoa(s)); } return `[\n${out.map((x) => JSON.stringify(x)).join(',\n')}\n]\n`; };

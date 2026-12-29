@@ -3,6 +3,7 @@ import { calm, canWebGL } from '../lib/device.ts';
 import { hush, knock, talk } from '../lib/tutor.ts';
 import { clipOf } from '../lib/voice.ts';
 import type { Action } from '../three/azu.ts';
+import type { Track, Voice } from '../talk/voice.ts';
 import type { Stage } from '../three/stage.ts';
 
 /** Азу ұстаз бір өзі, модельсіз: сахнасы мен сөйлеуі. */
@@ -23,5 +24,7 @@ export function useAzu() {
   };
   const stop = () => { turn.current++; now.current = ''; clearTimeout(timer.current); hush(); stage.current?.azu.hush(); };
   stopRef.current = stop;
-  return { cv, pct, ready, bubble, say, stop, act, speaking: () => now.current };
+  /** Дайын сөйлемді емес, Claude жауабын айтқанда: ерні мен бұлты. */
+  const live = (t: Track | null, v: Voice) => { if (!t) { stage.current?.azu.hush(); stage.current?.azu.play('listen', 'listen'); return; } setBubble(t.text); stage.current?.azu.voice({ text: t.text, seconds: t.ms / 1000, level: t.level, time: () => v.time() }); };
+  return { cv, live, pct, ready, bubble, say, stop, act, speaking: () => now.current };
 }

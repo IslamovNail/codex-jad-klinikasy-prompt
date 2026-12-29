@@ -14,6 +14,8 @@ import { chime, hush, sound, talk, unlock } from '../lib/tutor.ts';
 import { sampler } from '../talk/live.ts';
 import { ear, hasEar } from '../talk/ear.ts';
 import { Mic, micWays } from '../talk/mic.ts';
+import { AskTeacher } from '../components/AskTeacher.tsx';
+import { packed } from '../lib/voice.ts';
 import { useAzu } from './useAzu.ts';
 
 export const VSLOT = 'viva:biomat';
@@ -24,7 +26,7 @@ const WORD: Record<Verdict, [string, string]> = { said: ['✓', 'айтылды'
 const STOPWORD = /(^|\s)(айтып болдым|болдым|бітті|болды)[.!]?$/i;
 
 export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boolean) => void; onBook: (t: Task[]) => void }) {
-  const [r, setR] = useState(from), [phase, setPhase] = useState<Phase>('intro'), [text, setText] = useState(''), [part, setPart] = useState(''), [res, setRes] = useState<Checked | null>(null), [tries, setTries] = useState(0), [mic, setMic] = useState(false), [live, setLive] = useState(false), [err, setErr] = useState(''), [snd, setSnd] = useState(sound.on);
+  const [r, setR] = useState(from), [phase, setPhase] = useState<Phase>('intro'), [text, setText] = useState(''), [part, setPart] = useState(''), [res, setRes] = useState<Checked | null>(null), [tries, setTries] = useState(0), [mic, setMic] = useState(false), [live, setLive] = useState(false), [err, setErr] = useState(''), [pct, setPct] = useState(ear.percent), [snd, setSnd] = useState(sound.on);
   const azu = useAzu(), micRef = useRef<Mic | null>(null), lines = useRef<string[]>([]), partRef = useRef(''), job = useRef(0), [dev, setDev] = useState(false), way = dev ? 'device' : micWays(false), box = useRef<HTMLTextAreaElement>(null), blocked = useRef(false), checkRef = useRef<() => void>(() => {});
   const task = r.tasks[r.i] as Task | undefined, step = task && stepOf(task), b = task && BILETS.find((x) => x.n === task.n);
   useKeep(VSLOT, () => (phase !== 'intro' && r.i < r.tasks.length ? { title: `Ауызша: ${r.title}`, note: `${r.i + 1}/${r.tasks.length} сұрақ`, path: 'bilet', data: r } : null), [r, phase]);
@@ -33,9 +35,9 @@ export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boo
 
   const heard = (t: string) => { lines.current = joinHeard(lines.current, t); const all = lines.current.join(' '), end = STOPWORD.exec(all); partRef.current = ''; setPart(''); if (end && t.trim().split(/\s+/).length <= 3) { lines.current = [all.slice(0, end.index).trim()].filter(Boolean); setText(lines.current.join(' ')); checkRef.current(); return; } setText(all); };
   const listen = () => {
-    if (!way || micRef.current?.on) return; setErr('');
+    if (!way || micRef.current?.on) return; setErr(''); ear.exam = true; ear.onPercent = () => setPct(ear.percent);
     const m = micRef.current = new Mic(way, { ready: () => setLive(true), state: (on) => { setMic(on); if (!on) setLive(false); }, start: () => { }, level: () => { }, echo: () => { partRef.current = ''; setPart(''); }, teacher: azu.speaking, partial: (t) => { partRef.current = t; setPart(t); }, final: heard,
-      error: (t) => { blocked.current = true; if (way === 'browser' && hasEar() && !/рұқсат/.test(t)) { setDev(true); ear.start(); setErr(`${t.split('.')[0]}. Енді телефонның өз құлағын қостым, микрофонды қайта басыңыз`); return; } setErr(t.split('.')[0]); } }); void m.open();
+      error: (t) => { blocked.current = true; if (way === 'browser' && hasEar() && !/рұқсат/.test(t)) { setDev(true); ear.start(); setErr(`${t.split('.')[0]}. Енді телефонның өз құлағын қостым, микрофонды қайта басыңыз`); return; } setErr(packed ? t : t.split('.')[0]); } }); void m.open();
   };
   const clear = () => { lines.current = []; partRef.current = ''; setText(''); setPart(''); };
   const ready = () => { setPhase('hear'); azu.act('listen', 'listen'); if (!blocked.current && (way === 'device' || !safari())) listen(); };
@@ -49,7 +51,7 @@ export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boo
     const said = lines.current.join(' ').trim(), n = ++job.current; setText(said); if (!said) { azu.say([TELL.none], { act: 'wake', then: 'listen', done: ready }); return; }
     setPhase('check'); azu.act('think', 'think'); let out: Checked = { ...judge(task, said), said, by: 'local' };
     const sample = await Promise.race([sampler(), new Promise<null>((ok) => setTimeout(() => ok(null), 2500))]); if (n !== job.current) return;
-    if (sample) { const stop = new AbortController(), t = setTimeout(() => stop.abort(), 14_000); try { const a = await sample([{ role: 'user', content: claudePrompt(step, said) }], { signal: stop.signal, cache: false, modelTier: 'default', model: 'claude-sonnet-5-6', effort: 'low' }), c = readClaude(step, a.text); if (c) out = { ...c, said, by: 'claude' }; } catch { /* желі не рұқсат жоқ: құрылғыдағы салыстыру қалады */ } clearTimeout(t); if (n !== job.current) return; }
+    if (sample) { const stop = new AbortController(), t = setTimeout(() => stop.abort(), 14_000); try { const a = await sample([{ role: 'user', content: claudePrompt(step, said) }], { signal: stop.signal, cache: false, modelTier: 'default' }), c = readClaude(step, a.text); if (c) out = { ...c, said, by: 'claude' }; } catch { /* желі не рұқсат жоқ: құрылғыдағы салыстыру қалады */ } clearTimeout(t); if (n !== job.current) return; }
     if (res) out = { ...out, marks: best(res.marks, out.marks) };
     out.pass = enough(step, said, out);
     // Қате дәптері: бірінші реттен шықпаған ой жазылады, келесі жолы бірден айтылса, өшеді.
@@ -92,9 +94,10 @@ export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boo
         {phase === 'intro' && !over && <><button className="primary wide" onClick={() => { unlock(); if (way === 'device') ear.start(); sound.set(true); setSnd(true); begin(r.tasks[r.i]); }}>{r.i ? 'Жалғастыру' : r.learn ? 'Дайынмын, түсіндір' : 'Дайынмын, сұра'}</button><p className="note">{way ? `Браузер микрофонға рұқсат сұрайды, рұқсат беріңіз. ${way === 'device' ? 'Дауысыңыз телефонның өз ішінде танылады, ешқайда жіберілмейді. Бірінші рет қазақша модель жүктеледі, шамамен 60 МБ.' : 'Дауысты мәтінге браузердің өз қызметі айналдырады, қолданба дауысты сақтамайды.'}` : 'Бұл жерде микрофон жоқ. Chrome браузерінде ашсаңыз, дауыспен айтасыз. Мұнда жауапты жазып не пернетақтаның микрофонымен айтып беруге болады.'}</p></>}
         {phase === 'teach' && step?.easy && <><div className="mnemo"><b>Қысқа жауап</b><span>{step.easy[1]}</span></div><button className="primary wide" onClick={() => ask(task!)}>Түсіндім, енді сұра</button><div className="row"><button className="ghost" onClick={() => explain(task!)}>Қайта түсіндір</button><button className="ghost" onClick={next}>Өткізіп жібер</button></div></>}
         {!over && (phase === 'ask' || phase === 'hear') && <>
-          <div className="talkrow">{way && <button className={mic ? 'mic on' : 'mic'} aria-pressed={mic} aria-label={mic ? 'Микрофонды өшіру' : 'Микрофонды қосу'} onClick={toggle}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></button>}<p role="status">{mic ? (live ? 'Тыңдап тұрмын, айта бер. Біткенде «болдым» де.' : way === 'device' && ear.state === 'load' ? 'Құлағым жүктеліп жатыр: бірінші рет қана, шамамен 60 МБ. Wi-Fi болса, жақсы. Күте тұр не жауабыңды жазып бер.' : 'Микрофон қосылып жатыр') : phase === 'ask' ? 'Сұрақты тыңда' : way ? 'Микрофонды басып айт' : 'Жауабыңды жаз'}</p></div>
+          <div className="talkrow">{way && <button className={mic ? 'mic on' : 'mic'} aria-pressed={mic} aria-label={mic ? 'Микрофонды өшіру' : 'Микрофонды қосу'} onClick={toggle}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></button>}<p role="status">{mic ? (live ? 'Тыңдап тұрмын, айта бер. Біткенде «болдым» де.' : way === 'device' && ear.state === 'load' ? `Құлағым жүктеліп жатыр: ${pct}%. Бірінші рет қана, шамамен 60 МБ, Wi-Fi болса, жақсы. Күте тұр не жауабыңды жазып бер.` : 'Микрофон қосылып жатыр') : phase === 'ask' ? 'Сұрақты тыңда' : way ? 'Микрофонды басып айт' : 'Жауабыңды жаз'}</p></div>
           {res && miss.length > 0 && <p className="note">Қалған ой: {miss.length}. Қалғанын ғана айтсаң болады.</p>}
-          {err && <p className="warn">{err}. Жауапты төменге жазыңыз не пернетақтаның микрофонымен айтыңыз. iPhone-да мекенжай жолының сол жағындағы белгіні басып, «Микрофон» → «Рұқсат ету» дегенді таңдаңыз. Claude қосымшасында микрофон ашылмаса, <a href="https://islamovnail.github.io/codex-jad-klinikasy-prompt/#/bilet" target="_blank" rel="noreferrer">сайтты Chrome-да ашыңыз</a>.</p>}
+          {err && packed && <p className="warn">{err}</p>}
+          {err && !packed && <p className="warn">{err}. Жауапты төменге жазыңыз не пернетақтаның микрофонымен айтыңыз. iPhone-да мекенжай жолының сол жағындағы белгіні басып, «Микрофон» → «Рұқсат ету» дегенді таңдаңыз. Claude қосымшасында микрофон ашылмаса, <a href="https://islamovnail.github.io/codex-jad-klinikasy-prompt/#/bilet" target="_blank" rel="noreferrer">сайтты Chrome-да ашыңыз</a>.</p>}
           <textarea ref={box} aria-label="Айтқаныңыз" placeholder="Айтқаныңыз осында жазылып отырады. Қате танылса, түзете аласыз." value={`${text}${part ? `${text ? ' ' : ''}${part}` : ''}`} onChange={(e) => { lines.current = [e.target.value]; partRef.current = ''; setPart(''); setText(e.target.value); if (phase === 'ask') { azu.stop(); setPhase('hear'); } }} />
           <button className="primary wide" onClick={() => void check()}>Айтып болдым, тексер</button><div className="row"><button className="ghost" onClick={() => { micRef.current?.close(); lines.current = ['Білмеймін']; void check(); }}>Білмеймін</button><button className="ghost" onClick={() => { micRef.current?.close(); azu.say([step!.ask], { act: 'explain1', then: 'listen', done: ready }); }}>Сұрақты қайтала</button></div>
         </>}
@@ -109,6 +112,7 @@ export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boo
           {!res.pass && (miss.length > 0 || res.wrong.length > 0) && tries < MAX && <button className="primary wide" onClick={again}>Қатемді түзетіп, қайта айтамын</button>}<button className={!res.pass && (miss.length || res.wrong.length) && tries < MAX ? 'ghost wide' : 'primary wide'} onClick={next}>{r.i + 1 < r.tasks.length ? 'Келесі сұрақ' : 'Аяқтау'}</button>
           <blockquote className="heard"><small>Айтқаның:</small><br />{res.said}</blockquote><p className="note">{res.by === 'claude' ? 'Жауабыңды Claude тексерді.' : 'Жауап түйін сөздер мен сандар бойынша салыстырылды. Дұрыс айтсаң да танылмаса, «Айттым» дегенді бас.'}</p>
         </>}
+        {!over && phase !== 'intro' && phase !== 'check' && <AskTeacher key={`${task.n}${task.step}`} context={`${setName(task.n)}, ${step!.title}. Сұрақ: ${step!.ask}\nДұрыс жауабы: ${step!.points.map((p) => p.t).join(' ')}${step!.easy ? `\nОңай түсіндірмесі: ${step!.easy.join(' ')}` : ''}${res ? `\nОқушының жауабы: ${res.said.slice(0, 600)}` : ''}`} onOpen={() => { job.current++; micRef.current?.close(); azu.stop(); if (phase === 'ask') setPhase('hear'); azu.act('listen', 'listen'); }} onThink={() => azu.act('think', 'think')} onVoice={azu.live} />}
         {over && <>{left.length > 0 && <button className="primary wide" onClick={() => { azu.stop(); onBook(left); }}>Қателеріммен қазір жұмыс істеймін</button>}<button className={left.length ? 'ghost wide' : 'primary wide'} onClick={() => leave(false)}>Билеттерге қайту</button>{left.length > 0 && <ul className="marks">{left.flatMap((t) => stepOf(t).points.map((p) => <li key={`${t.n}${p.id}`} className="missing"><i aria-hidden="true">✗</i><span>{p.t}</span></li>))}</ul>}</>}
       </div>
     </main>

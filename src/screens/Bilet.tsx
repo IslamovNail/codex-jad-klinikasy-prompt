@@ -1,8 +1,10 @@
 import { useState } from 'react';
 import { PackArt, ToothArt } from '../components/BiletArt.tsx';
+import { AskTeacher } from '../components/AskTeacher.tsx';
 import { Grades } from '../components/Locus.tsx';
 import { Again, Head, Tabs } from '../components/ui.tsx';
 import { BILETS, FAMILIES, KLASS, klassOf, MAT_HOOK, matOf, PHANTOM, PLAN, Q1_HOOK, RULES, STAGE_HOOK, STAGES, TOOLS, type Bilet as B, type Klass, type Material } from '../lib/bilet.ts';
+import { claude, LIVE } from '../lib/host.ts';
 import { unlock } from '../lib/tutor.ts';
 import { drop, peek, rest, take, useKeep } from '../lib/resume.ts';
 import { go } from '../lib/router.ts';
@@ -23,13 +25,14 @@ export function Bilet({ path }: { path: string[] }) {
   if (hear !== null) return <Listen n={hear} onEnd={() => setHear(null)} onSay={() => { const n = hear; setHear(null); sayOne(n); }} />;
   if (run) return <Drill from={run} onEnd={(keep) => { if (keep) rest(SLOT); else drop(SLOT); setRun(null); }} />;
   const one = BILETS.find((b) => String(b.n) === at);
-  if (one) return <main><Head title={`${one.n}-билет`} back="bilet" /><button className="primary huge" onClick={() => sayOne(one.n, true)}>Мұғалім түсіндірсін, сосын сұрасын</button><button className="ghost wide" onClick={() => sayOne(one.n)}>Мұғалімге айтып беру</button><button className="ghost wide" onClick={() => { unlock(); setHear(one.n); }}>Мұғалім оқып берсін, тыңдаймын</button><article className="notes"><First b={one} /><Second m={matOf(one.mat)} /></article><div className="row">{one.n > 1 && <button className="ghost" onClick={() => go(`bilet/${one.n - 1}`)}>Алдыңғы</button>}{one.n < BILETS.length && <button className="primary" onClick={() => go(`bilet/${one.n + 1}`)}>Келесі билет</button>}</div></main>;
+  if (one) return <main><Head title={`${one.n}-билет`} back="bilet" /><button className="primary huge" onClick={() => sayOne(one.n, true)}>Мұғалім түсіндірсін, сосын сұрасын</button><button className="ghost wide" onClick={() => sayOne(one.n)}>Мұғалімге айтып беру</button><button className="ghost wide" onClick={() => { unlock(); setHear(one.n); }}>Мұғалім оқып берсін, тыңдаймын</button><AskTeacher key={one.n} context={`${one.n}-билет. ${stepsOf(one.n).map((s) => `${s.title}: ${s.points.map((p) => p.t).join(' ')}`).join('\n').slice(0, 5000)}`} /><article className="notes"><First b={one} /><Second m={matOf(one.mat)} /></article><div className="row">{one.n > 1 && <button className="ghost" onClick={() => go(`bilet/${one.n - 1}`)}>Алдыңғы</button>}{one.n < BILETS.length && <button className="primary" onClick={() => go(`bilet/${one.n + 1}`)}>Келесі билет</button>}</div></main>;
   const start = (list: number[]) => setRun({ queue: shuffle(list), pos: 0, part: 1, low: false, bad: [] }), all = BILETS.map((b) => b.n), weak = all.filter((n) => recs[rid(n)] && !recs[rid(n)].ok), done = all.filter((n) => recs[rid(n)]?.ok).length, book = mistakes(recs), wrongs = book.reduce((k, t) => k + t.only!.length, 0);
   return (
     <main>
       <Head title="15 билет" />
       <Tabs label="Бөлім" value={tab} onChange={(v) => go(v === 'all' ? 'bilet' : `bilet/${v}`)} options={[['all', 'Билеттер'], ['more', 'Сұрақ-жауап'], ['base', 'Аспап'], ['plan', 'Әдіс']]} />
       {tab === 'base' ? <><button className="primary huge" onClick={() => sayOne(COMMON)}>Мұғалімге айтып беру</button><button className="ghost wide" onClick={() => { unlock(); setHear(COMMON); }}>Мұғалім оқып берсін, тыңдаймын</button><Base /></> : tab === 'more' ? <More say={sayOne} hear={(n) => { unlock(); setHear(n); }} /> : tab === 'plan' ? <Method /> : <>
+        {!claude() && <p className="tip">Claude-тың өзі ойланып, кез келген сұрағыңызға жауап берсін десеңіз, <a href={LIVE} target="_blank" rel="noreferrer">Claude нұсқасын ашыңыз</a>. Онда да дауыспен сөйлесуге болады.</p>}
         <p>Биоматериалдар, практикалық емтихан. Сіз айтасыз, мұғалім тыңдайды, жазып отырады, қатеңізді тауып айтады.</p>
         {oldOral && <Again title={`Ауызша жауап аяқталмаған: ${oldOral.title}`} note={`${oldOral.i + 1}/${oldOral.tasks.length} сұрақ`} onGo={() => { unlock(); setOral(oldOral); }} />}
         <button className="primary huge" onClick={() => sayOne(shuffle(all.filter((n) => !recs[rid(n)]?.ok).length ? all.filter((n) => !recs[rid(n)]?.ok) : all)[0])}>Мұғалім билет сұрасын</button>
