@@ -17,10 +17,10 @@ import { Written } from './screens/Written.tsx';
 import './style.css';
 
 const NAV: [string, string, string][] = [
-  ['today', 'Бүгін', 'M5 4h14v16H5zM5 9h14M9 2v4m6-4v4'], ['tutor', 'Мұғалім', 'M2 9l10-5 10 5-10 5L2 9Zm4 2.500V17c3 3 9 3 12 0v-5.500M21 9.500V16'], ['test', 'Тест', 'M4 5h3v3H4zM4 11h3v3H4zM4 17h3v3H4zM11 6.500h9M11 12.500h9M11 18.500h9'],
+  ['today', 'Бүгін', 'M5 4h14v16H5zM5 9h14M9 2v4m6-4v4'], ['tutor', 'Мұғалім', 'M2 9l10-5 10 5-10 5L2 9Zm4 2.500V17c3 3 9 3 12 0v-5.500M21 9.500V16'], ['bilet', 'Билет', 'M4 6h16v4a2 2 0 0 0 0 4v4H4v-4a2 2 0 0 0 0-4V6Zm5 0v12m4-8h4m-4 4h4'], ['test', 'Тест', 'M4 5h3v3H4zM4 11h3v3H4zM4 17h3v3H4zM11 6.500h9M11 12.500h9M11 18.500h9'],
   ['oral', 'Ауызша', 'M9 4a3 3 0 0 1 6 0v7a3 3 0 0 1-6 0V4ZM5 11a7 7 0 0 0 14 0m-7 7v4'], ['atlas', 'Атлас', 'M12 3l8 4.500v9L12 21l-8-4.500v-9L12 3Zm0 9 8-4.500M12 12v9m0-9L4 7.500'],
 ];
-const PARENT: Record<string, string> = { bilet: 'today', memo: 'atlas', written: 'oral' };
+const PARENT: Record<string, string> = { memo: 'atlas', written: 'oral' };
 function Ready({ children }: { children: ReactNode }) { need(useStore().subject); return children; }
 function App() {
   const [tab = 'today', ...rest] = useRoute(), nonce = useNonce(), { subject, theme } = useStore();

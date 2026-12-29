@@ -30,7 +30,7 @@ export function Today() {
           <button aria-pressed={s.id === st.subject} onClick={() => setState({ subject: s.id })}>{s.name}</button>
           <label><span className="sr">{s.name}: емтихан күні</span><input type="date" value={st.exams[s.id] ?? ''} onChange={(e) => setState((x) => ({ exams: { ...x.exams, [s.id]: e.target.value || undefined } }))} /></label>
         </div>))}</section>
-      {st.subject === 'biomat' && <Again title="15 практикалық билет" note="Екінші кезең: толық жауап, сынау, бір кештік жоспар" act="Ашу" onGo={() => go('bilet')} />}
+      {st.subject === 'biomat' && <Again title="15 билет" note="Практикалық емтихан: толық жауап, әдіс, сынау" act="Ашу" onGo={() => go('bilet')} />}
       <section className="start">
         <Odontogram subject={st.subject} base="memo" />
         <p className="plan">{plan.left === null ? 'Емтихан күнін қойсаңыз, күндік мөлшер есептеледі.' : plan.left < 0 ? 'Емтихан күні өтіп кеткен. Жаңа күн қойыңыз.' : plan.left === 0 ? 'Емтихан бүгін. Тек қайталаңыз.' : `Емтиханға ${plan.left} күн қалды.`} Қайталау: {due}. Бүгінгі жаңасы: {plan.todayNew}. Бекігені: {firm} / {all.length}.</p>
