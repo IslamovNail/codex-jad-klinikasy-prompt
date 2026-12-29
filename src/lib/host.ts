@@ -9,3 +9,7 @@ export async function saveFile(b: Blob, name: string): Promise<boolean> {
 }
 /** Ұстаздың Claude миы бар нұсқасы. */
 export const LIVE = 'https://claude.ai/artifact/7EYG4XT728iTMXx7xCYT59';
+/** Claude мұғалімді осы сұрақпен ашу: ол жақта бірден жауап бере бастайды. */
+export const liveAsk = (q: string) => `${LIVE}#/tutor/ask/${encodeURIComponent(q.trim().slice(0, 500))}`;
+/** Сұрақты алмасу буферіне де саламыз: сілтемемен өтпей қалса, қойып жіберуге болады. */
+export const keepQuestion = (q: string) => { void navigator.clipboard?.writeText(q).catch(() => { }); };

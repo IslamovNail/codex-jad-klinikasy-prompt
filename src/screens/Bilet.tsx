@@ -11,7 +11,7 @@ import { go } from '../lib/router.ts';
 import { shuffle, type Grade } from '../lib/srs.ts';
 import { EASY_KLASS, EASY_MAT, type Easy } from '../lib/easy.ts';
 import { ALT, ALT_WARN, EXTRA, QA_REST, QA_REST_NOTE, QAS } from '../lib/extra.ts';
-import { COMMON, EX, mistakes, QA, setName, stepsOf, type Task } from '../lib/say.ts';
+import { COMMON, EX, mistakes, QA, setName, SHEET, stepsOf, type Task } from '../lib/say.ts';
 import { getState, grade, useStore } from '../lib/store.ts';
 import { Listen, Viva, VSLOT, type VivaRun } from './Viva.tsx';
 
@@ -25,7 +25,7 @@ export function Bilet({ path }: { path: string[] }) {
   if (hear !== null) return <Listen n={hear} onEnd={() => setHear(null)} onSay={() => { const n = hear; setHear(null); sayOne(n); }} />;
   if (run) return <Drill from={run} onEnd={(keep) => { if (keep) rest(SLOT); else drop(SLOT); setRun(null); }} />;
   const one = BILETS.find((b) => String(b.n) === at);
-  if (one) return <main><Head title={`${one.n}-билет`} back="bilet" /><button className="primary huge" onClick={() => sayOne(one.n, true)}>Мұғалім түсіндірсін, сосын сұрасын</button><button className="ghost wide" onClick={() => sayOne(one.n)}>Мұғалімге айтып беру</button><button className="ghost wide" onClick={() => { unlock(); setHear(one.n); }}>Мұғалім оқып берсін, тыңдаймын</button><AskTeacher key={one.n} context={`${one.n}-билет. ${stepsOf(one.n).map((s) => `${s.title}: ${s.points.map((p) => p.t).join(' ')}`).join('\n').slice(0, 5000)}`} /><article className="notes"><First b={one} /><Second m={matOf(one.mat)} /></article><div className="row">{one.n > 1 && <button className="ghost" onClick={() => go(`bilet/${one.n - 1}`)}>Алдыңғы</button>}{one.n < BILETS.length && <button className="primary" onClick={() => go(`bilet/${one.n + 1}`)}>Келесі билет</button>}</div></main>;
+  if (one) return <main><Head title={`${one.n}-билет`} back="bilet" /><button className="primary huge" onClick={() => sayOne(one.n, true)}>Мұғалім түсіндірсін, сосын сұрасын</button><button className="ghost wide" onClick={() => sayOne(one.n)}>Мұғалімге айтып беру</button><button className="ghost wide" onClick={() => sayOne(SHEET + one.n)}>Нақты емтихандағыдай: 20 критерий, 100 балл</button><button className="ghost wide" onClick={() => { unlock(); setHear(one.n); }}>Мұғалім оқып берсін, тыңдаймын</button><AskTeacher key={one.n} context={`${one.n}-билет. ${stepsOf(one.n).map((s) => `${s.title}: ${s.points.map((p) => p.t).join(' ')}`).join('\n').slice(0, 5000)}`} /><article className="notes"><First b={one} /><Second m={matOf(one.mat)} /></article><div className="row">{one.n > 1 && <button className="ghost" onClick={() => go(`bilet/${one.n - 1}`)}>Алдыңғы</button>}{one.n < BILETS.length && <button className="primary" onClick={() => go(`bilet/${one.n + 1}`)}>Келесі билет</button>}</div></main>;
   const start = (list: number[]) => setRun({ queue: shuffle(list), pos: 0, part: 1, low: false, bad: [] }), all = BILETS.map((b) => b.n), weak = all.filter((n) => recs[rid(n)] && !recs[rid(n)].ok), done = all.filter((n) => recs[rid(n)]?.ok).length, book = mistakes(recs), wrongs = book.reduce((k, t) => k + t.only!.length, 0);
   return (
     <main>
@@ -36,6 +36,7 @@ export function Bilet({ path }: { path: string[] }) {
         <p>Биоматериалдар, практикалық емтихан. Сіз айтасыз, мұғалім тыңдайды, жазып отырады, қатеңізді тауып айтады.</p>
         {oldOral && <Again title={`Ауызша жауап аяқталмаған: ${oldOral.title}`} note={`${oldOral.i + 1}/${oldOral.tasks.length} сұрақ`} onGo={() => { unlock(); setOral(oldOral); }} />}
         <button className="primary huge" onClick={() => sayOne(shuffle(all.filter((n) => !recs[rid(n)]?.ok).length ? all.filter((n) => !recs[rid(n)]?.ok) : all)[0])}>Мұғалім билет сұрасын</button>
+        <button className="ghost wide" onClick={() => sayOne(SHEET + shuffle(all)[0])}>Нақты емтихандағыдай: 20 критерий, 100 балл</button>
         {wrongs > 0 && <button className="ghost wide" onClick={() => say('Қателермен жұмыс', book)}>Қате дәптері: {wrongs} қатемен жұмыс</button>}
         {old && <Again title="Сынау аяқталмаған" note={`${old.pos + 1}/${old.queue.length}, ${old.queue[old.pos]}-билет`} onGo={() => setRun(old)} />}
         <button className="ghost wide" onClick={() => start(all)}>15 билетті өзім сынаймын</button>
@@ -48,6 +49,7 @@ export function Bilet({ path }: { path: string[] }) {
   );
 }
 const Method = () => <article className="notes">
+  <h2>Емтихан бағдарламасы, 2026–2027</h2><dl className="nums"><div><dt>1-кезең</dt><dd>100 тест сұрағы, бағаның 40%-ы. «Тест» бөлімінде бағдарламаның матрицасы бойынша дайын сынақ бар.</dd></div><div><dt>2-кезең</dt><dd>Практика, бағаның 60%-ы. Екі бөлім: аспап пен қуысты егеу, сосын материал мен пломбалау. Әрқайсысында 10 критерий, әр критерий 5 балл.</dd></div></dl><details><summary>Оқытушы толтыратын парақ: 20 критерий</summary><ol className="keys">{stepsOf(SHEET + 1).map((s, i) => <li key={i}>{s.crit}</li>)}<li>Материалды еркін меңгерген, сенімді</li></ol><p className="note">5 – тамаша, 4 – өте жақсы, 3 – қабылданады, 2 – түзету керек, 0 – қабылданбайды.</p></details>
   <p>15 билетте 6 класс пен 5 материал отбасы ғана қайталанады. Сондықтан 30 жауап емес, 11 нәрсе жаттайсыз.</p>
   <div className="mnemo"><b>1-сұрақтың қаңқасы</b><span>{Q1_HOOK}</span></div><div className="mnemo"><b>Егеудің бес кезеңі</b><span>{STAGE_HOOK}</span></div><div className="mnemo"><b>2-сұрақтың қаңқасы</b><span>{MAT_HOOK}</span></div>
   <h2>Қай билет қай класс</h2><dl className="nums">{KLASS.map((k) => <div key={k.id}><dt>{k.name}</dt><dd><b>{BILETS.filter((b) => b.klass === k.id).map((b) => b.n).join(', ') || 'билетте жоқ'}</b><br />{k.hook}</dd></div>)}</dl>

@@ -1,5 +1,6 @@
 /** Мұғалімге ауызша жауап: сұрақтар, айтылған ойды табу, қатені табу. Бәрі осы құрылғыда есептеледі. */
 import { BILETS, KLASS, MATS, PHANTOM, STAGES, TOOLS, klassOf, matOf } from './bilet.ts';
+import { ASK_SHEET, matCrits, PREPS, toolCrits, type Crit } from './sheet.ts';
 import { HUMAN } from './human.ts';
 import { easyLines, easyOf, type Easy } from './easy.ts';
 import { ALT, EXTRA, QAS } from './extra.ts';
@@ -7,16 +8,18 @@ import { normalize, phraseHit, type Verdict } from './check.ts';
 import type { Rec } from './srs.ts';
 
 export interface Point { id: string; t: string }
-export interface Step { /** Оңай түсіндірмесі: билет сұрақтарында ғана. */ easy?: Easy | null; id: string; title: string; ask: string; points: Point[]; pic: 'tooth' | 'pack' | null }
+export interface Step { /** Оңай түсіндірмесі: билет сұрақтарында ғана. */ easy?: Easy | null; id: string; /** Бағалау парағындағы критерий. */ crit?: string; title: string; ask: string; points: Point[]; pic: 'tooth' | 'pack' | null }
 export interface Task { n: number; step: string; only?: string[] }
 export interface Wrong { said: string; right: string; id?: string }
 export interface Result { marks: Record<string, Verdict>; wrong: Wrong[] }
 
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1), dot = (s: string) => (/[.!?»]$/.test(s) ? s : `${s}.`);
-export const COMMON = 0, QA = 200, EX = 100;
+export const COMMON = 0, QA = 200, EX = 100, SHEET = 300;
+/** Билет нөмірі: емтихан парағы (301–315) да сол билетке жатады. */
+export const ticketOf = (n: number) => BILETS.find((b) => b.n === (n > SHEET ? n - SHEET : n));
 /** Ауызша сұралатын барлық жинақ. */
-export const SETS = [COMMON, ...BILETS.map((b) => b.n), ...EXTRA.map((_, i) => EX + i), QA];
-export const setName = (n: number) => (n === COMMON ? 'Аспап, фантом, бес кезең' : n === QA ? 'Сұрақ-жауап' : n >= EX ? EXTRA[n - EX].name : `${n}-билет`);
+export const SETS = [COMMON, ...BILETS.map((b) => b.n), ...EXTRA.map((_, i) => EX + i), QA, ...BILETS.map((b) => SHEET + b.n)];
+export const setName = (n: number) => (n === COMMON ? 'Аспап, фантом, бес кезең' : n === QA ? 'Сұрақ-жауап' : n > SHEET ? `${n - SHEET}-билет, емтихан парағы` : n >= EX ? EXTRA[n - EX].name : `${n}-билет`);
 export const ASK = {
   klass: 'Суретке қара. Бұл қай класс, неге олай, қиындығы неде?', prep: 'Осы кластың қуысын қалай егейсің? Ерекшеліктерін айт.', group: 'Мынау қандай материал? Атын, тобын, қалай қататынын айт.', make: 'Құрамын айт.', plus: 'Қасиеттерін айт: жақсысы мен жаманы.', use: 'Қайда қолданасың, қайда қолданбайсың?', tech: 'Енді техникасын ретімен айт.', how: 'Әсер ету механизмін түсіндір.',
   stages: 'Қуысты егеп тазалаудың бес кезеңін ретімен айт.', phantom: 'Фантомда қалай жұмыс істейтініңді айт.',
@@ -32,6 +35,11 @@ export function stepsOf(n: number): Step[] {
     { id: 'stages', title: 'Егеудің бес кезеңі', ask: ASK.stages, pic: null, points: pts('stages', STAGES.map(([a, t]) => `${a}: ${t}`)) }, { id: 'phantom', title: 'Фантомда жұмыс', ask: ASK.phantom, pic: null, points: pts('phantom', PHANTOM) },
     ...TOOLS.map(([a, d, u], i): Step => ({ id: `tool${i}`, title: a, ask: toolAsk(a), pic: null, points: pts(`tool${i}`, [d, u]) }))];
   if (n === QA) return QAS.map((x, i) => ({ id: `qa${i}`, title: 'Сұрақ-жауап', ask: x.q, pic: null, points: pts(`qa${i}`, [x.a]) }));
+  if (n > SHEET) {
+    const t = ticketOf(n)!, x = matOf(t.mat), base = stepsOf(t.n), old = (id: string) => base.find((s) => s.id === id)!, c = (q: Crit, pic: Step['pic'], title: string): Step => ({ id: q.id, crit: q.crit, title, ask: q.ask, pic, easy: q.easy ?? null, points: pts(q.id, q.points) }), m = matCrits(t.mat), mine = (id: string, crit: string, points: string[], ask: string): Step => ({ ...old(id), crit, ask, easy: old(id).easy, points: pts(id, points) });
+    return [...toolCrits(t.n).map((q) => c(q, null, 'Аспап')), { ...old('klass'), crit: 'Қуыс класын дұрыс анықтады', ask: ASK_SHEET.klass }, ...PREPS.map((q) => c(q, 'tooth', 'Егеп тазалау')),
+      { ...old('group'), crit: 'Материалдың тобын дұрыс анықтады' }, { ...old('make'), crit: 'Құрамын дұрыс айтты' }, { ...mine('plus', 'Артықшылықтарын айтты', x.plus, ASK_SHEET.good), easy: null }, { ...mine('plus', 'Кемшіліктерін айтты', x.minus, ASK_SHEET.bad), id: 'minus', easy: null, points: pts('minus', x.minus) }, { ...old('use'), crit: 'Көрсеткішін дұрыс айтты' }, c(m.kit, 'pack', 'Аспаптар'), { ...old('tech'), crit: 'Салу ерекшеліктерін айтып, көрсетті' }, c(m.time, 'pack', 'Уақыты'), c(m.rep, 'pack', 'Өкілдері')];
+  }
   if (n >= EX) { const e = EXTRA[n - EX]; return [{ id: 'group', title: e.name, ask: `${e.name}. Бұл не, қай топқа жатады?`, pic: null, points: pts('group', [e.group]) }, { id: 'make', title: e.name, ask: ASK.make, pic: null, points: pts('make', e.make) }, { id: 'plus', title: e.name, ask: ASK.plus, pic: null, points: pts('plus', [...e.plus, ...e.minus]) }, { id: 'use', title: e.name, ask: ASK.use, pic: null, points: pts('use', e.use) }]; }
   const b = BILETS.find((x) => x.n === n)!, k = klassOf(b.klass), m = matOf(b.mat), [name, ...kind] = m.name.split(' – ');
   const all: Step[] = [
@@ -43,7 +51,7 @@ export function stepsOf(n: number): Step[] {
 }
 export const stepOf = (t: Task): Step => { const s = stepsOf(t.n).find((x) => x.id === t.step)!; return t.only ? { ...s, points: s.points.filter((p) => t.only!.includes(p.id)) } : s; };
 /** Мұғалім айтатын барлық сөйлем: дауысы алдын ала жазылады. */
-export const sayLines = (): string[] => [...new Set([...Object.values(ASK), ...Object.values(TELL), ...easyLines(), ...Object.values(HUMAN).flat(), ...KLASS.map((k) => klassLine(k.id)), ...SETS.flatMap((n) => stepsOf(n).flatMap((s) => [s.ask, ...s.points.map((p) => p.t)]))])];
+export const sayLines = (): string[] => [...new Set([...Object.values(ASK), ...Object.values(TELL), ...easyLines(), ...PREPS.flatMap((p) => p.easy ?? []), ...Object.values(HUMAN).flat(), ...KLASS.map((k) => klassLine(k.id)), ...SETS.flatMap((n) => stepsOf(n).flatMap((s) => [s.ask, ...s.points.map((p) => p.t)]))])];
 
 // ── Қате дәптері ──
 export const pointKey = (n: number, id: string) => `biomat-say-${n}-${id}`;
@@ -88,7 +96,7 @@ const NAMES: [string, RegExp][] = [['adhesor', /^адх?езор/], ['alpha', /^
 
 /** Айтылған мәтінді сұрақтың ойларымен салыстырады. */
 export function judge(task: Task, said: string): Result {
-  const s = stepOf(task), marks: Record<string, Verdict> = {}, wrong: Wrong[] = [], b = BILETS.find((x) => x.n === task.n), tokens = digits(said).split(' ');
+  const s = stepOf(task), marks: Record<string, Verdict> = {}, wrong: Wrong[] = [], b = ticketOf(task.n), tokens = digits(said).split(' ');
   for (const p of s.points) { const or = task.n === QA ? QAS[Number(task.step.slice(2))].or : undefined, v = Math.max(share(core(p), said), or ? share(or, said) : 0); marks[p.id] = v >= need(core(p)) ? 'said' : v >= SOME ? 'partial' : 'missing'; }
   if (task.step === 'klass' && b) {
     const got = classesIn(said), right = +b.klass, bad = got.filter((n) => n !== right), p = s.points.find((x) => x.id === 'klass-0'); if (p) marks[p.id] = got.includes(right) ? 'said' : 'missing';

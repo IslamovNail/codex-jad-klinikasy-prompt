@@ -1,7 +1,7 @@
 /** Claude жоқ кездегі жауап: конспект мәтіні мен кітапхана сипаттамасынан құралады. Ештеңе ойдан қосылмайды, экранда солай жазылады. */
 import { findModels, findPart, keyWords } from './find.ts';
 import { library } from './library.ts';
-import { lecture, SURE, TOPICS, topicFor, type TopicRef } from './lecture.ts';
+import { lecture, simpler, SURE, TOPICS, topicFor, type TopicRef } from './lecture.ts';
 import { rank, type Passage } from './materials.ts';
 import { partAnswer, sampleFor } from './ready.ts';
 import type { Answer, ModelInfo, Shot } from './script.ts';
@@ -25,8 +25,8 @@ export function tour(m: ModelInfo): Shot[] {
 }
 const tidy = (s: Shot): Shot => Object.fromEntries(Object.entries(s).filter(([, v]) => v !== undefined)) as Shot;
 /** Силлабус тақырыбын толық түсіндіру. */
-export function fromTopic(t: TopicRef, all: Passage[]): Found | null {
-  const say = lecture(t.id, all).flatMap((x) => (x.length <= 400 ? [x] : pieces([x]))); if (!say.length) return null; const n0 = findModels(t.title, library, 1)[0], m = (n0?.score >= 4 ? n0.model : null) ?? library.models.find((x) => x.id === WHERE[t.subject]) ?? library.models[0];
+export function fromTopic(t: TopicRef, all: Passage[], easy = false): Found | null {
+  const say = (easy ? simpler(t.id, all) : lecture(t.id, all)).flatMap((x) => (x.length <= 400 ? [x] : pieces([x]))); if (!say.length) return null; const n0 = findModels(t.title, library, 1)[0], m = (n0?.score >= 4 ? n0.model : null) ?? library.models.find((x) => x.id === WHERE[t.subject]) ?? library.models[0];
   return { answer: { title: t.title.slice(0, 120), sure: 'high', shots: say.slice(0, 16).map((x, i) => tidy(light(x, m, i === 0))) }, from: 'notes', topicId: t.id, topic: t.title };
 }
 export function fromNotes(q: string, all: Passage[], seeing?: { model: string; part?: string }): Found | null {
@@ -34,6 +34,8 @@ export function fromNotes(q: string, all: Passage[], seeing?: { model: string; p
   const s = sampleFor(q); if (s) return { answer: s.answer, from: 'ready', sources: s.sources };
   const whole = topicFor(q); if (whole && whole.score >= SURE) { const a = fromTopic(whole.t, all); if (a) return a; }
   const found = findModels(q, library, 4), top = rank(q, all, 3).filter((x) => x.cover >= .7 && x.exact), keys = keyWords(q), knows = (m: ModelInfo) => { const has = keyWords([...Object.values(m.names), ...m.synonyms, m.about, ...m.parts.map((p) => `${p.name} ${p.latin}`)].join(' ')); return keys.filter((k) => has.includes(k)).length / Math.max(1, keys.length); }, how = /қалай|механизм|үдеріс|\bкак\b/iu.test(q) ? found.find((x) => x.model.id.startsWith('p_') && x.score >= 2 && x.score >= found[0].score * .7)?.model : undefined, best = how ?? found.find((x) => x.score >= 3 || (x.score >= 2.2 && knows(x.model) >= .5))?.model ?? null, hit = findPart(q, library, seeing?.model), part = hit && (!top.length || keys.every((w) => keyWords(`${hit.part.name} ${hit.part.latin} ${hit.model.names.kk}`).includes(w))) ? hit : null, p0 = top[0]?.p, text = p0 ? pieces(p0.say).slice(0, 5) : [];
+  // «коффердам деген не»: тақырыптың өз аты сұралса, толық сабағы шығады
+  if (p0 && !how && !best && keys.length && keys.every((k) => p0.head.has(k))) { const t = TOPICS.find((x) => x.id === p0.topicId), a = t && fromTopic(t, all); if (a) return a; }
   let shots: Shot[] = [], title = ''; if (best) { shots = tour(best); title = best.names.kk; } else if (part) { shots = partAnswer(part.model, part.part).shots; title = part.part.name; }
   if (shots.length && text.length) { const m = best ?? part!.model; shots = [...(best && !/^p_/.test(best.id) ? shots.slice(0, 3) : shots), ...text.map((t) => light(t, m, false))]; }
   if (!shots.length && text.length) { const n0 = findModels(p0.ask, library, 1)[0], near = (n0?.score >= 4 ? n0.model : null) ?? library.models.find((m) => m.id === WHERE[p0.subject]) ?? library.models[0]; shots = text.map((t, i) => light(t, near, i === 0)); title = p0.topic; }

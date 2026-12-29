@@ -4,12 +4,13 @@ import { Again, Head, SubjectPicker, Tabs, TopicSelect, topicTitle } from '../co
 import { findQuiz, quizMeta, typeName, type QuizMeta } from '../lib/content.ts';
 import { clock, useCountdown } from '../lib/hooks.ts';
 import { drop, peek, rest, take, useKeep } from '../lib/resume.ts';
+import { byMatrix } from '../lib/sheet.ts';
 import { shuffle } from '../lib/srs.ts';
 import { grade, setState, useStore, type State, type SubjectId } from '../lib/store.ts';
 
 type F = 'all' | 'wrong' | 'pic' | 'case';
 interface Saved { exam: boolean; ids: string[]; i: number; ok: number; res: Record<string, boolean>; left: number }
-interface Run { ids: QuizMeta[]; exam: boolean; from?: Saved }
+interface Run { ids: QuizMeta[]; exam: boolean; /** Бағдарлама матрицасы бойынша. */ full?: boolean; from?: Saved }
 const open = (s: SubjectId, d: Saved | null): Run | null => { if (!d) return null; const by = new Map(quizMeta(s).map((q) => [q.id, q])), ids = d.ids.map((x) => by.get(x)).filter((q) => q !== undefined); return ids.length === d.ids.length && d.i < ids.length ? { ids, exam: d.exam, from: d } : null; };
 export function Test({ path = [] }: { path?: string[] }) {
   const st = useStore();
@@ -18,7 +19,7 @@ export function Test({ path = [] }: { path?: string[] }) {
   const pool = useMemo(() => quizMeta(st.subject).filter((q) => (!topicId || q.topicId === topicId) && (level === '0' || q.level === +level)
     && (flt === 'all' || (flt === 'wrong' ? st.recs[q.id]?.ok === false : flt === 'pic' ? q.type === 'hotspot' : q.type === 'case'))), [st.subject, st.recs, topicId, level, flt]);
   const sure = pool.filter((q) => q.verified);
-  if (run) return run.exam ? <Exam slot={slot} ids={run.ids} from={run.from} minutes={st.exam.minutes} onEnd={end} /> : <Train slot={slot} ids={run.ids} from={run.from} onEnd={end} />;
+  if (run) return run.exam ? <Exam slot={slot} ids={run.ids} from={run.from} minutes={run.full ? 100 : st.exam.minutes} onEnd={end} /> : <Train slot={slot} ids={run.ids} from={run.from} onEnd={end} />;
   const n = Math.min(st.exam.count, sure.length);
   return (
     <main>
@@ -31,6 +32,7 @@ export function Test({ path = [] }: { path?: string[] }) {
       {mode === 'exam' && <>
         <div className="two"><label className="field"><span>Сұрақ саны</span><input type="number" min={5} max={200} value={st.exam.count} onChange={(e) => setState({ exam: { ...st.exam, count: clamp(+e.target.value, 1, 200) } })} /></label><label className="field"><span>Уақыты, минут</span><input type="number" min={5} max={240} value={st.exam.minutes} onChange={(e) => setState({ exam: { ...st.exam, minutes: clamp(+e.target.value, 1, 240) } })} /></label></div>
         <p className="note">Сан мен уақыт шартты: силлабуста нақты мөлшері жазылмаған. Сынаққа тек дереккөзбен расталған сұрақтар кіреді ({sure.length}).</p></>}
+      {mode === 'exam' && st.subject === 'biomat' && !topicId && <><button className="primary huge" onClick={() => setRun({ exam: true, ids: shuffle(byMatrix(byAge(quizMeta('biomat').filter((q) => q.verified), st.recs))), full: true })}>Нақты емтихан: 100 сұрақ, 100 минут</button><p className="note">Сұрақ саны мен тақырыптары – 2026–2027 емтихан бағдарламасының матрицасынан. Уақыты бағдарламада жазылмаған, 100 минут шартты.</p></>}
       {topicId && !topicId.startsWith(st.subject) ? <button className="primary huge" onClick={() => setTopic('')}>Осы пәннің бәрін көрсету</button>
         : mode === 'train' ? (pool.length ? <button className="primary huge" onClick={() => setRun({ exam: false, ids: hardFirst(pool, st.recs) })}>{pool.length} сұрақ: бастау</button> : <Empty flt={flt} />)
           : sure.length ? <button className="primary huge" onClick={() => setRun({ exam: true, ids: hardFirst(byAge(sure, st.recs).slice(0, n), st.recs) })}>{n} сұрақ, {st.exam.minutes} минут: бастау</button> : <Empty flt={flt} />}

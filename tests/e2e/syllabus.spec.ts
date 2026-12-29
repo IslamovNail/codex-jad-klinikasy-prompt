@@ -7,3 +7,10 @@ test('силлабус сұрағы: көшіріп қойса да, тізім�
   await page.getByRole('group', { name: 'Пән' }).getByRole('button').nth(1).click(); await page.getByRole('button', { name: /сұрақты көрсету/ }).click(); await page.locator('.syl ol button').last().click(); await expect(page.locator('.told li').first()).toBeVisible(); await expect(page.locator('.told')).not.toContainText('қақпақ');
   expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0); expect(bad).toEqual([]);
 });
+test('«түсінбедім» десе басқаша айтады, бөтен сұрақ Claude мұғалімге сұрағымен бірге кетеді, сілтемемен келген сұраққа бірден жауап береді', async ({ page }) => {
+  await page.goto(`${U}#/tutor`); const q = page.getByLabel('Сұрақ', { exact: true }), send = async (t: string) => { await q.fill(t); await page.getByRole('button', { name: 'Сұрау', exact: true }).click(); };
+  await send('мен мына сабақты түсінбедім, толық түсіндір'); await expect(page.locator('.nearby button')).toHaveCount(8, { timeout: 15_000 }); await page.locator('.nearby button').first().click(); await expect(page.locator('.told')).toContainText('асханадағы', { timeout: 15_000 });
+  await send('түсінбедім'); await expect(page.locator('.told')).toContainText('басқаша айтайын', { timeout: 15_000 }); await page.getByRole('button', { name: 'Келесі тақырып' }).click(); await expect(page.locator('.told')).toContainText('Турбина', { timeout: 15_000 });
+  await send('Аспан неге көк?'); await expect(page.locator('.oops a')).toHaveAttribute('href', `https://claude.ai/artifact/7EYG4XT728iTMXx7xCYT59#/tutor/ask/${encodeURIComponent('Аспан неге көк?')}`, { timeout: 15_000 });
+  await page.goto('about:blank'); await page.goto(`${U}#/tutor/ask/${encodeURIComponent('коффердам деген не')}`); await expect(page.locator('.told')).toContainText('резеңке плащ', { timeout: 40_000 }); await expect(page).toHaveURL(/#\/tutor$/);
+});

@@ -18,6 +18,20 @@ export function topicFor(q: string): { t: TopicRef; score: number } | null {
   return best;
 }
 export const SURE = .5;
+/** Сөз ішінде тақырыптың аты бар ма: «шицті түсінбедім» десе, сол тақырып керек. */
+const topicNamed = (n: string) => { const w = [...bag(n.replace(/түсін\S*|ұқпа\S*|оңай\S*|қайта|басқаша|жеңіл\S*|мына|мынау|сабақ\S*|мысалы|мендегі|сұрақ\S*|одан|проще|понял|понимаю|урок\S*/g, ' '))]; return w.length > 0 && BAGS.some((b) => w.filter((x) => b.sets[1].has(x) || b.sets[0].has(x)).length / w.length >= .6); };
+/** Оқушы нақты сұрақ емес, көмек сұрап тұр ма. */
+export function intent(q: string): 'again' | 'all' | 'hi' | null {
+  const n = normalize(q); if (/түсінбе|түсініксіз|ұқпадым|не понял|не понимаю|непонятно|оңайырақ|оңайлат|жеңілдет|проще|қайта (түсіндір|айт)|басқаша айт/.test(n) && n.split(' ').length < 18 && !topicNamed(n)) return 'again';
+  if (/(бәрін|барлық|барлығын|бүкіл|толық|все|всё).*(түсін|үйрет|сабақ|айт|тақырып|урок|объясни|понять)/.test(n) && n.split(' ').length < 16) return 'all'; if (/^(сәлем|сәлеметсіз|салем|привет|здравствуй|қалайсың)/.test(n) && n.split(' ').length < 5) return 'hi'; return null;
+}
+/** Ұқсас тақырыптар: дәл жауабы болмаса, таңдауға ұсынылады. */
+export function similarTopics(q: string, all: Passage[], max = 4): TopicRef[] {
+  const w = [...bag(q)]; if (!w.length) return []; const by = new Map<string, number>(); for (const p of all) { let k = 0; for (const x of w) if (p.stems.has(x) || p.head.has(x)) k++; if (k) by.set(p.topicId, Math.max(by.get(p.topicId) ?? 0, k + (w.some((x) => p.head.has(x)) ? .5 : 0))); }
+  return [...by].filter(([, k]) => k / w.length >= .34).sort((a, b) => b[1] - a[1]).slice(0, max).map(([id]) => TOPICS.find((t) => t.id === id)!);
+}
+/** «Түсінбедім» дегенде: сол тақырыптың өзі, бірақ қысқа сұрақ-жауаппен. */
+export function simpler(id: string, all: Passage[]): string[] { const p = all.filter((x) => x.topicId === id && x.say.length === 1 && x.ask.endsWith('?') && x.say[0].length < 140).slice(0, 7), h = HUMAN[id]; return ['Жарайды, асықпай, басқаша айтайын.', ...p.map((x) => `${x.ask} ${/[.!?]$/.test(x.say[0]) ? x.say[0] : `${x.say[0]}.`}`), ...(h ? [SHORT, h.at(-1)!] : [])]; }
 /** Ұстаз айтатын сөйлемдер, ретімен. */
 export function lecture(id: string, all: Passage[]): string[] {
   const h = HUMAN[id]; if (h) return [...h.slice(0, -1), SHORT, h.at(-1)!];

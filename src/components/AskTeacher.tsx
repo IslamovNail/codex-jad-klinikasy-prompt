@@ -1,6 +1,6 @@
 /** «Сұрағым бар»: сабақты тоқтатпай, ұстаздан кез келген нәрсені дауыспен не жазып сұрау. */
 import { useEffect, useRef, useState } from 'react';
-import { claude, LIVE } from '../lib/host.ts';
+import { claude, keepQuestion, LIVE, liveAsk } from '../lib/host.ts';
 import { useSpeech } from '../lib/hooks.ts';
 import { sound, unlock } from '../lib/tutor.ts';
 import { FAIL } from '../talk/api.ts';
@@ -41,7 +41,7 @@ export function AskTeacher({ context, onVoice, onOpen, onThink }: AskAt) {
       {mic.error && <p className="warn" role="alert">{mic.error}</p>}
       {sound.on && tts === 'load' && <p className="note" role="status">Даусым жүктеліп жатыр, бірінші рет қана. Жауабым әзірге мәтінмен шығады.</p>}
       <div className="chips">{['Түсінбедім, оңайырақ айт', 'Мысал келтір', 'Мұны қалай есте сақтаймын?', 'Емтиханда не сұрауы мүмкін?'].map((t) => <button key={t} disabled={busy} onClick={() => void send(t)}>{t}</button>)}</div>
-      {!claude() && <p className="note">Бұл сайтта жауап конспектіден алынады. Claude-тың өзі ойланып, кез келген сұраққа жауап беруі үшін <a href={LIVE} target="_blank" rel="noreferrer">Claude нұсқасын ашыңыз</a>.</p>}
+      {!claude() && <p className="note">Бұл сайтта жауап конспектіден алынады. Claude-тың өзі ойланып, кез келген сұраққа жауап беруі үшін <a href={asked || q ? liveAsk(asked || q) : LIVE} target="_blank" rel="noreferrer" onClick={() => keepQuestion(asked || q)}>Claude мұғалімді ашыңыз</a>, сұрағыңыз бірге жіберіледі.</p>}
     </section>
   );
 }

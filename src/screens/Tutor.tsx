@@ -17,7 +17,7 @@ import { calm, canWebGL } from '../lib/device.ts';
 export function Tutor({ path }: { path: string[] }) {
   const l = lessons.find((x) => x.id === path[0]); if (l) return <LessonView key={l.id} l={l} />;
   return (
-    <main className="teacher"><h1 className="sr-only">Мұғалім</h1><Teacher />
+    <main className="teacher"><h1 className="sr-only">Мұғалім</h1><Teacher question={path[0] === 'ask' ? path.slice(1).join('/') : undefined} />
       <h2>Дайын сабақтар</h2>
       <div className="lessons">{lessons.map((l) => <button key={l.id} className="tutor-card" onClick={() => { unlock(); go(`tutor/${l.id}`); }}><b>{l.title}</b><small>{l.steps.length} қадам, соңында ауызша билет. Шамамен 10 минут. Сұрақтар әр жолы басқа.</small><span className="primary">Сабақты бастау</span></button>)}</div>
       <p className="note">Әзірге екі толық сабақ дайын. Қалған тақырыптарды тест пен ауызша бөлімнен қайталаңыз.</p>
