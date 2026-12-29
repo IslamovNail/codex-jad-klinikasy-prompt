@@ -3,31 +3,41 @@ import { PackArt, ToothArt } from '../components/BiletArt.tsx';
 import { Grades } from '../components/Locus.tsx';
 import { Again, Head, Tabs } from '../components/ui.tsx';
 import { BILETS, FAMILIES, KLASS, klassOf, MAT_HOOK, matOf, PHANTOM, PLAN, Q1_HOOK, RULES, STAGE_HOOK, STAGES, TOOLS, type Bilet as B, type Klass, type Material } from '../lib/bilet.ts';
+import { unlock } from '../lib/tutor.ts';
 import { drop, peek, rest, take, useKeep } from '../lib/resume.ts';
 import { go } from '../lib/router.ts';
 import { shuffle, type Grade } from '../lib/srs.ts';
+import { COMMON, mistakes, stepsOf, type Task } from '../lib/say.ts';
 import { getState, grade, useStore } from '../lib/store.ts';
+import { Listen, Viva, VSLOT, type VivaRun } from './Viva.tsx';
 
 const SLOT = 'bilet:biomat', rid = (n: number) => `biomat-bilet-${n}`, byNo = (n: number) => BILETS.find((b) => b.n === n)!;
 interface Run { queue: number[]; pos: number; part: 1 | 2; low: boolean; bad: number[] }
 export function Bilet({ path }: { path: string[] }) {
   const { recs } = useStore(), at = path[0] ?? '', tab = at === 'plan' || at === 'base' ? at : 'all', [run, setRun] = useState<Run | null>(() => take<Run>(SLOT)), old = peek<Run>(SLOT);
+  const [oral, setOral] = useState<VivaRun | null>(() => take<VivaRun>(VSLOT)), oldOral = peek<VivaRun>(VSLOT), [hear, setHear] = useState<number | null>(null);
+  const say = (title: string, tasks: Task[]) => { unlock(); setOral({ title, tasks, i: 0, first: {} }); }, sayOne = (n: number) => say(n === COMMON ? 'Аспап, фантом, бес кезең' : `${n}-билет`, stepsOf(n).map((s) => ({ n, step: s.id })));
+  if (oral) return <Viva from={oral} key={oral.title + oral.tasks.length} onEnd={(keep) => { if (keep) rest(VSLOT); else drop(VSLOT); setOral(null); window.scrollTo(0, 0); }} onBook={(tasks) => { drop(VSLOT); say('Қателермен жұмыс', tasks); }} />;
+  if (hear !== null) return <Listen n={hear} onEnd={() => setHear(null)} onSay={() => { const n = hear; setHear(null); sayOne(n); }} />;
   if (run) return <Drill from={run} onEnd={(keep) => { if (keep) rest(SLOT); else drop(SLOT); setRun(null); }} />;
   const one = BILETS.find((b) => String(b.n) === at);
-  if (one) return <main><Head title={`${one.n}-билет`} back="bilet" /><article className="notes"><First b={one} /><Second m={matOf(one.mat)} /></article><div className="row">{one.n > 1 && <button className="ghost" onClick={() => go(`bilet/${one.n - 1}`)}>Алдыңғы</button>}{one.n < BILETS.length && <button className="primary" onClick={() => go(`bilet/${one.n + 1}`)}>Келесі билет</button>}</div></main>;
-  const start = (list: number[]) => setRun({ queue: shuffle(list), pos: 0, part: 1, low: false, bad: [] }), all = BILETS.map((b) => b.n), weak = all.filter((n) => recs[rid(n)] && !recs[rid(n)].ok), done = all.filter((n) => recs[rid(n)]?.ok).length;
+  if (one) return <main><Head title={`${one.n}-билет`} back="bilet" /><button className="primary huge" onClick={() => sayOne(one.n)}>Мұғалімге айтып беру</button><button className="ghost wide" onClick={() => { unlock(); setHear(one.n); }}>Мұғалім оқып берсін, тыңдаймын</button><article className="notes"><First b={one} /><Second m={matOf(one.mat)} /></article><div className="row">{one.n > 1 && <button className="ghost" onClick={() => go(`bilet/${one.n - 1}`)}>Алдыңғы</button>}{one.n < BILETS.length && <button className="primary" onClick={() => go(`bilet/${one.n + 1}`)}>Келесі билет</button>}</div></main>;
+  const start = (list: number[]) => setRun({ queue: shuffle(list), pos: 0, part: 1, low: false, bad: [] }), all = BILETS.map((b) => b.n), weak = all.filter((n) => recs[rid(n)] && !recs[rid(n)].ok), done = all.filter((n) => recs[rid(n)]?.ok).length, book = mistakes(recs), wrongs = book.reduce((k, t) => k + t.only!.length, 0);
   return (
     <main>
       <Head title="15 билет" />
       <Tabs label="Бөлім" value={tab} onChange={(v) => go(v === 'all' ? 'bilet' : `bilet/${v}`)} options={[['all', 'Билеттер'], ['plan', 'Жаттау әдісі'], ['base', 'Аспап пен класс']]} />
-      {tab === 'base' ? <Base /> : tab === 'plan' ? <Method /> : <>
-        <p>Биоматериалдар, практикалық емтихан. Билетті басып толық жауабын оқыңыз немесе бірден сынаңыз.</p>
+      {tab === 'base' ? <><button className="primary huge" onClick={() => sayOne(COMMON)}>Мұғалімге айтып беру</button><button className="ghost wide" onClick={() => { unlock(); setHear(COMMON); }}>Мұғалім оқып берсін, тыңдаймын</button><Base /></> : tab === 'plan' ? <Method /> : <>
+        <p>Биоматериалдар, практикалық емтихан. Сіз айтасыз, мұғалім тыңдайды, жазып отырады, қатеңізді тауып айтады.</p>
+        {oldOral && <Again title={`Ауызша жауап аяқталмаған: ${oldOral.title}`} note={`${oldOral.i + 1}/${oldOral.tasks.length} сұрақ`} onGo={() => { unlock(); setOral(oldOral); }} />}
+        <button className="primary huge" onClick={() => sayOne(shuffle(all.filter((n) => !recs[rid(n)]?.ok).length ? all.filter((n) => !recs[rid(n)]?.ok) : all)[0])}>Мұғалім билет сұрасын</button>
+        {wrongs > 0 && <button className="ghost wide" onClick={() => say('Қателермен жұмыс', book)}>Қате дәптері: {wrongs} қатемен жұмыс</button>}
         {old && <Again title="Сынау аяқталмаған" note={`${old.pos + 1}/${old.queue.length}, ${old.queue[old.pos]}-билет`} onGo={() => setRun(old)} />}
-        <button className="primary huge" onClick={() => start(all)}>15 билетті сынау</button>
-        {weak.length > 0 && <button className="ghost wide" onClick={() => start(weak)}>Тек қателерім: {weak.length}</button>}
+        <button className="ghost wide" onClick={() => start(all)}>15 билетті өзім сынаймын</button>
+        {weak.length > 0 && <button className="ghost wide" onClick={() => start(weak)}>Білмеген билеттерім: {weak.length}</button>}
         <p className="note">Білгеніңіз: {done} / {BILETS.length}</p>
-        <ul className="blist">{BILETS.map((b) => { const [name, ...kind] = matOf(b.mat).name.split(' – '); return <li key={b.n}><button onClick={() => go(`bilet/${b.n}`)}><b className={recs[rid(b.n)]?.ok ? 'bno ok' : 'bno'}>{b.n}<span className="sr">-билет{recs[rid(b.n)]?.ok ? ', білдіңіз' : ''}</span></b><ToothArt n={b.n} /><PackArt id={b.mat} /><span className="btext"><b>{klassOf(b.klass).name}. {name}</b><small>{kind.join(' – ') || 'уақытша пломба'}</small></span></button></li>; })}</ul>
-        <p className="note">Суреттер – өз схемамыз, емтихандағы фото емес.</p>
+        <ul className="blist">{BILETS.map((b) => { const [name, ...kind] = matOf(b.mat).name.split(' – '); return <li key={b.n}><button onClick={() => go(`bilet/${b.n}`)}><b className={recs[rid(b.n)]?.ok ? 'bno ok' : 'bno'}>{b.n}<span className="sr">-билет{recs[rid(b.n)]?.ok ? ', білдіңіз' : ''}</span></b><ToothArt n={b.n} flat /><PackArt id={b.mat} flat /><span className="btext"><b>{klassOf(b.klass).name}. {name}</b><small>{kind.join(' – ') || 'уақытша пломба'}</small></span></button></li>; })}</ul>
+        <p className="note">Суреттер – өзіміз салған 3D үлгі, емтихандағы фото емес. Қаптаманың нақты түрі сәл басқаша болуы мүмкін.</p>
       </>}
     </main>
   );

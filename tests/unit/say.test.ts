@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest';
+import { BILETS } from '../../src/lib/bilet.ts';
+import { best, classesIn, COMMON, digits, joinHeard, judge, mistakes, numbers, pointKey, readClaude, stepOf, stepsOf } from '../../src/lib/say.ts';
+import { existsSync } from 'node:fs';
+
+describe('айтылған жауапты тексеру', () => {
+  it('сөзбен айтылған сан цифрға айналады', () => { expect(digits('он бес секунд, жүз, бір жарым миллиметр')).toBe('15 секунд жүз 1.5 миллиметр'); expect(numbers('15–30 с, 37%')).toMatchObject([{ lo: 15, hi: 30, u: 'с' }, { lo: 37, hi: 37, u: 'пайыз' }]); });
+  it('класс нөмірін таниды', () => { expect(classesIn('бұл бірінші класс')).toEqual([1]); expect(classesIn('5 класс')).toEqual([5]); expect(classesIn('екінші моляр тіс туралы айтамын қазір міне')).toEqual([]); });
+  it('толық жауапты оқып берсе, әр ой саналады, қате шықпайды', () => { const low: string[] = []; for (const n of [COMMON, ...BILETS.map((b) => b.n)]) for (const s of stepsOf(n)) { const r = judge({ n, step: s.id }, s.points.map((p) => p.t).join(' ')); expect(r.wrong, `${n} ${s.id}`).toEqual([]); for (const p of s.points) if (r.marks[p.id] !== 'said') low.push(p.t); } expect(low).toEqual([]); });
+  it('бос не бөтен сөзге ой саналмайды', () => { for (const b of BILETS) for (const s of stepsOf(b.n)) for (const t of ['білмеймін ұмытып қалдым', 'бүгін ауа райы жақсы кешке киноға барамыз']) expect(Object.values(judge({ n: b.n, step: s.id }, t).marks).every((v) => v !== 'said'), `${b.n} ${s.id}`).toBe(true); });
+  it('қате класты, қате санды, қате түрді табады', () => {
+    expect(judge({ n: 9, step: 'klass' }, 'бұл бесінші класс').wrong[0]).toMatchObject({ said: '5-класс', id: 'klass-0' }); expect(judge({ n: 9, step: 'klass' }, 'бесінші емес, бірінші класс').wrong).toEqual([]);
+    expect(judge({ n: 9, step: 'tech' }, 'қышқыл гельді отыз секунд ұстап он секунд шаямын').wrong[0]).toMatchObject({ said: '30 с', id: 'tech-0' });
+    expect(judge({ n: 2, step: 'group' }, 'бұл альфа дент, уақытша пломба').wrong[0]).toMatchObject({ said: 'уақытша' }); expect(judge({ n: 1, step: 'group' }, 'бұл кетак моляр').wrong[0]).toMatchObject({ said: 'Ketac Molar Easymix' });
+  });
+  it('орысша, ғылыми атауды да таниды', () => { expect(judge({ n: 1, step: 'make' }, 'порошок оксид цинка он пайыз магний, жидкость фосфорная кислота алюминий').marks['make-0']).toBe('said'); });
+  it('қайта айтқанда тек қалған ой сұралады, жақсы нәтиже сақталады', () => { expect(stepOf({ n: 9, step: 'tech', only: ['tech-1'] }).points).toHaveLength(1); expect(best({ a: 'said', b: 'missing' }, { a: 'missing', b: 'partial' })).toEqual({ a: 'said', b: 'partial' }); });
+  it('телефон ұзартып қайталаған сөйлемді екі рет жазбайды', () => { expect(['бұл', 'бұл бірінші', 'бұл бірінші класс', 'азу тіс'].reduce(joinHeard, [] as string[])).toEqual(['бұл бірінші класс', 'азу тіс']); });
+  it('қате дәптері жазбалардан құралады', () => { const rec = (ok: boolean) => ({ ok, at: 1, box: 1, due: 1 }) as never; expect(mistakes({ [pointKey(3, 'make-1')]: rec(false), [pointKey(3, 'make-0')]: rec(true) })).toEqual([{ n: 3, step: 'make', only: ['make-1'] }]); });
+  it('Claude жауабының пішінін тексереді', () => { const s = stepsOf(1).find((x) => x.id === 'make')!; expect(readClaude(s, 'міне {"points":["said","missing"],"wrong":[{"said":"а","right":"б","n":2}]}')).toEqual({ marks: { 'make-0': 'said', 'make-1': 'missing' }, wrong: [{ said: 'а', right: 'б', id: 'make-1' }] }); expect(readClaude(s, '{"points":["said"]}')).toBeNull(); expect(readClaude(s, 'жоқ')).toBeNull(); });
+  it('әр билеттің екі суреті бар', () => { for (const b of BILETS) for (const f of [`t${b.n}`, b.mat]) expect(existsSync(`content/bilet/${f}.webp`), f).toBe(true); });
+});

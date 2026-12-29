@@ -35,9 +35,9 @@ async function answer(p: Page) {
   else await quiz.locator('.apin').first().press('Enter');
 }
 
-test('бес бет, ешбірінде көлденең айналдыру жоқ', async ({ page }) => {
-  await expect(page.getByRole('navigation').getByRole('button')).toHaveCount(5);
-  for (const n of ['Бүгін', 'Мұғалім', 'Тест', 'Ауызша', 'Атлас']) { await nav(page, n); await expect(page.getByRole('heading', { level: 1, name: n })).toBeVisible(); await width(page); }
+test('алты бет, ешбірінде көлденең айналдыру жоқ', async ({ page }) => {
+  await expect(page.getByRole('navigation').getByRole('button')).toHaveCount(6);
+  for (const [n, h = n] of [['Бүгін'], ['Мұғалім'], ['Билет', '15 билет'], ['Тест'], ['Ауызша'], ['Атлас']]) { await nav(page, n); await expect(page.getByRole('heading', { level: 1, name: h })).toBeVisible(); await width(page); }
 });
 
 test('емтихан күні қойылады, сессия өтеді, нәтиже қайта ашқанда сақталады', async ({ page }) => {

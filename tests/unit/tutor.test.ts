@@ -4,7 +4,8 @@ import { readdirSync } from 'node:fs';
 import { freshFirst, type Seen } from '../../src/lib/fresh.ts';
 import { allLines, clips, FRAME, voiceKey } from '../../src/lib/voice.ts';
 import { rings } from '../../src/lib/burs.ts';
-import { spoken, words } from '../../scripts/voice/spoken.ts';
+import { sayLines } from '../../src/lib/say.ts';
+import { spokenBilet, spoken, words } from '../../scripts/voice/spoken.ts';
 import { newRun, phrase, react, SAY, type Mood } from '../../src/lib/tutor.ts';
 import sources from '../../content/sources.json';
 import { readyLines } from '../../src/talk/ready.ts';
@@ -46,10 +47,11 @@ describe('сабақ сұрақтары', () => {
     expect(new Set(got.slice(0, 5)).size).toBe(5); expect(got.slice(5)).toEqual(got.slice(0, 5));
   });
 });
+const own = new Set(sayLines()), voiced = (t: string) => (own.has(t) ? spokenBilet(t) : spoken(t));
 describe('ұстаздың дауысы', () => {
-  const lines = [...new Set([...allLines(lessons, SAY), ...readyLines()])], files = new Set(readdirSync('public/voice'));
+  const lines = [...new Set([...allLines(lessons, SAY), ...readyLines(), ...sayLines()])], files = new Set(readdirSync('public/voice'));
   it('әр сөйлемнің дыбыс файлы бар, артық файл жоқ', () => { for (const t of lines) { const k = voiceKey(t); expect(clips[k], t).toBeTruthy(); expect(files.has(`${k}.mp3`), t).toBe(true); expect(Math.abs(clips[k][1].length - clips[k][0] / FRAME)).toBeLessThanOrEqual(1); } expect(files.size).toBe(lines.length); });
-  it('ұзақтығы мәтінге сай, бос дыбыс емес', () => { for (const t of lines) { const [ms, lv] = clips[voiceKey(t)], rate = spoken(t).length / (ms / 1000); expect(rate, t).toBeGreaterThan(5); expect(rate, t).toBeLessThan(26); expect([...lv].filter((x) => +x > 1).length / lv.length, t).toBeGreaterThan(t.length < 16 ? .2 : .3); } });
+  it('ұзақтығы мәтінге сай, бос дыбыс емес', () => { for (const t of lines) { const [ms, lv] = clips[voiceKey(t)], rate = voiced(t).length / (ms / 1000); expect(rate, t).toBeGreaterThan(5); expect(rate, t).toBeLessThan(26); expect([...lv].filter((x) => +x > 1).length / lv.length, t).toBeGreaterThan(t.length < 16 ? .2 : .3); } });
 });
 
 describe('бор сақиналары', () => {
