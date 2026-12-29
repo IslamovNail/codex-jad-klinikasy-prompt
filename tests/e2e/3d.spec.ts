@@ -102,5 +102,5 @@ test('дауыс: ұстаз дыбыспен сөйлейді, аузы қоз�
   await expect.poll(async () => (await st()).src).toContain(`voice/${voiceKey(STEPS[0].say[0])}.mp3`); await expect.poll(async () => { const s = await st(); return s.t > .2 && !s.p && s.sp && !s.err; }).toBe(true);
   await expect.poll(async () => (await st()).src, { timeout: 15_000 }).toContain(voiceKey(STEPS[0].say[1])); await expect(page.locator('.bubble')).toHaveText(STEPS[0].say[1]); await page.getByRole('button', { name: 'Қайта тыңдау' }).click(); await expect(page.locator('.bubble')).toHaveText(STEPS[0].say[1]);
   await expect(page.locator('.bubble')).toHaveText(STEPS[0].say[2], { timeout: 15_000 });
-  await page.getByRole('button', { name: 'Дыбыс қосулы' }).click(); expect((await st()).m).toBe(true); await expect(page.getByRole('button', { name: 'Дыбыссыз' })).toBeVisible();
+  await page.getByRole('button', { name: 'Дыбыс қосулы' }).click(); expect((await st()).m).toBe(true); await expect(page.getByRole('button', { name: 'Дыбысты қосу' })).toBeVisible();
 });

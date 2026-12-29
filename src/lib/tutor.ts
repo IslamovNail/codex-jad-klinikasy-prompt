@@ -1,4 +1,5 @@
 /** Ұстаздың мінезі: жауапқа реакция, сөздері, дауысы мен дыбысы. */
+import { audioMode } from './device.ts';
 import { clipOf, clipSrc, packed } from './voice.ts';
 export type Mood = 'hi' | 'ok' | 'streak' | 'slow' | 'err1' | 'err2' | 'err3' | 'soften' | 'again' | 'apart' | 'idle' | 'end';
 export interface Run { good: number; bad: number; right: number; total: number }
@@ -46,7 +47,7 @@ let el: HTMLAudioElement | null = null, turn = 0, playing = false;
 const SILENT = 'data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 /** Бірінші түртуде шақырылады: браузер дыбысты содан кейін ғана ойнатады. iPhone дыбыссыз режимде де естілсін. */
 export const unlock = () => {
-  try { const n = navigator as unknown as { audioSession?: { type: string } }; if (n.audioSession) n.audioSession.type = 'playback'; } catch { /* ескі браузер */ }
+  audioMode('playback');
   ctx(); if (el || typeof Audio === 'undefined') return; el = new Audio(SILENT); el.preload = 'auto'; el.play().catch(() => { });
   document.addEventListener('visibilitychange', () => { if (!el || !playing) return; if (document.hidden) el.pause(); else el.play().catch(() => { }); });
 };

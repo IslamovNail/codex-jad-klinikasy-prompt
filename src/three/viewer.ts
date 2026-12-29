@@ -1,5 +1,6 @@
 /** Ортақ 3D көрініс: бір WebGL контексті, шексіз айналдыру, қабат, қима, жарылған көрініс, белгі. */
 import * as THREE from 'three';
+import { imageTags, LITE, shrink } from './light-textures.ts';
 import { GLTFLoader, type GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { asset } from '../lib/asset.ts';
 import { HDRLoader } from 'three/examples/jsm/loaders/HDRLoader.js';
@@ -87,8 +88,8 @@ export class Viewer {
 
   static async hdr(name: string) { const f = await asset(`${BASE}models/${name}.hdr`); return new HDRLoader().loadAsync(f.url).finally(f.free); }
   static async gltf(url: string, progress: (p: number) => void, size = 0): Promise<GLTF> {
-    const f = await asset(BASE + url), l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder);
-    return new Promise<GLTF>((ok, no) => l.load(f.url, ok, (e) => progress(Math.min(1, e.loaded / (e.total || size || 5e6))), no)).finally(f.free);
+    const f = await asset(BASE + url), l = new GLTFLoader(); l.setMeshoptDecoder(MeshoptDecoder); if (LITE) imageTags(l);
+    return new Promise<GLTF>((ok, no) => l.load(f.url, (g) => { if (LITE) shrink(g.scene); ok(g); }, (e) => progress(Math.min(1, e.loaded / (e.total || size || 5e6))), no)).finally(f.free);
   }
   async load(def: ModelDef, host: Turnable, progress: (p: number) => void = () => { }): Promise<Model> {
     const g = await Viewer.gltf(def.url, progress, def.bytes), m = new Model(def, g); if (this.dead) { disposeTree(g.scene); throw new Error('dead'); }

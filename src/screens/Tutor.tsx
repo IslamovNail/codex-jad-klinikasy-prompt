@@ -54,7 +54,7 @@ function LessonView({ l }: { l: Lesson }) {
     if (ready !== 'load' || !cv.current) return; let live = true; const t = setTimeout(async () => {
       const { Stage } = await import('../three/stage.ts'); if (!live || !cv.current) return; let s: Stage; try { s = new Stage(cv.current); } catch { setReady('flat'); return; } stage.current = s; (window as unknown as { __stage?: Stage }).__stage = s;
       s.onImpact = (k) => { knock(k); if (k === 'table' || k === 'glass') { try { navigator.vibrate?.(k === 'glass' ? [40, 30, 40] : 60); } catch { /* діріл жоқ */ } if (k === 'glass' && !calm()) { const b = box.current; b?.classList.remove('hit'); void b?.offsetWidth; b?.classList.add('hit'); } } };
-      try { await s.load((p) => live && setPct(Math.round(p * 100))); if (live) { s.show({ cam: [.35, .6, -1], state: 'sau' }); setReady('ok'); say(phrase('hi'), 'hi'); } } catch (e) { console.error(e); if (live) setReady('flat'); }
+      try { await s.load((p) => live && setPct(Math.round(p * 100))); if (live && s.black()) { setReady('flat'); s.dispose(); stage.current = null; } else if (live) { s.show({ cam: [.35, .6, -1], state: 'sau' }); setReady('ok'); say(phrase('hi'), 'hi'); } } catch (e) { console.error(e); if (live) setReady('flat'); }
     }, 0);
     return () => { live = false; clearTimeout(t); clearTimeout(timer.current); clearTimeout(idle.current); hush(); stage.current?.dispose(); stage.current = null; };
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -93,7 +93,7 @@ function LessonView({ l }: { l: Lesson }) {
   const kk = marks.filter(Boolean).length, score = Math.round((run.total ? run.right / run.total : 0) * 60 + (kk / marks.length) * 40);
   return (
     <main className={l.steps[0].rack ? 'tutor has-rack' : 'tutor'}>
-      <Head title={l.title} back="tutor"><button className="ghost snd" aria-pressed={snd} onClick={() => { sound.set(!snd); setSnd(!snd); }}>{snd ? 'Дыбыс қосулы' : 'Дыбыссыз'}</button></Head>
+      <Head title={l.title} back="tutor"><button className="ghost snd" aria-pressed={snd} onClick={() => { sound.set(!snd); setSnd(!snd); }}>{snd ? 'Дыбыс қосулы' : 'Дыбысты қосу'}</button></Head>
       <section className="board" aria-label="Тақта">
         {phase === 'intro' ? <><h2>{l.title}</h2><ol>{l.steps.map((s) => <li key={s.title}>{s.title}</li>)}</ol></> : phase === 'ask' || (phase === 'after' && okd === false) ? <><small>{i + 1}-сұрақ</small><h2>{a.q}</h2>{(a.kind === 'ring' || a.kind === 'order') && <Rack ids={order.map((n) => rings[n].id)} done={seq6} plain onTap={tapRing} />}</> : phase === 'ticket' ? <><small>Ауызша билет</small><h2>{ticket.q}</h2></> : phase === 'score' ? <><small>Нәтиже</small><h2>{score} балл</h2><p>Сұрақ: {run.right}/{run.total}. Билет: {kk}/{marks.length}.</p></> : <><small>{i + 1}/{l.steps.length}</small><h2>{step.title}</h2><ul>{step.board.map((b, n) => <li key={b} className={n < line || phase === 'after' ? 'in' : ''}>{b}</li>)}</ul>{step.rack && <><Rack ids={rings.map((r) => r.id)} lit={info ? [info] : phase === 'after' ? undefined : step.rack[Math.max(0, line - 1)]} onTap={tapRing} />{shown && <p className="cap">{shown.name}: {shown.grit.toLowerCase()}, ISO {shown.iso}, {shown.um} мкм. {shown.use}.</p>}</>}</>}
       </section>

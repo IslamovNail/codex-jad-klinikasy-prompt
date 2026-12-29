@@ -6,6 +6,7 @@ import { BILETS } from '../lib/bilet.ts';
 import { QAS } from '../lib/extra.ts';
 import type { Verdict } from '../lib/check.ts';
 import { best, claudePrompt, COMMON, joinHeard, judge, klassLine, missing, pointKey, setName, QA, readClaude, stepOf, stepsOf, TELL, type Result, type Task } from '../lib/say.ts';
+import { apple } from '../lib/device.ts';
 import { useKeep } from '../lib/resume.ts';
 import { getState, grade } from '../lib/store.ts';
 import { chime, hush, sound, talk, unlock } from '../lib/tutor.ts';
@@ -34,7 +35,7 @@ export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boo
       error: (t) => { blocked.current = true; setErr(t.split('.')[0]); } }); void m.open();
   };
   const clear = () => { lines.current = []; partRef.current = ''; setText(''); setPart(''); };
-  const ready = () => { setPhase('hear'); azu.act('listen', 'listen'); if (!blocked.current) listen(); };
+  const ready = () => { setPhase('hear'); azu.act('listen', 'listen'); if (!blocked.current && !apple()) listen(); };
   const ask = (t: Task) => { job.current++; clear(); setRes(null); setTries(0); setPhase('ask'); window.scrollTo(0, 0); azu.say([stepOf(t).ask], { act: 'explain1', then: 'listen', done: ready }); };
   const toggle = () => { unlock(); if (mic) { micRef.current?.close(); if (partRef.current) heard(partRef.current); return; } azu.stop(); blocked.current = false; setPhase('hear'); azu.act('listen', 'listen'); listen(); };
 
@@ -72,7 +73,7 @@ export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boo
   const miss = step && res ? missing(step, res) : [];
   return (
     <main className="tutor oral">
-      <Head title={r.title}><button className="ghost snd" aria-pressed={snd} onClick={() => { sound.set(!snd); setSnd(!snd); }}>{snd ? 'Дыбыс қосулы' : 'Дыбыссыз'}</button><button className="ghost snd" onClick={() => leave(!over && phase !== 'intro')}>Шығу</button></Head>
+      <Head title={r.title}><button className="ghost snd" aria-pressed={snd} onClick={() => { sound.set(!snd); setSnd(!snd); }}>{snd ? 'Дыбыс қосулы' : 'Дыбысты қосу'}</button><button className="ghost snd" onClick={() => leave(!over && phase !== 'intro')}>Шығу</button></Head>
       <section className="board" aria-label="Тақта">{over ? <><small>Нәтиже</small><h2>{good} / {total} ой бірінші реттен айтылды</h2><p>{left.length ? `Қате дәптеріне ${total - good} ой жазылды.` : 'Қате жоқ.'}</p></> : <><small>{r.i + 1}/{r.tasks.length}{r.title === 'Қателермен жұмыс' ? `, ${setName(task.n)}` : ''}, {step!.title}</small><h2>{step!.ask}</h2>{task.only && <p>Осы жолы тек {step!.points.length} ой керек.</p>}</>}</section>
       <div className="stage">
         {azu.ready === 'flat' ? <img src={`${import.meta.env.BASE_URL}models/azu.webp`} alt="Азу ұстаз" style={{ objectPosition: 'right' }} /> : <canvas ref={azu.cv} aria-label="Азу ұстаз" />}
@@ -81,7 +82,7 @@ export function Viva({ from, onEnd, onBook }: { from: VivaRun; onEnd: (keep: boo
       </div>
       <div className={step && azu.bubble === step.ask ? 'bubble sr' : 'bubble'} aria-live="polite">{azu.bubble || 'Мен сұраймын, сен дауыстап айтасың. Айтқаныңды жазып отырамын, соңында қатеңді айтамын.'}</div>
       <div>
-        {phase === 'intro' && !over && <><button className="primary wide" onClick={() => { unlock(); ask(r.tasks[r.i]); }}>{r.i ? 'Жалғастыру' : 'Дайынмын, сұра'}</button><p className="note">{way ? 'Браузер микрофонға рұқсат сұрайды, рұқсат беріңіз. Дауысты мәтінге браузердің өз қызметі айналдырады, қолданба дауысты сақтамайды.' : 'Бұл жерде микрофон жоқ. Chrome браузерінде ашсаңыз, дауыспен айтасыз. Мұнда жауапты жазып не пернетақтаның микрофонымен айтып беруге болады.'}</p></>}
+        {phase === 'intro' && !over && <><button className="primary wide" onClick={() => { unlock(); sound.set(true); setSnd(true); ask(r.tasks[r.i]); }}>{r.i ? 'Жалғастыру' : 'Дайынмын, сұра'}</button><p className="note">{way ? 'Браузер микрофонға рұқсат сұрайды, рұқсат беріңіз. Дауысты мәтінге браузердің өз қызметі айналдырады, қолданба дауысты сақтамайды.' : 'Бұл жерде микрофон жоқ. Chrome браузерінде ашсаңыз, дауыспен айтасыз. Мұнда жауапты жазып не пернетақтаның микрофонымен айтып беруге болады.'}</p></>}
         {!over && (phase === 'ask' || phase === 'hear') && <>
           <div className="talkrow">{way && <button className={mic ? 'mic on' : 'mic'} aria-pressed={mic} aria-label={mic ? 'Микрофонды өшіру' : 'Микрофонды қосу'} onClick={toggle}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3" /><path d="M5 11a7 7 0 0 0 14 0M12 18v3" /></svg></button>}<p role="status">{mic ? (live ? 'Тыңдап тұрмын, айта бер. Біткенде «болдым» де.' : 'Микрофон қосылып жатыр') : phase === 'ask' ? 'Сұрақты тыңда' : way ? 'Микрофонды басып айт' : 'Жауабыңды жаз'}</p></div>
           {res && miss.length > 0 && <p className="note">Қалған ой: {miss.length}. Қалғанын ғана айтсаң болады.</p>}

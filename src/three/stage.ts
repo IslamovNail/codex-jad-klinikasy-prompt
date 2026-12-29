@@ -14,9 +14,9 @@ export class Stage {
     v.camera.position.set(-1, 7.4, 46); v.camera.lookAt(-1, 4.1, 0); v.camera.near = 20; v.camera.far = 80; const k = v.key; k.position.set(-7, 15, 13); k.target.position.set(-1, 3, 0); Object.assign(k.shadow.camera, { left: -11, right: 9, top: 9, bottom: -9, near: 2, far: 45 }); k.shadow.camera.updateProjectionMatrix();
     v.onResize = () => this.fit(); v.onFrame.add((dt) => this.tick(dt)); this.fit(); v.look(this.tooth, [.35, .75, -1], [0, 1, 0], true);
   }
-  async load(progress: (p: number) => void) {
+  async load(progress: (p: number) => void, alone = false) {
     const p = [0, 0], up = (i: number) => (x: number) => { p[i] = x; progress(p[0] * .55 + p[1] * .45); }; void this.v.environment();
-    const [, m] = await Promise.all([this.azu.load(up(0)), this.v.load({ ...modelDef('molar')!, scale: S }, this.tooth, up(1))]); if (this.v.dead) return; this.model = m; if (this.azu.props) this.v.scene.add(this.azu.props);
+    if (alone) p[1] = 1; const [, m] = await Promise.all([this.azu.load(up(0)), alone ? null : this.v.load({ ...modelDef('molar')!, scale: S }, this.tooth, up(1))]); if (this.v.dead) return; this.model = m; if (this.azu.props) this.v.scene.add(this.azu.props);
     this.azu.onImpact = (k) => { if (k === 'table') this.v.shake = calm() ? 0 : .9; if (k === 'glass') this.v.shake = calm() ? 0 : 1.3; if (k === 'land') this.v.shake = calm() ? 0 : .3; this.onImpact(k); };
     this.azu.pointAt = () => { const l = this.model?.def.labels.find((x) => x.id === this.point); return l && this.model!.anchors.has(l.id) ? this.v.labelWorld(this.model!, l) : this.tooth.root.position.clone().add(new THREE.Vector3(.6, .8, .6)); }; this.v.alive = true; this.v.invalidate();
   }
@@ -42,6 +42,11 @@ export class Stage {
     const m = this.model, l = m?.def.labels.find((x) => x.id === label), a = m?.anchors.get(label); if (!hit || !m || !l || !a) return false; const p = m.group.worldToLocal(hit.point.clone()), part = hit.object.userData.part as string;
     if (label === 'fissure') return part.startsWith('enamel') && p.y > .42 && Math.abs(p.z) < .16 && Math.abs(p.x) < .36 || p.distanceTo(a) < .16; if (label === 'ridge') return part.startsWith('enamel') && p.y > .38 && Math.abs(p.x) > .35 && Math.abs(p.z) < .27;
     return part === l.part && (!l.tapR || p.distanceTo(a) < l.tapR);
+  }
+  /** Кадр қап-қара шықты ма: текстура видеожадқа сыймаса, осылай болады. Онда суретке ауысамыз. */
+  black(): boolean {
+    const r = this.v.renderer, n = 48, t = new THREE.WebGLRenderTarget(n, n), px = new Uint8Array(n * n * 4); this.azu.update(0); r.setRenderTarget(t); r.clear(); r.render(this.v.scene, this.v.camera); r.readRenderTargetPixels(t, 0, 0, n, n, px); r.setRenderTarget(null); t.dispose(); this.v.invalidate();
+    let all = 0, lit = 0; for (let i = 0; i < px.length; i += 4) if (px[i + 3] > 200) { all++; if (Math.max(px[i], px[i + 1], px[i + 2]) > 26) lit++; } return all > 40 && lit / all < .3;
   }
   dispose() { this.v.dispose(); }
 }
